@@ -161,3 +161,9 @@ Adds controlled standalone raster transmission benchmarks (Tiny, Small, Mascot, 
 - Modern layout: directly accessible services, order summary, optional customer/add-on/discount/order option editors, existing consumables editor, scroll cues and phone summary shortcut. Classic retained.
 - Dynamic cash denominations in New Order and Collect Payment; pointer-origin-aware customer suggestion dismissal.
 - Existing ledger and storage keys retained. Device and hardware acceptance required before Stable promotion.
+
+
+## v16.5.10-dev.2.2.10 — Owner reports and checkout dock
+- Modern checkout uses a single body-level fixed dock, visual viewport tracking, dynamic content clearance and modal/login visibility. Classic returns the original controls to their prior location.
+- Owner reports use Philippine calendar dates. Sales are current non-cancelled order values grouped by creation date; collections use applied payment amounts grouped by recording date across active, released and cancelled records. Outstanding is current, not historical. Later amendments/cancellations can revise earlier order-date sales. Separate sales and collections CSVs use the same selected period. No invented legacy payments or dates; incomplete data is disclosed.
+- Newly cancelled orders retain a report snapshot; existing ledger, release rules and storage keys are retained. No payment verification or accounting-close feature is introduced.
