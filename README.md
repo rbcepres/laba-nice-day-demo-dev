@@ -155,3 +155,9 @@ Adds controlled standalone raster transmission benchmarks (Tiny, Small, Mascot, 
 - Show live applied amount, change and remaining balance, with Exact and common cash shortcuts. Preserve existing default payment configuration.
 - Reuse customer lookup, recent suggestions, name/phone search and selection in both workflows. Persist identification only after successful payment; retain existing master customer and delivery details.
 - Include tender and change in transaction details, audit and receipt/reprint paths, including browser printing. Legacy entries remain unchanged; do not invent historical tender.
+
+
+## v16.5.10-dev.2.2.9 — Counter Workspace
+- Modern layout: directly accessible services, order summary, optional customer/add-on/discount/order option editors, existing consumables editor, scroll cues and phone summary shortcut. Classic retained.
+- Dynamic cash denominations in New Order and Collect Payment; pointer-origin-aware customer suggestion dismissal.
+- Existing ledger and storage keys retained. Device and hardware acceptance required before Stable promotion.
