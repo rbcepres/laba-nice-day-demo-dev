@@ -4,6 +4,8 @@ Status: automated acceptance complete; candidate is not published.
 
 ## Baseline and changes
 
+- Local candidate commit: `aacd9febb9c51fe27f964fa113a05d5f1cdb6f6b` on `feature/tablet-acceptance-v16.5.10-dev.2.2.18`.
+
 - Parent: .17 implementation `808375e80c39f5bebb954043cf87d4479f59b282`; current published Pages baseline `69079560e73dbe9c00f467db168a4a19f2c018a3`. .17 remains immediate rollback.
 - Candidate app/service-worker cache: `v16.5.10-dev.2.2.18` / `lnd-demo-dev-v16.5.10-dev.2.2.18`.
 - Changes: bounded responsive transaction Cards; genuine aligned List mode using full-width row container; compact row contents; persistent normal-sized Transaction Details Close control; accessible high-contrast Unpaid/Paid payment pills; New Order Prewash selection by load at configured price, preserved in load add-on snapshots, order itemization and receipt. Existing payment calculation, ledger and post-order add-on behavior are unchanged. No schema/data migration.

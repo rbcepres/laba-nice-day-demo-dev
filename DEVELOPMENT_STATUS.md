@@ -27,7 +27,7 @@ Stable, Printer Bridge and GuestPix were not changed. No post-MVP infrastructure
 ## .18 candidate — local, automated acceptance complete; DEV publication approval pending
 
 - Parent/rollback baseline: published .17 source `808375e80c39f5bebb954043cf87d4479f59b282`; published Pages commit remains `69079560e73dbe9c00f467db168a4a19f2c018a3`.
-- Candidate version and service-worker cache: v16.5.10-dev.2.2.18 / `lnd-demo-dev-v16.5.10-dev.2.2.18`.
+- Candidate version and service-worker cache: v16.5.10-dev.2.2.18 / `lnd-demo-dev-v16.5.10-dev.2.2.18`. Local candidate commit: `aacd9febb9c51fe27f964fa113a05d5f1cdb6f6b` on `feature/tablet-acceptance-v16.5.10-dev.2.2.18`; no deployment.
 - Approved work: restore bounded Cards grid, implement aligned compact List rows with separate responsive section container, make transaction detail Close a normal persistent footer action, add high contrast payment status pills, and enable configured-price Prewash per selected New Order load using existing add-on snapshots and receipt item data. No data schema migration.
 - Native Android keyboard issue remains classified by owner as device-level; no custom keypad or .18 keyboard redesign. Existing viewport handling retained.
 - Targeted .18 regression: 5/5 passed on one headless Chromium worker, synthetic records, 1097×634 primary viewport. Geometry covered single/multiple/incomplete card rows; List columns, overlap and phone adaptation; modal close; payment pill colors; Prewash price, per-load association, total, receipt preview and offline reload. Screenshots/results: `artifacts/tablet-ux/v16.5.10-dev.2.2.18/`.
