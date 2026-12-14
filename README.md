@@ -167,3 +167,9 @@ Adds controlled standalone raster transmission benchmarks (Tiny, Small, Mascot, 
 - Modern checkout uses a single body-level fixed dock, visual viewport tracking, dynamic content clearance and modal/login visibility. Classic returns the original controls to their prior location.
 - Owner reports use Philippine calendar dates. Sales are current non-cancelled order values grouped by creation date; collections use applied payment amounts grouped by recording date across active, released and cancelled records. Outstanding is current, not historical. Later amendments/cancellations can revise earlier order-date sales. Separate sales and collections CSVs use the same selected period. No invented legacy payments or dates; incomplete data is disclosed.
 - Newly cancelled orders retain a report snapshot; existing ledger, release rules and storage keys are retained. No payment verification or accounting-close feature is introduced.
+
+## v16.5.10-dev.2.2.11 — Backup restore safety candidate
+
+- Fixed the inventory migration helper scope used by backup restore.
+- Validate and stage supported backup data before replacement; preserve existing state when migration or persistence fails.
+- Automated export, restore, rollback, historical-format, upgrade, and offline regression checks run locally with synthetic data. Physical acceptance is pending; automated checks used synthetic data only.
