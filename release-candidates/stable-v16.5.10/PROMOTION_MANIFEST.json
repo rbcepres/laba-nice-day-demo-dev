@@ -1,0 +1,29 @@
+{
+  "status": "prepared; not deployed",
+  "source": "accepted DEV .19",
+  "sourceCommit": "e96d0acdd9c521beba5e5078a33851707afbced4",
+  "productionApplicationVersion": "v16.5.10",
+  "productionServiceWorkerCache": "lnd-demo-v16.5.10",
+  "promotedFiles": [
+    "index.html",
+    "sw.js"
+  ],
+  "retainedStableAssets": [
+    "manifest.webmanifest",
+    "icon-192.png",
+    "icon-512.png",
+    "icon-maskable-512.png",
+    "logo-horizontal.png",
+    "logo-mascot.png"
+  ],
+  "stableBaseCommit": "63ff30144423048993189c2b4f0b3b7597170f44",
+  "devSourceSha256": {
+    "index.html": "55adfdab81fb1d9f361566951a7f740521fd0c418f99c39e387b4baa56fd8a72",
+    "sw.js": "037c58b4f03ec2c1bff585b6ba5c6b5a1dc501b7573dbdd0fb48e6a8a85f13f7"
+  },
+  "productionCandidateSha256": {
+    "index.html": "a51123d5cbf3ffe5cee8589ff0e84fcaacb690c27fc56ffecd9b08bfc95adef4",
+    "sw.js": "d712cd37e327c9ec3feb2e94d5a57f893d51303ed77ecff63ef349bd75a0d6ed"
+  },
+  "note": "No Stable checkout/source or DEV app source was modified. Existing Stable runtime assets are retained because they match the DEV candidate byte-for-byte."
+}

@@ -1,20 +1,22 @@
 # LND Project Handover
 
-## Owner acceptance and release-readiness checkpoint — 2026-12-15
+## Gate 4 / Gate 5 checkpoint — 2026-12-15
 
-The owner reports .19 tablet-only acceptance 12/12 PASS as an aggregate. Physical hardware PASS: Bridge READY, receipt printing, released-transaction reprint, individual and multiple labels, offline printing, printer reconnect recovery, and reboot/background reliability. Cash drawer behavior remains unverified for both qualifying Cash and GCash-only payments. Actual MTU, effective chunk size, and acknowledged-write mode must still be recorded from the existing Printer Bridge Diagnostic Log. Gate 4 remains open. The concise no-change procedure is in `OWNER_DEVICE_ACCEPTANCE.md`.
+Gate 4 is closed with owner-approved exceptions. The owner reports tablet-only acceptance 12/12 PASS (aggregate), Bridge readiness, physical receipt/reprint, individual/multiple labels, offline printing, reconnect, and reboot/background PASS. Transport diagnostics PASS: negotiated MTU 240, acknowledged chunk 237 bytes, successful write callbacks. Physical drawer-on-Cash and no-drawer-on-GCash tests were not performed; the owner explicitly defers both and any remediation. They are exceptions, not passes; the attendant has physical keys.
 
-Stable was not changed. Gate 5 non-mutating readiness findings and promotion/rollback steps are in `RELEASE_READINESS.md`. Current live Stable reports app v16.5.7 while its service-worker cache identifier is `lnd-demo-v16.5.9`; resolve version/cache consistency in the reviewed promotion artifact, not by editing Stable now. The synthetic upgrade/rollback test is available and was accepted against the current Stable checkout; it is not a substitute for a real pre-upgrade owner backup.
+Gate 5 is prepared and awaits explicit Stable release approval plus a fresh owner backup. Current Stable source remains 63ff30144423048993189c2b4f0b3b7597170f44; live app/cache identifiers are v16.5.7 / lnd-demo-v16.5.9. The separately prepared promotion bundle is based on accepted DEV .19, sets app and service-worker cache to v16.5.10 / lnd-demo-v16.5.10, and is at release-candidates/stable-v16.5.10/. It has not been deployed and does not modify either live checkout.
 
-Four layout corrections (expanded Standard Consumables, concise standard/custom consumable summaries, stationary landscape order panels with internal scrolling, and stationary Settings rail) are approved backlog work immediately after Stable promotion. They are not authorized before promotion and are not included in .19. Other retained post-production items remain listed in `ROADMAP.md`.
+Keep the existing Stable URL for this release. lnd.rbcepres.com is deferred to the next Stable iteration; its planning must include cross-origin data export/import, browser storage and service-worker isolation, and rollback. No DNS, hosting, storage architecture, or public URL change now.
 
-## .19 DEV publication and physical acceptance checkpoint
+The previously approved post-production UX and business roadmap remains deferred and preserved in ROADMAP.md; no backlog item is implemented by this checkpoint. The deployment and rollback sequence, upgrade evidence, and smoke checks are in RELEASE_READINESS.md.
+
+## .19 DEV publication record (historical checkpoint)
 
 DEV now publishes v16.5.10-dev.2.2.19 from Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4`. GitHub Pages build `1465905398` is `built`; live application and service-worker cache versions match .19. Immediate rollback remains .18 Pages commit `75ef473f01aa5c0d2aef180b263fa02f5f13d5da` (application implementation `aacd9febb9c51fe27f964fa113a05d5f1cdb6f6b`).
 
 .19 addresses the report that regular Chrome's reduced available landscape height caused navigation clipping and New Order to fall back from three panels; it also applies two-column print-preview modals in wide landscape. Manifest, start URL/scope, service-worker registration contract, local persistence, business records, receipt/label generation, Printer Bridge, Stable and GuestPix are unchanged.
 
-The final one-worker Playwright suite passed 63/63 with synthetic data on isolated port 4174 (54.3 seconds). The 1097×634 and 1097×450 regular-Chrome/preview cases passed; receipt and label preview controls remain in the left column while the preview can scroll independently in the right column. Portrait 800×1280 remains single-column. See `ACCEPTANCE.md` and the .19 artifact directory for evidence. Physical Infinix XPAD 30 confirmation remains outstanding; browser tests do not establish Android standalone launch or hardware print acceptance.
+The final one-worker Playwright suite passed 63/63 with synthetic data on isolated port 4174 (54.3 seconds). The 1097×634 and 1097×450 regular-Chrome/preview cases passed; receipt and label preview controls remain in the left column while the preview can scroll independently in the right column. Portrait 800×1280 remains single-column. See `ACCEPTANCE.md` and the .19 artifact directory for evidence. At that publication checkpoint, owner physical evidence was outstanding. The subsequent owner results and Gate 4 closure are recorded in the current Gate 4 / Gate 5 checkpoint above.
 
 Current receipt explanation: `Cash` is the payment method and its value is the applied ledger amount; `Cash received` is the tender amount and `Change` is the calculated difference, both only shown from valid stored fields. Exact payment has zero change; excess cash is capped at the amount due with the remainder as change; enabled partial payment leaves a balance, while disabled partial payment is rejected. `AMOUNT PAID` uses valid recorded ledger amounts, including pending GCash; historical entries without tender fields do not receive fabricated Cash received/Change. See `ACCEPTANCE.md` for details and code references.
 
@@ -54,8 +56,8 @@ Laba Nice Day (LND) is a modular counter-sales and basic order-management PWA. I
 ## Verification and current handoff
 
 - Playwright: .19 consolidated suite passed 63/63 (retains the .18 coverage and adds reduced-height browser and receipt/label preview checks) on one headless worker with synthetic data, isolated port 4174, in 54.3 seconds. Evidence and screenshots are in `artifacts/tablet-ux/v16.5.10-dev.2.2.19/`.
-- Gate 4 remains open until owner physical acceptance is reported using `OWNER_DEVICE_ACCEPTANCE.md`. The checklist separates tests that do not require the printer from actual printer/drawer checks and includes mixed Cash + GCash receipt reconciliation.
-- Feature development is frozen pending physical results; only confirmed acceptance defects or explicitly approved requirements may be addressed.
+- This historical .19 publication note predates owner acceptance. Gate 4 closure and the owner-approved drawer exceptions are recorded in the current checkpoint at the top of this document.
+- Feature development remains frozen. Gate 4 is closed; Gate 5 awaits explicit Stable deployment approval.
 - No Stable deployment, Printer Bridge change, backend change, DNS/hosting change, or GuestPix change was made.
 
 ## Release boundary

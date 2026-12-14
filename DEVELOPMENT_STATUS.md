@@ -1,16 +1,16 @@
 # LND Development Status
 
-## Latest checkpoint — .19 physical acceptance update; Gate 4 open
+## Latest checkpoint — Gate 4 closed with exceptions; Gate 5 awaiting release approval
 
-- Owner reports tablet-only acceptance **12/12 PASS** (aggregate result; no per-check mapping provided).
-- Hardware PASS: Printer Bridge readiness, actual receipt printing, released transaction reprint, individual and multiple load labels, offline printing, disconnect/reconnect recovery, and tablet reboot/background reliability.
-- Hardware pending: cash drawer activation on a qualifying Cash payment; no drawer activation for GCash-only payment.
-- Bridge diagnostics pending: actual negotiated MTU, effective chunk size, and acknowledged-write evidence. Read-only steps are in `OWNER_DEVICE_ACCEPTANCE.md`; neither application needs modification.
-- Gate 4 remains open. Do not repeat passed physical checks without a related defect.
-- Gate 5 non-mutating preparation is being recorded in `RELEASE_READINESS.md`. Stable promotion remains unauthorized and blocked on Gate 4 plus explicit owner release approval.
-- Four owner-approved New Order/Settings layout corrections are deferred until immediately after Stable promotion; see `ROADMAP.md`. No .19 app change is authorized by this checkpoint.
+- Owner reports published .19 tablet-only acceptance **12/12 PASS** (aggregate) and physical passes for Bridge readiness, receipt/reprint, labels, offline printing, disconnect/reconnect, and tablet reboot/background reliability.
+- Printer transport diagnostics **PASS**: actual negotiated MTU 240; effective acknowledged job chunk 237 bytes; successful write callbacks.
+- Drawer tests are owner-approved exceptions: Cash activation and no activation for GCash-only were not tested, are not passes, and any remediation is deferred. The attendant has physical drawer keys.
+- Gate 4 is closed with these exceptions recorded in ACCEPTANCE.md and OWNER_DEVICE_ACCEPTANCE.md.
+- Gate 5 preparation: Stable source is 63ff30144423048993189c2b4f0b3b7597170f44; current live app/cache labels are v16.5.7 / lnd-demo-v16.5.9. A separate v16.5.10 promotion bundle from accepted DEV .19 is prepared at release-candidates/stable-v16.5.10/, with matching app/cache identifiers and checksums. It is not deployed.
+- Existing GitHub Pages URL is retained. Custom domain lnd.rbcepres.com and cross-origin data migration/isolation are deferred to the next Stable iteration.
+- Awaiting a fresh owner JSON backup and explicit Stable deployment approval. No Stable files or deployment were changed.
 
-## Latest milestone — .19 published to DEV, physical acceptance pending
+## .19 publication record — physical status superseded by latest checkpoint
 
 - DEV published: v16.5.10-dev.2.2.19, Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4` on `main`. GitHub Pages build `1465905398` is `built`; live app returned HTTP 200 with matching version and service-worker cache `lnd-demo-dev-v16.5.10-dev.2.2.19`.
 - Immediate rollback target: published .18 Pages commit `75ef473f01aa5c0d2aef180b263fa02f5f13d5da` (application implementation `aacd9febb9c51fe27f964fa113a05d5f1cdb6f6b`). .18 remains an ancestor of the deployed commit.
@@ -41,7 +41,7 @@ Owner clarified Prewash is an add-on. `.17` adds it as a PHP 100 load add-on for
 
 `.17` corrects phone sticky navigation overlap, compacts transaction primary/overflow actions, moves administrative/edit/cancellation actions into transaction details, adds the approved navigation emoji, and changes landscape Settings categories to a vertical rail. The pre-existing Amend Order path had no `remainingStages` helper; `.17` restores it using workflow, completed/cancelled, and active-stage state while retaining reason and approver-PIN safeguards.
 
-`.17` acceptance evidence and representative screenshots are in `artifacts/tablet-ux/v16.5.10-dev.2.2.17/`. Consolidated owner checklist: `OWNER_DEVICE_ACCEPTANCE.md`. Physical phone/tablet, Android keyboard, offline, and Printer Bridge checks remain owner-dependent Gate 4 acceptance. The .18 physical corrections are now published; feature development is frozen pending owner results.
+`.17` acceptance evidence and representative screenshots are in `artifacts/tablet-ux/v16.5.10-dev.2.2.17/`. Consolidated owner checklist: `OWNER_DEVICE_ACCEPTANCE.md`. That paragraph records the earlier .17 status; the latest Gate 4 closure, physical results, and exceptions are recorded at the top of this file.
 
 Stable, Printer Bridge and GuestPix were not changed. No post-MVP infrastructure work is in scope.
 
@@ -56,7 +56,7 @@ Stable, Printer Bridge and GuestPix were not changed. No post-MVP infrastructure
 - Pages publication commit `75ef473f01aa5c0d2aef180b263fa02f5f13d5da` is verified live. Consolidated Playwright regression: 60/60 passed on one headless Chromium worker, synthetic records, dedicated port 4174, 48.1 seconds. This retained the accepted 55-test suite and added the five .18 checks. Physical acceptance remains outstanding.
 - Stable, Printer Bridge, backend/infrastructure and GuestPix remain unchanged.
 
-Post-production backlog retained, not implemented: pin the New Order payment panel while other order content scrolls; add an Unpaid / PHP 0 cash received quick selection. Feature development is frozen pending owner physical acceptance results.
+Post-production backlog retained, not implemented: pin the New Order payment panel while other order content scrolls; add an Unpaid / PHP 0 cash received quick selection. Feature development remains frozen; Gate 4 disposition is recorded in the latest checkpoint above.
 
 
 ## .19 pre-production correction — local, verification complete

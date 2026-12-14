@@ -1,15 +1,18 @@
 # LND Acceptance Record
 
-## .19 owner physical acceptance update — 2026-12-15
+## Gate 4 closure — owner physical acceptance and exceptions — 2026-12-15
 
-Owner reports tablet-only acceptance **12/12 PASS** (aggregate; no per-test mapping was supplied). Hardware acceptance is reported PASS for Bridge readiness, physical receipt printing, released-transaction receipt reprinting, individual and multiple load labels, offline printing, printer disconnect/reconnect recovery, and tablet reboot/background reliability. These results are owner evidence; automated checks are not substituted for them.
+Owner evidence for published DEV .19:
+- Tablet-only checks: **12/12 PASS** (aggregate; no per-check mapping was supplied).
+- Printer Bridge READY, receipt printing, released receipt reprint, individual and multiple load labels, offline printing, disconnect/reconnect recovery, and reboot/background reliability: **PASS**.
+- Transport: **PASS** — actual negotiated MTU 240, acknowledged job chunk 237 bytes, and successful write callbacks.
 
-Still pending for Gate 4:
-- Physical cash drawer pulse on a qualifying Cash payment.
-- Confirm no drawer pulse on a GCash-only payment.
-- Record actual negotiated MTU, effective job chunk size, and acknowledged-write evidence from the existing Bridge diagnostic log.
+Owner-approved exceptions — **deferred, not PASS**:
+- Physical drawer activation on Cash payment was not tested; deferred by owner. Attendant has physical drawer keys.
+- No-drawer behavior for GCash-only payment was not tested; deferred by owner. Attendant has physical drawer keys.
+- Any remediation resulting from these two unperformed tests is also deferred.
 
-Do not repeat the owner-confirmed .19 checks unless a later defect affects them. Exact read-only diagnostic steps and the two remaining drawer checks are in `OWNER_DEVICE_ACCEPTANCE.md`. Gate 4 remains open; Gate 5 non-mutating preparation may proceed in parallel. No Stable promotion is authorized.
+Gate 4 is **CLOSED with the two owner-approved exceptions recorded above**. Do not infer that drawer behavior was physically tested. Do not repeat accepted checks. Gate 5 can proceed to explicit release approval. See OWNER_DEVICE_ACCEPTANCE.md for captured diagnostic detail.
 
 ## Current DEV release
 
@@ -20,7 +23,7 @@ Do not repeat the owner-confirmed .19 checks unless a later defect affects them.
 - Immediate rollback baseline: .18 Pages source `75ef473f01aa5c0d2aef180b263fa02f5f13d5da`; application implementation `aacd9febb9c51fe27f964fa113a05d5f1cdb6f6b`. This commit remains an ancestor of .19 on remote main.
 - Stable was not deployed or changed; live Stable remains v16.5.7.
 
-## .19 pre-production correction — published; physical acceptance pending
+## .19 pre-production correction — published; owner physical results recorded above
 
 - Candidate v16.5.10-dev.2.2.19 is published as described above; .18 remains the preserved rollback baseline.
 - The existing .19 correction preserves side navigation and three-panel New Order in regular Chrome landscape at the 1097 CSS-pixel tablet width down to 450px available height. This explains the previously observed fallback when browser chrome reduced the viewport; `display-mode: standalone` remains determined by how Android launches the app and was not changed by these source updates.
@@ -43,15 +46,15 @@ Do not repeat the owner-confirmed .19 checks unless a later defect affects them.
 - Build/test artifact and screenshots: `artifacts/tablet-ux/v16.5.10-dev.2.2.17/`.
 - Exact owner physical acceptance checklist: `OWNER_DEVICE_ACCEPTANCE.md`.
 
-## Physical acceptance — .19 owner report
+## Physical acceptance — .19 owner report and owner-approved exceptions
 
 | Acceptance item | Current evidence |
 |---|---|
 | Tablet-only acceptance | Owner-reported 12/12 PASS; aggregate only, with no test-by-test mapping supplied |
 | Bridge readiness, receipt, released receipt reprint, individual/multiple labels, offline printing, disconnect/reconnect, reboot/background reliability | Owner-reported PASS |
-| Cash drawer activation on a qualifying Cash payment | Pending physical result |
-| No cash drawer activation for GCash-only payment | Pending physical result |
-| Negotiated MTU, effective job chunk, acknowledged write mode | Pending diagnostic values/evidence |
+| Cash drawer activation on a qualifying Cash payment | Owner-approved exception: deferred, not tested/pass; attendant has physical drawer keys |
+| No cash drawer activation for GCash-only payment | Owner-approved exception: deferred, not tested/pass; attendant has physical drawer keys |
+| Negotiated MTU, effective job chunk, acknowledged write mode | PASS — MTU 240; 237-byte chunks; successful write callbacks |
 
 The owner-confirmed checks do not need to be repeated unless a later change or defect affects them. Because the tablet-only result was supplied as an aggregate, this record does not infer individual outcomes for Amend Order, mixed-payment reconciliation, keyboard, or other checklist substeps. The exact remaining physical checks are in `OWNER_DEVICE_ACCEPTANCE.md`.
 
@@ -62,7 +65,7 @@ Use `OWNER_DEVICE_ACCEPTANCE.md` for only the outstanding owner actions. It cont
 
 ## Release disposition
 
-Gate 4 remains open for the two drawer results and transport diagnostics. Owner-reported .19 passes are recorded above; no additional physical checks should be repeated without need. Feature development remains frozen. Stable promotion is a separate approval gate and is not authorized.
+Gate 4 is closed with explicit owner-approved exceptions for the untested drawer behaviors. The exception is not a pass. Feature development remains frozen. Stable deployment still requires explicit owner approval.
 
 
 ## .17 physical review findings and .18 retest

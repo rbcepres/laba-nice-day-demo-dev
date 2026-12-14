@@ -1,54 +1,69 @@
-# LND MVP Release Readiness — current .19 checkpoint
+# LND MVP Release Readiness — Stable v16.5.10
 
-Status: **preparation only; no Stable files, deployment, or business data changed.** Stable promotion is not authorized. Gate 4 remains open.
+Status: Gate 5 is prepared. **Await explicit owner approval before Stable deployment.** No Stable files, deployment, hosting settings, DNS, or business data have been changed.
 
-## Exact environment references
+## Gate 4 disposition
 
-| Environment | Current verified reference | Version evidence |
+Gate 4 is closed with owner-approved exceptions. The owner reports the .19 tablet-only aggregate 12/12 PASS, physical Bridge/receipt/reprint/labels/offline/reconnect/reboot checks PASS, and transport PASS: actual negotiated MTU 240, effective acknowledged job chunk 237 bytes, and successful write callbacks. The Cash drawer activation test and GCash-only non-activation test were not performed; both and any remediation are explicitly deferred. These are exceptions, not passes. The attendant has physical drawer keys. Evidence is recorded in ACCEPTANCE.md and OWNER_DEVICE_ACCEPTANCE.md.
+
+## Current deployment references
+
+| Environment | Pages source | Version evidence |
 |---|---|---|
-| DEV | GitHub Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4`; Pages build `1465905398`, state `built` | App v16.5.10-dev.2.2.19; SW cache `lnd-demo-dev-v16.5.10-dev.2.2.19`; live HTTP 200 |
-| Stable | GitHub Pages legacy source `main`, root `/`, source commit `63ff30144423048993189c2b4f0b3b7597170f44`; Pages build `1295360126`, state `built` | Live app v16.5.7; served SW cache name `lnd-demo-v16.5.9` |
+| DEV | commit e96d0acdd9c521beba5e5078a33851707afbced4; build 1465905398 built | v16.5.10-dev.2.2.19; cache lnd-demo-dev-v16.5.10-dev.2.2.19; live HTTP 200 |
+| Stable | legacy main, root /; commit 63ff30144423048993189c2b4f0b3b7597170f44; build 1295360126 built | Live application v16.5.7; current service-worker cache lnd-demo-v16.5.9 |
 
-The Stable app/cache version mismatch is a release-readiness discrepancy. The promotion package must have a mutually consistent application version and cache name and must be inspected before any approved deployment. This record does not change the live Stable site.
+Stable’s current app/cache labels disagree. The prepared promotion bundle reconciles them to application v16.5.10 and service-worker cache lnd-demo-v16.5.10. Do not edit Stable to fix the currently live mismatch before owner approval.
 
-Immediate DEV rollback reference remains .18 Pages commit `75ef473f01aa5c0d2aef180b263fa02f5f13d5da`; it is not a Stable rollback reference. For Stable rollback, preserve source commit `63ff30144423048993189c2b4f0b3b7597170f44` and its exact deployable files before promotion.
+DEV immediate rollback remains .18 Pages commit 75ef473f01aa5c0d2aef180b263fa02f5f13d5da. Stable rollback reference is current source commit 63ff30144423048993189c2b4f0b3b7597170f44 and its exact deployable files.
 
-## Candidate and deployment scope
+## Prepared promotion bundle
 
-The .19 app candidate is the accepted DEV artifact above. Its tracked app-level differences from the inspected Stable source are in `index.html`, `sw.js`, and `README.md`; `manifest.webmanifest` and icon/logo assets match. Review a content diff at release time and promote only the intended, reviewed files. Pages uses the Stable repository's configured `main` source; pushing an application change there triggers Pages publication. There is no authorization here to push, merge, deploy, or trigger a build.
+Path: release-candidates/stable-v16.5.10/ in the DEV checkout.
 
-Proposed Stable release numbering in historical planning is app `v16.5.10` and cache `lnd-demo-v16.5.10`. Treat these as a proposal to verify against the final promotion commit, not a deployment authorization. Ensure the app version constant and service-worker cache version agree.
+Source: accepted DEV .19 app commit e96d0acdd9c521beba5e5078a33851707afbced4.
 
-## Existing upgrade evidence and data compatibility
+Files to promote:
+- index.html — DEV version labels normalized to v16.5.10.
+- sw.js — cache set to lnd-demo-v16.5.10.
 
-The retained Playwright test `synthetic Stable v16.5.9 data survives candidate upgrade, reload, browser restart, worker replacement, and code rollback` seeds synthetic records using the Stable checkout as the upgrade source. The Stable checkout is at the Pages source commit above. It checks preservation of synthetic orders, payment entries (including an undated legacy payment), released history, customer data, inventory, business and operating settings, printing configuration, and a synthetic IndexedDB proof image through reload, browser restart, service-worker replacement, and code rollback. The accepted .19 consolidated run includes this test; it need not be rerun without a source change.
+The Stable manifest, icons and logos remain in place; these six assets were checked byte-identical between DEV .19 and Stable. PROMOTION_MANIFEST.json records SHA-256 hashes for source and candidate app files. A normalization check confirms that substituting the DEV version/cache identifiers back into the bundle reproduces the accepted DEV .19 index.html and sw.js exactly. This is a prepared local artifact; it has not been copied into Stable or deployed. The working DEV application and current live DEV candidate remain unchanged.
 
-This is synthetic compatibility evidence, not a backup of the owner's tablet and not a guarantee that code rollback reverses data changes. No schema migration is planned in .19. Preserve browser-local records by deploying the accepted compatible application at the existing Stable URL and retaining the same origin. Stable and DEV share the GitHub Pages origin; keep using separate browser profiles/devices to avoid their shared localStorage and broad cache-cleanup behavior. Do not open DEV in the business profile.
+No README or non-runtime project documentation is included in the Pages promotion. No test harness or synthetic records are included. The app uses the existing Stable URL, manifest scope and relative start URL.
 
-Before an actual Stable upgrade, owner must export a fresh JSON backup, verify it is non-empty/readable, and copy it off the tablet. JSON backup does not include GCash proof images in IndexedDB; the owner accepted this limitation for MVP. Do not clear site data, reset storage, uninstall the PWA, or treat rollback as data rollback. Retain the existing tablet/profile and verify records after upgrade.
+## Data and upgrade compatibility
 
-## Promotion, verification, and rollback procedure (for a separately approved release)
+The accepted .19 Playwright suite includes the synthetic upgrade test against the current Stable checkout. It verifies synthetic orders, payment entries including undated legacy data, released history, customers, inventory, settings, print configuration, and a synthetic IndexedDB proof image across app upgrade, reload, browser restart, service-worker replacement, and code rollback. The tested Stable checkout matches current Pages source commit 63ff30144423048993189c2b4f0b3b7597170f44. This is synthetic compatibility evidence, not a real-device backup.
 
-1. Close Gate 4 with recorded owner evidence: remaining Cash and GCash-only physical drawer checks plus actual Bridge negotiated-MTU, chunk-size, and acknowledged-write diagnostics. Obtain explicit Stable deployment approval.
-2. Capture the exact current Stable Pages source/build reference and preserve a clean copy of its deployable files. Verify the owner backup before touching the Stable deployment source.
-3. Review the candidate-to-Stable application diff. Confirm no DEV-only storage/cache naming, test harness, synthetic data, or unintended artifacts are included. Keep the existing Stable public URL and browser-local data.
-4. Set the approved production application version and matching service-worker cache version. Check manifest scope/start URL and asset paths at Stable's existing path.
-5. Deploy using the existing Pages source/branch procedure only after approval. A push to the Pages source branch can publish automatically; do not trigger a duplicate workflow.
-6. Verify the Pages build result and commit; then check live HTTP availability, app version, service-worker cache name, essential PWA navigation, and the retained local records. Perform an owner-approved production smoke test with no destructive or duplicate financial transaction.
-7. If verification fails, restore the preserved Stable source files/commit through the same authorized Pages path and verify the rollback deployment. This rolls back code only; it does not reverse local data changes. Restore or reconcile business data only from the owner's verified backup and explicit direction.
+No schema migration is included in .19. Retaining the same Stable URL preserves same-origin browser-local records. DEV and Stable paths share a browser origin and localStorage namespace; use separate browser profiles/devices. Service-worker activation can remove caches using either environment’s known prefixes, another reason not to use one browser profile for business Stable and DEV.
 
-## Release smoke-test outline
+Before deployment the owner must export a fresh JSON backup, verify that it opens and is non-empty, and copy it off the tablet. JSON backup does not include GCash proof images in IndexedDB; this limitation is accepted for MVP. Keep the existing device/profile and do not clear data, uninstall the PWA, or treat code rollback as data rollback.
 
-- Existing installed PWA opens at Stable URL and remains offline-capable after it has been cached.
-- Existing orders, customers, settings, inventory, payment ledger/history, and locally available reports remain accessible.
-- Create no duplicate or non-synthetic payment merely to test release. Any production transaction smoke test requires owner direction.
-- Confirm service-worker update completes and reload retains local records.
-- If printing is exercised, use the accepted Printer Bridge and distinguish command receipt from physical output. Cash drawer checks must separately verify physical Cash activation and no activation for GCash-only.
+## Stable promotion procedure — only after explicit approval
 
-## Remaining gates and owner actions
+1. Immediately before release, recheck Stable Pages source/build and preserve the exact current deployable files. Verify the owner’s fresh off-device backup.
+2. Review release-candidates/stable-v16.5.10/PROMOTION_MANIFEST.json and the prepared index.html/sw.js. Confirm app v16.5.10, cache lnd-demo-v16.5.10, existing manifest scope/start URL, and unchanged Stable assets.
+3. In the Stable repository on main, copy only the prepared index.html and sw.js. Stage only those two files; preserve the existing untracked owner documentation and all other files.
+4. Commit and push to the configured Pages source branch only after approval. A push to Stable main triggers GitHub Pages publication; do not run a duplicate workflow or dispatch Actions.
+5. Verify the Pages build is built for the expected commit. Check the existing Stable URL returns HTTP 200, visible app version is v16.5.10, service-worker cache is lnd-demo-v16.5.10, and PWA navigation works. With the owner, verify existing records and offline/reload availability without creating duplicate financial transactions.
+6. If publication or smoke verification fails, restore the saved Stable index.html and sw.js from the pre-release source through the same Pages path, then verify rollback build/version/cache. This is code rollback only; restore data only from the owner’s verified backup and direction.
 
-- **Gate 4:** two physical drawer results and diagnostic evidence listed above. Existing receipt/label/offline/reconnect/reboot passes and aggregate tablet 12/12 must not be repeated absent a defect.
-- **Gate 5:** review this non-mutating preparation, ensure a fresh owner backup is available before the release, and provide explicit Stable deployment approval after Gate 4.
-- **Gate 6/pilot:** post-deployment smoke test and initial business-use observation only after authorized release.
+## Post-deployment smoke checks
 
-No unresolved local engineering task is identified for Gate 5 preparation beyond the owner-dependent Gate 4 evidence and later release approval. No app code, Stable source, Printer Bridge, hosting configuration, DNS, or GuestPix resource was changed in this checkpoint.
+- Existing installed PWA opens from the current production URL.
+- Existing orders, payment ledger/history, customers, business settings, inventory and local reports remain accessible.
+- Reload and one normal offline/reconnect check do not lose or duplicate records.
+- If printing is exercised, distinguish Bridge command acknowledgment from physical output. The two drawer checks remain owner-approved exceptions and are not implied to have passed.
+- Avoid non-synthetic payments solely for a release smoke test.
+
+## Gate status and owner actions
+
+- Gate 4: CLOSED with the documented drawer exceptions.
+- Gate 5: technically prepared. Owner must make/verify the fresh off-device JSON backup and provide explicit Stable deployment approval.
+- Gate 6/pilot: production smoke check and initial business-use observation follow only after approved deployment.
+
+No deployment is authorized by this document.
+
+## Deferred next Stable iteration — custom domain
+
+Keep the existing GitHub Pages production URL for v16.5.10. Defer lnd.rbcepres.com to the next Stable iteration. This work must plan and validate cross-origin export/import of browser-local business data, data recovery/rollback, DEV/Stable storage-key and service-worker isolation, PWA installation, offline behavior, and Printer Bridge origin integration. Data will not follow a changed origin automatically. DNS, hosting and public URL changes require a separate decision; none are part of this release.

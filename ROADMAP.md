@@ -5,8 +5,8 @@
 1. **Core functionality — complete.** Sales Recorder and configurable Basic Order Management remain in one application.
 2. **Workflow improvements — complete.** Counter checkout, itemized charges, cash tender/change, compact layout, and accepted workflow presets.
 3. **Owner monitoring — implemented and automated checks retained.** Separate order-sales and collections reporting, current outstanding amounts, ledger, and reconciliation behaviors.
-4. **Physical device acceptance — in progress.** DEV .19 is published from Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4`; .18 remains the immediate rollback target at `75ef473f01aa5c0d2aef180b263fa02f5f13d5da`. The owner reports tablet-only acceptance 12/12 PASS and hardware PASS for Bridge readiness, receipt/reprint, labels, offline printing, reconnect, and reboot/background reliability. Remaining Gate 4 evidence is Cash drawer activation for Cash, no activation for GCash-only, and actual MTU/chunk/acknowledged-write diagnostics. Do not repeat accepted checks absent a related defect. See `OWNER_DEVICE_ACCEPTANCE.md`.
-5. **Production readiness — preparation in progress; promotion gated on Gate 4.** Non-mutating review covers exact Pages baselines, upgrade/rollback compatibility, data backup requirements, promotion, deployment verification, and smoke tests. Complete owner backup and remaining Gate 4 evidence before requesting explicit Stable approval.
+4. **Physical device acceptance — closed with owner-approved exceptions.** DEV .19 is published at e96d0acdd9c521beba5e5078a33851707afbced4; .18 is the immediate DEV rollback target. Owner reports tablet-only acceptance 12/12 PASS, listed physical printing/offline/recovery checks PASS, and transport PASS (MTU 240, 237-byte acknowledged chunks, successful callbacks). Cash drawer Cash and GCash-only tests were explicitly deferred by the owner; they are not recorded as passes. The attendant has physical drawer keys. No remediation is scheduled unless separately requested.
+5. **Production readiness — prepared; awaiting explicit Stable deployment approval.** The v16.5.10 promotion bundle is prepared and app/service-worker version identifiers are consistent. Before deployment, obtain the fresh owner backup and explicit release approval; follow RELEASE_READINESS.md.
 6. **Pilot and actual business use — pending release approval.** Perform smoke tests and support initial operation only after an authorized Stable release.
 
 ## Approved current MVP decisions
@@ -16,13 +16,13 @@
 - Browser-local offline behavior is mandatory for the current MVP; no cloud synchronization is implemented.
 - DEV and Stable isolation remains a separate browser-profile/device workaround during MVP. Do not change public URLs, DNS, or hosting without approval.
 - Prewash is a PHP 100 load add-on. .17 migration adds it only if no existing Prewash definition is present; customized definitions are preserved.
-- .19 is the published DEV candidate for reduced-height landscape navigation/New Order and landscape receipt/label preview layout. It retains the .18 rollback target and preserves local data/business semantics. Feature development is frozen pending physical acceptance.
+- .19 is the published DEV candidate for reduced-height landscape navigation/New Order and landscape receipt/label preview layout. It retains the .18 rollback target and preserves local data/business semantics. Gate 4 is now closed with the owner-approved drawer exceptions recorded; no further MVP feature development is in scope before Stable promotion.
 - Owner reports Android native keyboard behavior as device-level; retain current handling, with no custom keypad or keyboard redesign for .19.
 - For .19, use landscape two-column receipt and load-label previews at wide landscape viewports; keep print/dismiss controls in the order/control column and the preview independently scrollable. Portrait and narrower layouts remain single-column. Receipt/label formatting, payload generation, payment values and Printer Bridge integration are unchanged.
 
-## Remaining Gate 4 owner evidence
+## Gate 4 record
 
-Use `OWNER_DEVICE_ACCEPTANCE.md` for the outstanding cash drawer and Bridge diagnostics. The owner has reported tablet-only acceptance 12/12 PASS and specified physical hardware passes; avoid repeating those checks. The aggregate result has no individual test mapping, so do not infer per-step acceptance where explicit evidence is still needed.
+Gate 4 is closed with explicit owner-approved exceptions: the physical drawer-on-Cash and no-drawer-on-GCash tests were not run and are not passes; the attendant has physical keys. Printer transport diagnostics passed at MTU 240 and 237-byte chunks with successful callbacks. See ACCEPTANCE.md and OWNER_DEVICE_ACCEPTANCE.md.
 
 ## First-priority post-production UX corrections
 
@@ -32,6 +32,16 @@ Implement these contained layout fixes immediately after Stable promotion, befor
 - In Items & Charges, show unmodified consumables as “Consumables: Standard”; for customized consumables use recognizable detergent/fabric-conditioner emojis and concise configured product names, preserving per-load associations.
 - In landscape New Order, keep panel positions stationary, allow panel content to scroll internally, and keep Payment/checkout controls fixed and accessible.
 - Keep the Settings category rail stationary while category content scrolls.
+
+### Next Stable iteration — custom-domain migration (deferred)
+
+Retain the existing production GitHub Pages URL for the v16.5.10 promotion. Defer lnd.rbcepres.com until a later Stable iteration. That project must plan and explicitly approve:
+- Cross-origin migration or export/import of existing browser-local business data, with verification and rollback before switching origins.
+- Separate DEV and Stable browser storage and service-worker isolation after the origin change.
+- PWA installation/update impact, offline operation and Printer Bridge integration at the new origin.
+- DNS/hosting cutover and rollback procedure.
+
+No DNS, hosting, public URL, storage or application architecture changes are part of the current release.
 
 ## Deferred until after Stable promotion
 
@@ -61,4 +71,4 @@ After pilot feedback, evaluate offline-first infrastructure while preserving acc
 
 The owner-approved single active Operations Control device model remains a future design requirement: normal write control belongs to one authorized business-location/device combination; other devices monitor or perform allowed administration. Design safe transfer, emergency takeover, late/conflicting transaction retention, and audit trail before implementation. IndexedDB is only a candidate local store; no stack is selected.
 
-Potential later backlog (unapproved until prioritized): daily cash closing/reconciliation; customer history; report export; expense/profitability; inventory extensions; notifications; multi-branch; and mobile-controlled build/deploy/rollback. Do not start these during Gate 4.
+Potential later backlog (unapproved until prioritized): daily cash closing/reconciliation; customer history; report export; expense/profitability; inventory extensions; notifications; multi-branch; and mobile-controlled build/deploy/rollback. Do not start these during MVP release preparation or pilot without approval.

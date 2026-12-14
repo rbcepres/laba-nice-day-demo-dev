@@ -7,14 +7,14 @@
 - DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/
 - Device: Infinix XPAD 30. Previously measured landscape CSS viewport 1097×634, DPR 1.75.
 
-## Owner-reported .19 acceptance results — 2026-12-15
+## Owner-reported .19 acceptance results and Gate 4 disposition — 2026-12-15
 
 - Tablet-only acceptance: **12/12 PASS**. The owner supplied the aggregate count, not a per-test result mapping; accept the aggregate and do not repeat these tablet-only checks unless a later defect is reported.
 - Printer Bridge READY, physical receipt, released receipt reprint, individual and multiple labels, offline printing, disconnect/reconnect recovery, and tablet reboot/background reliability: **PASS**.
-- Cash drawer on new Cash payments and no drawer on GCash-only payments: **PENDING**.
-- Actual negotiated MTU, effective job chunk size, and acknowledged write mode: **PENDING**. Exact no-change diagnostic steps are below.
+- Transport diagnostics: **PASS** — negotiated MTU **240**, acknowledged job chunk **237 bytes**, and successful write callbacks.
+- Cash drawer activation on Cash and no drawer activation on GCash-only: **owner-approved exceptions**, deferred and **not tested / not PASS**. The attendant has physical drawer keys. Any remediation based on those tests is likewise deferred.
 
-Gate 4 remains open for the two drawer checks and transport-diagnostic confirmation.
+Gate 4 is **CLOSED with the two explicit exceptions above**. Do not repeat the accepted checks or run drawer tests unless separately requested.
 
 Use the dedicated DEV browser profile and synthetic orders only. Preserve existing local records. Do not clear browser data, reinstall, change Stable settings, or edit actual business records. A temporary DEV-only setting for the synthetic mixed-payment test may be enabled and must be restored afterward. Record Pass / Fail / Not tested. For a failure include version, step, expected and actual result, launch mode, viewport/DPR/orientation, and a screenshot or short recording. Do not repeat previously confirmed phone navigation, navigation emoji/order, Settings category rail, transaction detail access, Cards/List preference persistence, and accepted payment workflows unless the .19 changes expose a regression.
 
@@ -48,13 +48,11 @@ Use Printer Bridge v0.3.2.3 and synthetic transactions. Successful status or com
 
 Already accepted for .19: READY, receipt/reprint, individual and multiple labels, offline printing, disconnect/reconnect, and reboot/background reliability. Do not repeat these accepted tests.
 
-### Remaining: cash drawer behavior
+### Owner-approved exception — physical cash drawer tests deferred
 
-1. With a synthetic order and no live counter activity, confirm a new qualifying Cash payment causes exactly one physical drawer pulse.
-2. Perform the same check with a GCash-only payment and confirm there is no drawer pulse.
-3. Report each result separately. Do not treat `/drawer` returning accepted as physical confirmation.
+These tests were not performed. The owner accepts deferring both and any resulting remediation; the attendant has physical drawer keys. This is an exception, not a pass. Do not perform unless the owner reopens the test.
 
-### Remaining: MTU, chunk size and acknowledged writes
+### Completed transport diagnostic evidence — retained procedure
 
 These checks only read existing diagnostics. Do not reinstall, rebuild, change settings, clear logs, or modify either app.
 
@@ -65,7 +63,7 @@ These checks only read existing diagnostics. Do not reinstall, rebuild, change s
 5. Optional read-only cross-check: while the Bridge is running, open `http://127.0.0.1:8765/status` on the same tablet. Record `state`, `ready`, `lastLog`, and `lastJobTiming`; redact `savedAddress`. This GET does not change Bridge state. Do not call `/connect`, `/raw`, `/drawer`, or POST endpoints for diagnostics.
 6. LND's **Bridge timing** value reflects the Bridge `lastJobTiming`. The nearby LND benchmark's displayed `20-byte chunks` is an LND-side estimate, not the actual Bridge chunk size; use Bridge `JOB START` / `JOB TIMING` as the source of actual chunk size.
 
-If the MTU callback failed or is absent, record whether the log reports the 20-byte fallback. The existing Bridge source can print with that fallback; the actual pairing still needs a passing physical result. Do not clear the diagnostic log before evidence is captured.
+Owner-recorded result: negotiated MTU 240, effective acknowledged job chunk 237 bytes, successful write callbacks. This satisfies transport acceptance. The procedure above is retained to document where the values came from; no repeat is required.
 
 ## Results
 
@@ -76,8 +74,8 @@ Launch method / standalone:
 Viewport / DPR / orientation:
 A Tablet-only checks: 12/12 PASS (aggregate; no per-test mapping reported)
 B Bridge READY / receipt / reprint / labels / offline print / reconnect / reboot: PASS
-B Cash drawer on Cash: Pending —
-B No drawer on GCash: Pending —
-B MTU / chunk / acknowledged-write diagnostics: Pending —
+B Cash drawer on Cash: OWNER-APPROVED EXCEPTION — deferred, not tested/pass (attendant has physical keys)
+B No drawer on GCash: OWNER-APPROVED EXCEPTION — deferred, not tested/pass (attendant has physical keys)
+B MTU / chunk / acknowledged-write diagnostics: PASS — MTU 240; chunk 237 bytes; successful callbacks
 Failures and evidence:
 ```
