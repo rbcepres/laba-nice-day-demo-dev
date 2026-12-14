@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
-const evidenceDir = path.resolve('artifacts/tablet-ux/after');
+const evidenceDir = path.resolve(process.env.LND_UX_EVIDENCE_DIR || 'artifacts/tablet-ux/after');
 
 async function signIn(page) {
   await page.goto('/');
@@ -71,7 +71,7 @@ test('wide landscape panels fit at the tested tablet CSS viewports and keep chec
     expect(overlapsAmount).toBe(false);
   }
 
-  await setViewport(page, 1024, 768);
+  await setViewport(page, 1023, 768);
   await expect(page.locator('#newOrderLayoutRoot')).not.toHaveClass(/wide-landscape/);
   const medium = await page.evaluate(() => {
     const dock = document.querySelector('#checkout').getBoundingClientRect();
@@ -83,7 +83,7 @@ test('wide landscape panels fit at the tested tablet CSS viewports and keep chec
       dockVisible: getComputedStyle(document.querySelector('#lndCheckoutDock')).visibility !== 'hidden'
     };
   });
-  expect(medium.scrollWidth).toBeLessThanOrEqual(1024);
+  expect(medium.scrollWidth).toBeLessThanOrEqual(1023);
   expect(medium.dockBottom).toBeLessThanOrEqual(770);
   expect(medium.dockVisible).toBe(true);
   expect(medium.overlap).toBe(false);
@@ -217,10 +217,14 @@ test('keyboard-sized visual viewport keeps checkout controls inside the visible 
   await addRegularService(page);
   await page.locator('#paymentAmount').focus();
   await page.evaluate(() => {
-    document.documentElement.style.setProperty('--lnd-visual-height', '420px');
-    document.documentElement.style.setProperty('--lnd-visual-top', '0px');
-    document.body.classList.add('keyboard-open');
+    Object.defineProperty(window, 'visualViewport', {
+      configurable: true,
+      value: { width: 1024, height: 420, offsetTop: 0, offsetLeft: 0, scale: 1, addEventListener() {}, removeEventListener() {} }
+    });
+    window.dispatchEvent(new Event('resize'));
   });
+  await expect(page.locator('body')).toHaveClass(/keyboard-resized/);
+  await expect(page.locator('#newOrderLayoutRoot')).toHaveClass(/wide-landscape/);
   const checkout = await page.locator('#checkout').boundingBox();
   expect(checkout).not.toBeNull();
   expect(checkout.y + checkout.height).toBeLessThanOrEqual(420);

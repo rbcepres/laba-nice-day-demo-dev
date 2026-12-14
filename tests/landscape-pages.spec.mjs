@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
-const screenshotDir = path.resolve('artifacts/tablet-ux/pages');
+const screenshotDir = path.resolve(process.env.LND_UX_PAGE_EVIDENCE_DIR || 'artifacts/tablet-ux/pages');
 
 async function signInSysAdmin(page) {
   await page.goto('/');
