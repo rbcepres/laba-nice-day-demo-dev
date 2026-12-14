@@ -4,6 +4,7 @@
 - Parent: DEV Pages baseline `d6c73cb807e23dfa21c41ecf83d303b756e2cd79`
 - Worktree branch: `feature/tablet-landscape-v16.5.10-dev.2.2.12`
 - State: local candidate; not pushed or deployed
+- MVP milestone: Gate 4 of 6; automated tablet UX acceptance complete, physical acceptance pending
 - Service worker cache: `lnd-demo-dev-v16.5.10-dev.2.2.12`
 - Test command: `npm test` (Playwright, Chromium, one worker, local port 4174)
 - Final automated result: 10/10 passed in 7.0 seconds; synthetic browser state only
@@ -19,6 +20,7 @@
 - Keyboard-sized visual viewport checkout visibility.
 - Receipt and label preview content and persistent modal actions.
 - Offline service-worker reload and reconnect without duplicate order creation.
+- Fresh-install and reset defaults already matched the approved settings in the `.11` source; the candidate preserves them. Existing saved settings remain unchanged.
 - Screenshots for 1280×800, 1180×800, 1024×768, 800×1280 and 390×844 are in `before/` and `after/`.
 
 ## Owner acceptance still required
