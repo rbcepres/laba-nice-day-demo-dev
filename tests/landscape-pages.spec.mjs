@@ -78,11 +78,13 @@ test('enabled screens adapt to landscape, portrait and phone without horizontal 
       }
       if (screen === 'orders') {
         await expect(page.locator('#activeTransactions .txn-card')).toHaveCount(1);
+        const cardBox = await page.locator('#activeTransactions .txn-card').first().boundingBox();
+        expect(cardBox.width).toBeLessThanOrEqual(380);
         if (viewport.landscape) {
           const cols = await page.locator('#activeTransactions').evaluate(el =>
             getComputedStyle(el).gridTemplateColumns.split(' ').length
           );
-          expect(cols).toBe(2);
+          expect(cols).toBeGreaterThanOrEqual(2);
         }
         if (viewport.name === 'landscape-1280x800') {
           await page.screenshot({ path: path.join(screenshotDir, `transactions-${viewport.name}.png`) });

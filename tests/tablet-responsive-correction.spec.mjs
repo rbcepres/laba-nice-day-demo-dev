@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const stage = process.env.LND_LAYOUT_STAGE === 'before' ? 'before' : 'after';
-const evidenceDir = path.resolve(`artifacts/tablet-ux/v16.5.10-dev.2.2.14/${stage}`);
+const evidenceDir = path.resolve(`artifacts/tablet-ux/v16.5.10-dev.2.2.15/${stage}`);
 
 async function signIn(page) {
   await page.goto('/');
@@ -132,7 +132,7 @@ test('keyboard focus preserves the three-panel mode and checkout recovers after 
 
 test('landscape pages use compact breakpoints at the target tablet dimensions', async ({ page }) => {
   await signIn(page);
-  const pagesDir = path.resolve(process.env.LND_UX_PAGE_EVIDENCE_DIR || 'artifacts/tablet-ux/v16.5.10-dev.2.2.14/pages');
+  const pagesDir = path.resolve(process.env.LND_UX_PAGE_EVIDENCE_DIR || 'artifacts/tablet-ux/v16.5.10-dev.2.2.15/pages');
   await mkdir(pagesDir, { recursive: true });
   for (const [width, height] of [[1097, 634], [1024, 600]]) {
     await setViewport(page, width, height);
@@ -151,14 +151,14 @@ test('landscape pages use compact breakpoints at the target tablet dimensions', 
         screenWidth: document.querySelector('.screen.active').getBoundingClientRect().width,
         pageWidth: document.documentElement.scrollWidth,
         activeScreens: document.querySelectorAll('.screen.active').length,
-        settingsColumns: getComputedStyle(document.querySelector('#servicesAdmin>.settings-tabs')).gridTemplateColumns.split(' ').length,
+        settingsColumns: getComputedStyle(document.querySelector('#servicesAdmin')).gridTemplateColumns.split(' ').length,
         dashboardColumns: getComputedStyle(document.querySelector('#dashboard .report-grid')).gridTemplateColumns.split(' ').length
       }));
       expect(geometry.activeScreens).toBe(1);
       expect(geometry.pageWidth).toBeLessThanOrEqual(width);
       expect(geometry.screenWidth).toBeGreaterThan(0);
       if (screen === 'dashboard') expect(geometry.dashboardColumns).toBe(6);
-      if (screen === 'servicesAdmin') expect(geometry.settingsColumns).toBeGreaterThanOrEqual(4);
+      if (screen === 'servicesAdmin') expect(geometry.settingsColumns).toBe(2);
     }
   }
 });
