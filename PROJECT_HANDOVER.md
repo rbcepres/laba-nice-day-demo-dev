@@ -1,5 +1,13 @@
 # LND Project Handover
 
+## Owner acceptance and release-readiness checkpoint — 2026-12-15
+
+The owner reports .19 tablet-only acceptance 12/12 PASS as an aggregate. Physical hardware PASS: Bridge READY, receipt printing, released-transaction reprint, individual and multiple labels, offline printing, printer reconnect recovery, and reboot/background reliability. Cash drawer behavior remains unverified for both qualifying Cash and GCash-only payments. Actual MTU, effective chunk size, and acknowledged-write mode must still be recorded from the existing Printer Bridge Diagnostic Log. Gate 4 remains open. The concise no-change procedure is in `OWNER_DEVICE_ACCEPTANCE.md`.
+
+Stable was not changed. Gate 5 non-mutating readiness findings and promotion/rollback steps are in `RELEASE_READINESS.md`. Current live Stable reports app v16.5.7 while its service-worker cache identifier is `lnd-demo-v16.5.9`; resolve version/cache consistency in the reviewed promotion artifact, not by editing Stable now. The synthetic upgrade/rollback test is available and was accepted against the current Stable checkout; it is not a substitute for a real pre-upgrade owner backup.
+
+Four layout corrections (expanded Standard Consumables, concise standard/custom consumable summaries, stationary landscape order panels with internal scrolling, and stationary Settings rail) are approved backlog work immediately after Stable promotion. They are not authorized before promotion and are not included in .19. Other retained post-production items remain listed in `ROADMAP.md`.
+
 ## .19 DEV publication and physical acceptance checkpoint
 
 DEV now publishes v16.5.10-dev.2.2.19 from Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4`. GitHub Pages build `1465905398` is `built`; live application and service-worker cache versions match .19. Immediate rollback remains .18 Pages commit `75ef473f01aa5c0d2aef180b263fa02f5f13d5da` (application implementation `aacd9febb9c51fe27f964fa113a05d5f1cdb6f6b`).

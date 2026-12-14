@@ -1,5 +1,15 @@
 # LND Development Status
 
+## Latest checkpoint — .19 physical acceptance update; Gate 4 open
+
+- Owner reports tablet-only acceptance **12/12 PASS** (aggregate result; no per-check mapping provided).
+- Hardware PASS: Printer Bridge readiness, actual receipt printing, released transaction reprint, individual and multiple load labels, offline printing, disconnect/reconnect recovery, and tablet reboot/background reliability.
+- Hardware pending: cash drawer activation on a qualifying Cash payment; no drawer activation for GCash-only payment.
+- Bridge diagnostics pending: actual negotiated MTU, effective chunk size, and acknowledged-write evidence. Read-only steps are in `OWNER_DEVICE_ACCEPTANCE.md`; neither application needs modification.
+- Gate 4 remains open. Do not repeat passed physical checks without a related defect.
+- Gate 5 non-mutating preparation is being recorded in `RELEASE_READINESS.md`. Stable promotion remains unauthorized and blocked on Gate 4 plus explicit owner release approval.
+- Four owner-approved New Order/Settings layout corrections are deferred until immediately after Stable promotion; see `ROADMAP.md`. No .19 app change is authorized by this checkpoint.
+
 ## Latest milestone — .19 published to DEV, physical acceptance pending
 
 - DEV published: v16.5.10-dev.2.2.19, Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4` on `main`. GitHub Pages build `1465905398` is `built`; live app returned HTTP 200 with matching version and service-worker cache `lnd-demo-dev-v16.5.10-dev.2.2.19`.

@@ -5,8 +5,8 @@
 1. **Core functionality — complete.** Sales Recorder and configurable Basic Order Management remain in one application.
 2. **Workflow improvements — complete.** Counter checkout, itemized charges, cash tender/change, compact layout, and accepted workflow presets.
 3. **Owner monitoring — implemented and automated checks retained.** Separate order-sales and collections reporting, current outstanding amounts, ledger, and reconciliation behaviors.
-4. **Physical device acceptance — in progress.** DEV .19 is published from Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4`; .18 remains the immediate rollback target at `75ef473f01aa5c0d2aef180b263fa02f5f13d5da`. Consolidated Playwright passed 63/63. Infinix XPAD 30 owner review must verify PWA launch mode, reduced-height navigation/checkout and receipt/label preview layout. Cards/List geometry, New Order Prewash, mixed-payment receipt accuracy, Amend Order, offline operation and printer/drawer acceptance remain open. See `OWNER_DEVICE_ACCEPTANCE.md`.
-5. **Production readiness — pending Gate 4.** Reassess business-data protection, pre-upgrade backup, compatibility, deployment and rollback procedure; request explicit owner approval before Stable promotion.
+4. **Physical device acceptance — in progress.** DEV .19 is published from Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4`; .18 remains the immediate rollback target at `75ef473f01aa5c0d2aef180b263fa02f5f13d5da`. The owner reports tablet-only acceptance 12/12 PASS and hardware PASS for Bridge readiness, receipt/reprint, labels, offline printing, reconnect, and reboot/background reliability. Remaining Gate 4 evidence is Cash drawer activation for Cash, no activation for GCash-only, and actual MTU/chunk/acknowledged-write diagnostics. Do not repeat accepted checks absent a related defect. See `OWNER_DEVICE_ACCEPTANCE.md`.
+5. **Production readiness — preparation in progress; promotion gated on Gate 4.** Non-mutating review covers exact Pages baselines, upgrade/rollback compatibility, data backup requirements, promotion, deployment verification, and smoke tests. Complete owner backup and remaining Gate 4 evidence before requesting explicit Stable approval.
 6. **Pilot and actual business use — pending release approval.** Perform smoke tests and support initial operation only after an authorized Stable release.
 
 ## Approved current MVP decisions
@@ -22,7 +22,16 @@
 
 ## Remaining Gate 4 owner evidence
 
-Use `OWNER_DEVICE_ACCEPTANCE.md` once, on the owner phone and dedicated Infinix tablet. It covers the .17 navigation/action/settings changes, Amend Order safeguard, Prewash price/quantity/order-total/receipt itemization, offline use, and still-pending physical printing/drawer recovery. Do not repeat accepted automated financial or backup workflows.
+Use `OWNER_DEVICE_ACCEPTANCE.md` for the outstanding cash drawer and Bridge diagnostics. The owner has reported tablet-only acceptance 12/12 PASS and specified physical hardware passes; avoid repeating those checks. The aggregate result has no individual test mapping, so do not infer per-step acceptance where explicit evidence is still needed.
+
+## First-priority post-production UX corrections
+
+Implement these contained layout fixes immediately after Stable promotion, before the other deferred UX backlog. They remain deferred and are not part of the current .19 candidate:
+
+- Correct the expanded Standard Consumables layout so text does not wrap excessively or displace Customer & Service.
+- In Items & Charges, show unmodified consumables as “Consumables: Standard”; for customized consumables use recognizable detergent/fabric-conditioner emojis and concise configured product names, preserving per-load associations.
+- In landscape New Order, keep panel positions stationary, allow panel content to scroll internally, and keep Payment/checkout controls fixed and accessible.
+- Keep the Settings category rail stationary while category content scrolls.
 
 ## Deferred until after Stable promotion
 

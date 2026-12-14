@@ -1,5 +1,16 @@
 # LND Acceptance Record
 
+## .19 owner physical acceptance update — 2026-12-15
+
+Owner reports tablet-only acceptance **12/12 PASS** (aggregate; no per-test mapping was supplied). Hardware acceptance is reported PASS for Bridge readiness, physical receipt printing, released-transaction receipt reprinting, individual and multiple load labels, offline printing, printer disconnect/reconnect recovery, and tablet reboot/background reliability. These results are owner evidence; automated checks are not substituted for them.
+
+Still pending for Gate 4:
+- Physical cash drawer pulse on a qualifying Cash payment.
+- Confirm no drawer pulse on a GCash-only payment.
+- Record actual negotiated MTU, effective job chunk size, and acknowledged-write evidence from the existing Bridge diagnostic log.
+
+Do not repeat the owner-confirmed .19 checks unless a later defect affects them. Exact read-only diagnostic steps and the two remaining drawer checks are in `OWNER_DEVICE_ACCEPTANCE.md`. Gate 4 remains open; Gate 5 non-mutating preparation may proceed in parallel. No Stable promotion is authorized.
+
 ## Current DEV release
 
 - Published: v16.5.10-dev.2.2.19. Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4` on DEV `main`.
@@ -32,27 +43,26 @@
 - Build/test artifact and screenshots: `artifacts/tablet-ux/v16.5.10-dev.2.2.17/`.
 - Exact owner physical acceptance checklist: `OWNER_DEVICE_ACCEPTANCE.md`.
 
-## Physical acceptance — pending owner evidence
+## Physical acceptance — .19 owner report
 
-| Gate | Status | Evidence required |
-|---|---|---|
-| Phone navigation sticky spacing | Pending | Owner phone scroll result |
-| Tablet landscape Cards/List actions and details | Pending | Infinix tablet result |
-| Landscape Settings category rail | Pending | Infinix tablet result |
-| Amend Order remaining-stage and reason/PIN safeguard | Pending | Synthetic order result and audit check |
-| Prewash PHP 100 × quantity, total, receipt itemization | Pending | Synthetic order and receipt-preview/print result |
-| Mixed Cash + GCash receipt breakdown and totals | Pending | Synthetic mixed-payment receipt check in the consolidated owner checklist |
-| .19 PWA launch, reduced-height layout and preview columns | Pending | Infinix XPAD 30 diagnostic and landscape/reduced-height observations |
-| Offline operation and reload/reconnect | Pending physical verification | Installed shop tablet result |
-| Printer Bridge, receipt, label, drawer, reconnect/reboot/offline print | Pending | Shop tablet and printer evidence |
+| Acceptance item | Current evidence |
+|---|---|
+| Tablet-only acceptance | Owner-reported 12/12 PASS; aggregate only, with no test-by-test mapping supplied |
+| Bridge readiness, receipt, released receipt reprint, individual/multiple labels, offline printing, disconnect/reconnect, reboot/background reliability | Owner-reported PASS |
+| Cash drawer activation on a qualifying Cash payment | Pending physical result |
+| No cash drawer activation for GCash-only payment | Pending physical result |
+| Negotiated MTU, effective job chunk, acknowledged write mode | Pending diagnostic values/evidence |
+
+The owner-confirmed checks do not need to be repeated unless a later change or defect affects them. Because the tablet-only result was supplied as an aggregate, this record does not infer individual outcomes for Amend Order, mixed-payment reconciliation, keyboard, or other checklist substeps. The exact remaining physical checks are in `OWNER_DEVICE_ACCEPTANCE.md`.
+
 
 Prior automated financial, restore, backup, responsive emulation, and upgrade/rollback tests are not being repeated manually here. Hardware commands and mocked Printer Bridge endpoints do not constitute physical printing acceptance.
 
-Use the single current checklist in `OWNER_DEVICE_ACCEPTANCE.md`. It separates PWA/browser, workflow, mixed-payment receipt, and offline checks that need no printer from actual printing and drawer checks that require shop hardware.
+Use `OWNER_DEVICE_ACCEPTANCE.md` for only the outstanding owner actions. It contains exact read-only transport diagnostics and separates drawer confirmation from checks already accepted.
 
 ## Release disposition
 
-Gate 4 remains open until owner results are received. Feature development is frozen pending physical acceptance. Stable promotion remains a separate owner-approved gate; no production deployment is authorized by this record.
+Gate 4 remains open for the two drawer results and transport diagnostics. Owner-reported .19 passes are recorded above; no additional physical checks should be repeated without need. Feature development remains frozen. Stable promotion is a separate approval gate and is not authorized.
 
 
 ## .17 physical review findings and .18 retest
