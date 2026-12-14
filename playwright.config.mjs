@@ -33,7 +33,7 @@ export default defineConfig({
     serviceWorkers: 'allow'
   },
   webServer: {
-    command: `python3 -m http.server ${port} --bind 127.0.0.1`,
+    command: `node tests/server.mjs`,
     url: baseURL,
     reuseExistingServer: false,
     timeout: 15000
