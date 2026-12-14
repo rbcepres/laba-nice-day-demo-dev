@@ -1,81 +1,58 @@
 # LND Physical Acceptance Checklist
 
-Current published DEV baseline: v16.5.10-dev.2.2.18 (Pages commit `75ef473f01aa5c0d2aef180b263fa02f5f13d5da`). Automated .18 regression passed 60/60; local .19 suite passed 62/62 but is not yet published. .18 is live, and .17 is recoverable. Run .19 checks only after DEV publication.
+## Current candidate
 
-DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/
+- Published DEV: v16.5.10-dev.2.2.19, Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4`.
+- Immediate rollback target: published .18 Pages commit `75ef473f01aa5c0d2aef180b263fa02f5f13d5da` (application implementation `aacd9febb9c51fe27f964fa113a05d5f1cdb6f6b`).
+- DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/
+- Device: Infinix XPAD 30. Previously measured landscape CSS viewport 1097×634, DPR 1.75.
 
-Use the dedicated DEV browser profile and synthetic records only. Do not reset browser data or edit actual business records. Record results as Pass / Fail / Not tested. For failures include the version, step, expected and actual result, device/viewport, and a screenshot or short recording.
+Use the dedicated DEV browser profile and synthetic orders only. Preserve existing local records. Do not clear browser data, reinstall, change Stable settings, or edit actual business records. A temporary DEV-only setting for the synthetic mixed-payment test may be enabled and must be restored afterward. Record Pass / Fail / Not tested. For a failure include version, step, expected and actual result, launch mode, viewport/DPR/orientation, and a screenshot or short recording. Do not repeat previously confirmed phone navigation, navigation emoji/order, Settings category rail, transaction detail access, Cards/List preference persistence, and accepted payment workflows unless the .19 changes expose a regression.
 
-## Previously accepted on .17 — do not repeat unless a regression appears
+## A. Tests that do not require printer hardware
 
-The owner confirmed phone navigation, navigation emoji/order, Settings category rail, transaction detail access, persisted Cards/List preference, and tested payment workflows. Post-creation Prewash add-on behavior was accepted. New Order Prewash was missing in .17 and is added in .18. The native Android keyboard concern was classified by the owner as device-level; .18 does not change keyboard handling. Do not repeat previously accepted checks unless a regression appears.
+### PWA launch and responsive layout — Infinix tablet
 
-## PWA launch mode and reduced-height correction — after .19 DEV publication
+1. Open the existing LND installed-app icon. Use **Settings → General → Tablet viewport diagnostic · read-only**. Record PWA standalone mode and the launch icon used. Expected installed-icon mode: Yes, without Chrome tabs/address bar.
+2. Open the DEV URL directly in Chrome. Expected: standalone No and browser chrome visible. Confirm the app remains usable in this mode. Do not reset storage if launch mode differs.
+3. In landscape, record the CSS viewport. At width about 1097 and heights available from 450–634, verify every navigation destination remains reachable, New Order retains the three-panel layout where space permits, and Confirm Order remains accessible in Payment. Natural page scrolling is acceptable; clipped tabs, overlap, or inaccessible checkout are failures.
+4. Open synthetic Receipt Preview and a load-label preview. At 1097×634 verify the two columns; allow Chrome bars to reduce height and confirm the preview scrolls independently while Print/Close/Skip stay visible. In portrait/narrow view, verify the single-column fallback. Do not send a print job for this layout check.
+5. If the existing installed icon opens a Chrome tab or is missing, report the launch path and diagnostic result. Do not uninstall, clear data, reset records, or reinstall as the initial recovery.
 
-Do not uninstall LND, clear Chrome site data, reset app storage, or reinstall as the initial recovery. Preserve existing local records.
+### Transactions, Prewash and mixed-payment receipt — synthetic data
 
-1. Launch the existing LND installed-app icon from the home screen or app drawer. In the read-only viewport diagnostic, record PWA standalone. Expected: Yes, with no Chrome tabs/address bar. Record which icon/shortcut was used.
-2. Open the same DEV URL directly in regular Chrome. Expected: standalone No and browser chrome visible. Confirm navigation and New Order remain usable in this mode.
-3. On the Infinix XPAD 30 in regular Chrome landscape, record CSS viewport. At width 1097 and available heights 450–634, confirm the side navigation remains fully accessible, New Order stays three-panel, and Confirm Order remains inside Payment. The page may scroll vertically for unusually short or lengthy content; tabs/actions must not be clipped or overlapped.
-4. Repeat the viewport diagnostic after opening the existing installed-app icon. Both modes must retain reachable navigation and checkout. Do not reset data between these checks.
-5. If the existing installed icon still opens a Chrome tab or is missing, report the launch method and diagnostic result before attempting app removal, data clearing, or reinstallation.
+1. In Transactions → Cards, confirm individual cards have bounded widths, multiple cards share a row when possible, and Unpaid/Paid sections stay separate. Switch to List and confirm aligned, non-overlapping columns with primary actions accessible and no horizontal page scrolling. Verify payment labels remain accurate. The view preference should survive reload.
+2. In New Order, apply Prewash to two loads. Confirm configured price per load (default PHP 100), quantities/load association, immediate total update and receipt-preview itemization. Do not alter configured prices.
+3. Use a synthetic order totaling PHP 500 with Allow Partial Payments enabled in the dedicated DEV test configuration. Record Cash tender PHP 200, then GCash PHP 150, then Cash tender PHP 200 against the remaining PHP 150. Expected receipt breakdown: Cash applied PHP 200 + PHP 150; GCash PHP 150; total recorded / AMOUNT PAID PHP 500; cash received PHP 200 + PHP 200; change PHP 0 + PHP 50; outstanding balance PHP 0. GCash verification remains governed by its existing status. Do not infer that a receipt preview proves payment verification.
+4. If the available synthetic catalog cannot produce PHP 500, use any total **T** divisible by 10 and scale the sequence to Cash tender 40% of T, GCash 30% of T, then Cash tender 40% of T against the remaining 30%. Expected recorded payments = T, cash applied = 70% T, GCash = 30% T, cash received = 80% T, change = 10% T, balance = 0. Restore any temporary test-only setting afterward.
+5. Confirm mixed receipt fields come from the stored payment entries: method/applied amounts, tender, change, aggregate recorded payments and current balance. Do not edit saved historical payment records.
 
-## Receipt and label preview layout — after .19 DEV publication
+### Amend Order, keyboard and offline operations
 
-Using a synthetic order on the Infinix tablet in landscape, open Receipt Preview. At the usual 1097×634 viewport, confirm the printer controls and Print/Close actions stay in the left column, the receipt preview has its own right column, and the preview is large enough to inspect. In regular Chrome, allow the browser bars to reduce the available height; confirm the preview alone can scroll and Print/Close remain accessible. Open a load-label preview and check the same layout. In portrait or a narrow viewport, confirm the preview returns to one column. Do not send a print job for this layout-only check; report device mode and viewport diagnostic values with any failure.
+1. Where operational tracking is enabled, use a synthetic order with remaining stages. Confirm Amend Order offers only eligible remaining stages, cancellation leaves the order unchanged, and an authorized approval/reason changes only the selected stage with an audit entry. Payment and total remain unchanged.
+2. Briefly confirm a focused field remains reachable and checkout recovers after dismissing the native keyboard. The owner classifies the keyboard size/mode limitation as device-level; no custom keypad is included.
+3. With DEV already cached, enable Airplane mode. Create a synthetic order, record a payment, update status if enabled, and view local customer/transaction/report data. Reload offline, then reconnect. Confirm records persist without loss or duplication. First-time offline installation is not required.
 
-Expected recovery path: use the existing installed-app icon for standalone operation; direct URL launches in Chrome remain regular browser mode. The source manifest remained unchanged and the app cannot force standalone mode for a regular browser launch.
+## B. Tests requiring the shop printer and cash drawer
 
-## A. Tablet Cards, List, actions, and payment labels — Infinix XPAD 30
+Use Printer Bridge v0.3.2.3 and synthetic transactions. Successful status or command transmission is not proof of physical output or drawer movement.
 
-1. Open the installed DEV PWA in landscape. Record the read-only viewport diagnostic at **Settings → General → Tablet viewport diagnostic · read-only**. Previously measured target: 1097×634 CSS pixels, DPR 1.75.
-2. In Transactions → Cards, use synthetic unpaid and paid orders. Confirm individual cards have bounded widths, multiple cards sit side by side where space permits, and a partial final row does not stretch. Confirm Unpaid and Paid remain separate.
-3. Switch to List. Use a customer with a long name and an order with several service items. Confirm compact aligned columns for order, customer, service, amount/balance, payment state, and actions, with no overlap or horizontal page scrolling.
-4. Confirm Collect Payment / Release Order and the overflow menu remain aligned and available only when eligible. Open the details modal; confirm Close is normal-sized and stays accessible while details content scrolls.
-5. Confirm Unpaid is a red text pill and Paid Cash / Paid GCash are green text pills. Partial, mixed-method and legacy statuses must remain accurately labeled.
-6. Switch Cards/List, reload, and revisit Transactions. Confirm the preference persists and the same orders/actions remain.
-
-## B. New Order Prewash — synthetic orders only
-
-1. Select a wash service and add Prewash to two loads from the existing add-on controls.
-2. Confirm configured price is charged per load (default PHP 100), selected quantity and load association are clear, and the order total updates immediately.
-3. Confirm the saved order preserves the configured unit price and Prewash item/quantity; receipt preview itemizes the same quantity and amount and matches the order total.
-4. If using a customized Prewash price, do not change it for this test. Report the configured price and result.
-
-## C. Phone/portrait and keyboard spot check
-
-1. On the owner’s phone, open Transactions in Cards and List; confirm controls remain reachable and no horizontal page overflow appears. The earlier navigation-overlap check already passed on .17; repeat only if it regresses.
-2. On the tablet, use the native keyboard in a payment or customer field. Confirm the focused field is reachable and checkout controls recover after dismissing the keyboard. Record floating/full keyboard mode; the owner’s device-level keyboard limitation is not an .18 redesign target.
-
-## D. Amend Order safeguard — synthetic order only
-
-In a profile with operational tracking, create a synthetic order with remaining stages. Open details → Amend Order. Confirm only remaining eligible stages are offered. Cancel once and confirm no change. For the positive check, have an authorized approver enter the PIN privately with a reason; confirm only the selected remaining stage changes, payment/total remain unchanged, and the action appears in activity/audit history.
-
-## E. Offline counter check — installed shop tablet
-
-With DEV already cached, enable Airplane mode. Create a synthetic order, record a payment, update order status if enabled, and open local transaction details/reports. Reload offline; confirm records remain without duplication. Restore connectivity and confirm the records remain. Do not test first-time installation offline.
-
-## F. Printer Bridge and physical output — shop tablet and shop printer
-
-Use Printer Bridge v0.3.2.3 with synthetic orders. A successful endpoint response alone does not prove physical output.
-
-1. Confirm Bridge connection and READY; record negotiated MTU/chunk diagnostics if shown.
-2. Print a normal receipt, receipt reprint, and load label. Confirm each paper output is complete and legible.
-3. With a new synthetic Cash payment, confirm the drawer operates. Confirm GCash-only payment does not trigger it.
-4. Print one test receipt offline after DEV is cached. Confirm physical output.
-5. Disconnect/reconnect the printer, then reboot the tablet once. Confirm Bridge and printing recover. Observe normal background reliability; do not force-stop during an actual transaction.
+1. Confirm Bridge connection and READY. Record negotiated MTU/chunk diagnostics if shown.
+2. Print a normal receipt, a receipt reprint and a load label. Confirm physical paper output is complete and legible and matches the synthetic order.
+3. Confirm an eligible new synthetic Cash payment opens the drawer. Confirm a GCash-only payment does not.
+4. After DEV has been cached, test one physical offline receipt print.
+5. Disconnect/reconnect the printer and reboot the tablet once. Confirm Bridge and printing recover; observe ordinary background reliability. Do not force-stop during a real transaction.
 
 ## Results
 
 ```text
-DEV version:
+DEV version / Pages commit:
 Device / Android:
+Launch method / standalone:
 Viewport / DPR / orientation:
-A Cards/List/actions/status: Pass / Fail / Not tested —
-B New Order Prewash: Pass / Fail / Not tested —
-C Phone/portrait/keyboard: Pass / Fail / Not tested —
-D Amend Order: Pass / Fail / Not tested —
-E Offline operations: Pass / Fail / Not tested —
-F Bridge / receipt / label / drawer / offline print / recovery: Pass / Fail / Not tested —
+A PWA / responsive / previews: Pass / Fail / Not tested —
+A transactions / Prewash / mixed-payment receipt: Pass / Fail / Not tested —
+A Amend Order / keyboard / offline operations: Pass / Fail / Not tested —
+B Bridge / receipt / label / drawer / offline print / recovery: Pass / Fail / Not tested —
 Failures and evidence:
 ```

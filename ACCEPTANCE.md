@@ -2,19 +2,21 @@
 
 ## Current DEV release
 
-- Published: v16.5.10-dev.2.2.18. Pages source commit `75ef473f01aa5c0d2aef180b263fa02f5f13d5da` on DEV `main`.
-- GitHub Pages: `built` at 2026-12-14 15:52 UTC; build record commit matches the published source commit.
-- Live application: HTTP 200, version .18. Service-worker cache: `lnd-demo-dev-v16.5.10-dev.2.2.18`.
-- Immediate rollback baseline: published .17 source `808375e80c39f5bebb954043cf87d4479f59b282`, Pages commit `69079560e73dbe9c00f467db168a4a19f2c018a3`.
+- Published: v16.5.10-dev.2.2.19. Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4` on DEV `main`.
+- GitHub Pages: `built` at 2026-12-14 22:50:36 UTC; build record `1465905398` matches the approved source commit.
+- Live application: HTTP 200, version .19. Service-worker cache: `lnd-demo-dev-v16.5.10-dev.2.2.19`.
+- DEV URL: https://rbcepres.github.io/laba-nice-day-demo-dev/.
+- Immediate rollback baseline: .18 Pages source `75ef473f01aa5c0d2aef180b263fa02f5f13d5da`; application implementation `aacd9febb9c51fe27f964fa113a05d5f1cdb6f6b`. This commit remains an ancestor of .19 on remote main.
 - Stable was not deployed or changed; live Stable remains v16.5.7.
 
-## .19 local pre-production correction — not published
+## .19 pre-production correction — published; physical acceptance pending
 
-- Candidate remains v16.5.10-dev.2.2.19 with service-worker cache `lnd-demo-dev-v16.5.10-dev.2.2.19`. .18 is still the published DEV release. No deployment was performed.
+- Candidate v16.5.10-dev.2.2.19 is published as described above; .18 remains the preserved rollback baseline.
 - The existing .19 correction preserves side navigation and three-panel New Order in regular Chrome landscape at the 1097 CSS-pixel tablet width down to 450px available height. This explains the previously observed fallback when browser chrome reduced the viewport; `display-mode: standalone` remains determined by how Android launches the app and was not changed by these source updates.
 - Landscape receipt and load-label print previews now use two columns: printer/status/settings and fixed print/dismiss actions on the left; an independently scrollable preview on the right. At 1097×634 the full synthetic receipt fits; at 1097×450 the preview scrolls while controls remain inside the modal. Portrait 800×1280 remains single-column.
 - Targeted preview tests passed 3/3. The final one-worker Playwright suite passed **63/63 in 54.3 seconds**, retaining the prior 62 checks and adding the receipt/label preview layout/content checks. Synthetic records only; local port 4174. Screenshot evidence: `artifacts/tablet-ux/v16.5.10-dev.2.2.19/receipt-preview-two-column-1097x634.png`, `receipt-preview-two-column-1097x450.png`, `label-preview-two-column-1097x450.png`, and `receipt-preview-single-column-800x1280.png`. Full JSON: `artifacts/tablet-ux/v16.5.10-dev.2.2.19/playwright/playwright-results.json`.
 - The source diff changes print-preview classes/CSS only; receipt text generation, load-label rendering, ESC/POS payload builders, cash calculations, and Printer Bridge calls were not changed. Preview DOM content was asserted unchanged across viewport changes. This is browser acceptance, not physical printer acceptance.
+- Publication verification: remote DEV `main` equals `e96d0acdd9c521beba5e5078a33851707afbced4`; Pages build record `1465905398` is `built` for that commit. Live DEV returned HTTP 200, displayed version .19, and served `lnd-demo-dev-v16.5.10-dev.2.2.19` from `sw.js`.
 
 ## Receipt payment fields — current behavior inspected, no semantic change
 
@@ -39,10 +41,14 @@
 | Landscape Settings category rail | Pending | Infinix tablet result |
 | Amend Order remaining-stage and reason/PIN safeguard | Pending | Synthetic order result and audit check |
 | Prewash PHP 100 × quantity, total, receipt itemization | Pending | Synthetic order and receipt-preview/print result |
+| Mixed Cash + GCash receipt breakdown and totals | Pending | Synthetic mixed-payment receipt check in the consolidated owner checklist |
+| .19 PWA launch, reduced-height layout and preview columns | Pending | Infinix XPAD 30 diagnostic and landscape/reduced-height observations |
 | Offline operation and reload/reconnect | Pending physical verification | Installed shop tablet result |
 | Printer Bridge, receipt, label, drawer, reconnect/reboot/offline print | Pending | Shop tablet and printer evidence |
 
 Prior automated financial, restore, backup, responsive emulation, and upgrade/rollback tests are not being repeated manually here. Hardware commands and mocked Printer Bridge endpoints do not constitute physical printing acceptance.
+
+Use the single current checklist in `OWNER_DEVICE_ACCEPTANCE.md`. It separates PWA/browser, workflow, mixed-payment receipt, and offline checks that need no printer from actual printing and drawer checks that require shop hardware.
 
 ## Release disposition
 
@@ -78,4 +84,4 @@ The local .19 correction removes the height gate while retaining compact short-h
 
 - .19 full Playwright regression: 62/62 passed in 51.4 seconds, one headless worker, synthetic data, dedicated port 4174. Includes the retained 60 checks and two targeted PWA/reduced-height checks.
 - Evidence: artifacts/tablet-ux/v16.5.10-dev.2.2.19/, including regular-Chrome screenshots at 1097x450 and 1097x634 and final JSON results.
-- .19 is local only. .18 remains the live DEV release and rollback baseline. Physical launcher-mode verification and reduced-height device retest remain pending; no Stable deployment.
+- Initial .19 reduced-height regression was 62/62 before the receipt/label preview layout was added. The final .19 suite is 63/63 and publication is recorded at the top of this file. Physical launcher-mode and reduced-height device retests remain pending; Stable was not deployed.
