@@ -34,3 +34,20 @@ Prior automated financial, restore, backup, responsive emulation, and upgrade/ro
 ## Release disposition
 
 Gate 4 remains open until owner results are received. Feature development is frozen after .17. Stable promotion remains a separate owner-approved gate; no production deployment is authorized by this record.
+
+
+## .17 physical review findings and .18 retest
+
+Owner physical review was on Infinix XPAD 30, landscape CSS viewport 1097×634 at DPR 1.75. Confirmed .17 passes retained: phone navigation, navigation emoji, Settings category rail, transaction detail access, view preference persistence, and tested payment workflows. Cards/List presentation and transaction action sizing require correction. Prewash post-creation add-on behavior passed; New Order selection was missing. Native keyboard limitation is documented as device-level by owner; no custom keypad/redesign in .18. Amend Order, physical offline, and printer/drawer remain unconfirmed.
+
+Candidate .18 corrects Cards/List geometry, transaction detail Close control and payment status colors; adds New Order Prewash with load association and receipt snapshot. Targeted suite passed 5/5. The retained 55-test suite plus five new checks passed 60/60. No owner physical acceptance is inferred from browser tests.
+
+
+## .18 local candidate automated evidence
+
+- Consolidated Playwright: **60/60 passed** in 48.1 seconds, one headless Chromium worker, synthetic records, isolated port 4174. This retains all 55 accepted .17 checks plus five .18 geometry/modal/payment/Prewash checks.
+- Targeted .18 run: 5/5 passed.
+- Candidate source version/cache: `v16.5.10-dev.2.2.18` / `lnd-demo-dev-v16.5.10-dev.2.2.18`.
+- Screenshots and final JSON results: `artifacts/tablet-ux/v16.5.10-dev.2.2.18/`. Screenshots: `cards-single-1097x634.png`, `cards-multiple-incomplete-row-1097x634.png`, `list-populated-1097x634.png`, `transaction-details-close-1097x634.png`, `new-order-prewash-selected-1097x634.png`.
+- The regression verified single/multiple/incomplete-row card geometry; six aligned list columns and no overlap; phone page width; normal Close geometry; text/color payment states; Prewash configured price, quantity, load association, total, receipt preview and offline reload persistence.
+- Owner physical retest remains pending; browser tests do not establish actual tablet keyboard, offline hardware, printing, or drawer acceptance. Candidate is local only and awaits owner DEV publication approval. .17 remains the published rollback baseline.

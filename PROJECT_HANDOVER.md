@@ -43,3 +43,12 @@ Laba Nice Day (LND) is a modular counter-sales and basic order-management PWA. I
 ## Release boundary
 
 Do not deploy to Stable without explicit owner approval. Before any later promotion, capture/verify a business-data backup, confirm version and service-worker cache, document upgrade compatibility and rollback, and obtain release approval. Code rollback does not reverse data migrations.
+
+
+## Current .18 physical acceptance correction candidate
+
+Published/rollback baseline is .17 (source `808375e80c39f5bebb954043cf87d4479f59b282`, Pages `69079560e73dbe9c00f467db168a4a19f2c018a3`). Local .18 retains .17 as immediate rollback and changes only the specifically authorized tablet Cards/List/modal/status and New Order Prewash workflows. It has no schema migration. Targeted Playwright checks passed 5/5; consolidated Playwright passed 60/60 in 48.1 seconds on one headless worker. Owner DEV publication approval and physical acceptance are pending. Do not deploy Stable.
+
+On the Infinix XPAD 30, .17 passed phone navigation, emoji navigation, Settings rail, transaction detail access, persisted Cards/List preference and the payment flows tested by the owner. Cards/List layout and action sizing need retesting. New Order Prewash was absent in .17; post-creation Prewash was accepted. Native Android keyboard concern is recorded as an owner-attributed device limitation. Amend Order, physical offline, and printer/drawer acceptance remain open. See `ACCEPTANCE.md` and `OWNER_DEVICE_ACCEPTANCE.md`.
+
+Post-production backlog items newly recorded: pin New Order payment panel during content scrolling; add an Unpaid / PHP 0 quick selection next to cash suggestions. Neither is implemented in .18.
