@@ -82,7 +82,7 @@ test('enabled screens adapt to landscape, portrait and phone without horizontal 
         expect(cardBox.width).toBeLessThanOrEqual(380);
         if (viewport.landscape) {
           const cols = await page.locator('#activeTransactions').evaluate(el =>
-            getComputedStyle(el).gridTemplateColumns.split(' ').length
+            getComputedStyle(el.querySelector('.transaction-cards')).gridTemplateColumns.split(' ').length
           );
           expect(cols).toBeGreaterThanOrEqual(2);
         }

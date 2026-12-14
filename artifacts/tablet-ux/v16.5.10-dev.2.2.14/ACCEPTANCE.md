@@ -4,7 +4,7 @@
 
 - Candidate: `v16.5.10-dev.2.2.14`, based on published DEV `.13` commit `262720cc1bc2352d2aac6d8cfb41cd463ffc833c`.
 - Service-worker cache: `lnd-demo-dev-v16.5.10-dev.2.2.14`.
-- Candidate is local and not published. Gate 4 remains open pending owner physical acceptance.
+- Published to DEV on 2026-12-14 from commit `677519016eb2198a6f48de58a02434ea9d2a9f9b`; GitHub Pages reports `built`. Gate 4 remains open pending owner physical acceptance.
 - `.13` remains the rollback baseline. No Stable, Printer Bridge, business-data, or GuestPix changes were made.
 
 ## Finding and correction

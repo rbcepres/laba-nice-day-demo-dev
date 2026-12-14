@@ -192,6 +192,7 @@ test('cancelling a partially paid order retains its payment as a separate collec
   expect(current.history.at(-1).status).toBe('Cancelled');
   expect(current.history.at(-1).reportSnapshot.payments).toHaveLength(1);
   expect(current.history.at(-1).reportSnapshot.payments[0].amount).toBe(payment);
+  await expect(page.locator('#history')).toContainText('Cancelled');
   const report = await page.evaluate(({ key, today }) => reportTotals(JSON.parse(localStorage.getItem(key)), today), { key: storageKey, today });
   expect(report.sales).toBe(0);
   expect(report.collections).toBe(payment);
@@ -300,7 +301,7 @@ test('synthetic order survives backup export, restore and reload', async ({ page
   await page.locator('#exportBackup').click();
   const download = await downloadStarted;
   const backup = JSON.parse(await readFile(await download.path(), 'utf8'));
-  expect(backup.appVersion).toBe('16.5.10-dev.2.2.15');
+  expect(backup.appVersion).toBe('16.5.10-dev.2.2.16');
   expect(backup.data.transactions[0]).toMatchObject({ id: original.id, total: original.total, customer: 'Walk-in' });
 
   await page.evaluate(key => {
@@ -351,7 +352,7 @@ test('malformed and unsupported backups are rejected without changing existing d
 test('cancelling restore leaves persisted and visible app state unchanged', async ({ page }) => {
   await signInOwner(page);
   const before = await page.evaluate(key => localStorage.getItem(key), storageKey);
-  const backup = { app: 'Laba Nice Day Demo', appVersion: '16.5.10-dev.2.2.15', schemaVersion: 21, data: await state(page) };
+  const backup = { app: 'Laba Nice Day Demo', appVersion: '16.5.10-dev.2.2.16', schemaVersion: 21, data: await state(page) };
   backup.data.customers[0].name = 'Synthetic Cancelled Restore';
   await page.locator('#nav [data-screen="dashboard"]').click();
   await page.locator('#restoreBackup').click();
@@ -497,11 +498,11 @@ test('checkout dock stays in the viewport, follows navigation and yields to a mo
 test('service worker controls the app and serves cached navigation offline', async ({ page, context }) => {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10_000 });
   const cacheNames = await page.evaluate(() => caches.keys());
-  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.15');
+  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.16');
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#pos')).toBeVisible();
-  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.15');
+  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.16');
 });
 
 test('cached app records a partial order offline and keeps it after restart and reconnect', async ({ page, context }) => {
@@ -671,10 +672,10 @@ test('synthetic Stable v16.5.9 data survives candidate upgrade, reload, browser 
   });
   await page.waitForFunction(async () => {
     const names = await caches.keys();
-    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.15') && !names.includes('lnd-demo-v16.5.9');
+    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.16') && !names.includes('lnd-demo-v16.5.9');
   }, null, { timeout: 10_000 });
   const candidateCaches = await page.evaluate(() => caches.keys());
-  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.15');
+  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.16');
   expect(candidateCaches).not.toContain('lnd-demo-v16.5.9');
   await page.reload();
   const upgraded = await state(page);

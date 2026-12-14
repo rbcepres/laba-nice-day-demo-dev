@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const stage = process.env.LND_LAYOUT_STAGE === 'before' ? 'before' : 'after';
-const evidenceDir = path.resolve(`artifacts/tablet-ux/v16.5.10-dev.2.2.15/${stage}`);
+const evidenceDir = path.resolve(`artifacts/tablet-ux/v16.5.10-dev.2.2.16/${stage}`);
 
 async function signIn(page) {
   await page.goto('/');
@@ -132,7 +132,7 @@ test('keyboard focus preserves the three-panel mode and checkout recovers after 
 
 test('landscape pages use compact breakpoints at the target tablet dimensions', async ({ page }) => {
   await signIn(page);
-  const pagesDir = path.resolve(process.env.LND_UX_PAGE_EVIDENCE_DIR || 'artifacts/tablet-ux/v16.5.10-dev.2.2.15/pages');
+  const pagesDir = path.resolve(process.env.LND_UX_PAGE_EVIDENCE_DIR || 'artifacts/tablet-ux/v16.5.10-dev.2.2.16/pages');
   await mkdir(pagesDir, { recursive: true });
   for (const [width, height] of [[1097, 634], [1024, 600]]) {
     await setViewport(page, width, height);

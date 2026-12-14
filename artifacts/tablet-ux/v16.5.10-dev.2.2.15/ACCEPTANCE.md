@@ -1,6 +1,6 @@
 # v16.5.10-dev.2.2.15 — Tablet UX Acceptance
 
-Status: local DEV candidate; publication not authorized yet. Parent rollback baseline: v16.5.10-dev.2.2.14, commit `677519016eb2198a6f48de58a02434ea9d2a9f9b`.
+Status: published to DEV and verified. Pages source commit `e2450f8a341c7545fef9422354ea83e6de0106c6`; Pages build and GitHub deployment workflow succeeded; live app and service-worker cache version both matched `.15`. Parent rollback baseline: v16.5.10-dev.2.2.14, commit `677519016eb2198a6f48de58a02434ea9d2a9f9b`.
 
 ## Scope delivered
 
