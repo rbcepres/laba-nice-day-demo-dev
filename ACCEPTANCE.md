@@ -1,0 +1,36 @@
+# LND Acceptance Record
+
+## Current DEV release
+
+- Candidate: v16.5.10-dev.2.2.17.
+- Published commit: `69079560e73dbe9c00f467db168a4a19f2c018a3` on DEV `main`.
+- GitHub Pages: `built` at 2026-12-14 14:47 UTC.
+- Live application: HTTP 200, version .17.
+- Service-worker cache: `lnd-demo-dev-v16.5.10-dev.2.2.17`.
+- Immediate rollback baseline: v16.5.10-dev.2.2.16, commit `4347fe87ec82a3e6cd02eb2b6f2a398b6718372e`.
+- Stable was not deployed or changed.
+
+## Automated evidence
+
+- .17 consolidated Playwright: **55/55 passed**, one headless worker, synthetic data, dedicated port 4174; 42.5 seconds.
+- Coverage retains the accepted .16 50-test set and adds phone sticky-navigation geometry, transaction action placement/details, emoji navigation, Settings category geometry, and Prewash migration coverage.
+- Build/test artifact and screenshots: `artifacts/tablet-ux/v16.5.10-dev.2.2.17/`.
+- Exact owner physical acceptance checklist: `OWNER_DEVICE_ACCEPTANCE.md`.
+
+## Physical acceptance — pending owner evidence
+
+| Gate | Status | Evidence required |
+|---|---|---|
+| Phone navigation sticky spacing | Pending | Owner phone scroll result |
+| Tablet landscape Cards/List actions and details | Pending | Infinix tablet result |
+| Landscape Settings category rail | Pending | Infinix tablet result |
+| Amend Order remaining-stage and reason/PIN safeguard | Pending | Synthetic order result and audit check |
+| Prewash PHP 100 × quantity, total, receipt itemization | Pending | Synthetic order and receipt-preview/print result |
+| Offline operation and reload/reconnect | Pending physical verification | Installed shop tablet result |
+| Printer Bridge, receipt, label, drawer, reconnect/reboot/offline print | Pending | Shop tablet and printer evidence |
+
+Prior automated financial, restore, backup, responsive emulation, and upgrade/rollback tests are not being repeated manually here. Hardware commands and mocked Printer Bridge endpoints do not constitute physical printing acceptance.
+
+## Release disposition
+
+Gate 4 remains open until owner results are received. Feature development is frozen after .17. Stable promotion remains a separate owner-approved gate; no production deployment is authorized by this record.

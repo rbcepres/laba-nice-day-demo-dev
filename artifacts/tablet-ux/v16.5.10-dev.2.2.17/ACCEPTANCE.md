@@ -1,6 +1,6 @@
 # v16.5.10-dev.2.2.17 — Final Tablet UX Acceptance
 
-Status: local candidate; DEV publication is not yet authorized. Implementation commit: `808375e80c39f5bebb954043cf87d4479f59b282`. Baseline and rollback: published DEV v16.5.10-dev.2.2.16, commit `4347fe87ec82a3e6cd02eb2b6f2a398b6718372e`. `.15` remains recoverable at `e2450f8a341c7545fef9422354ea83e6de0106c6`.
+Status: published and verified on DEV. Pages commit `69079560e73dbe9c00f467db168a4a19f2c018a3` (application implementation commit `808375e80c39f5bebb954043cf87d4479f59b282`); Pages reports `built`, live application returned HTTP 200 with v16.5.10-dev.2.2.17, and service-worker cache matches. Immediate rollback: published DEV v16.5.10-dev.2.2.16, commit `4347fe87ec82a3e6cd02eb2b6f2a398b6718372e`. `.15` remains recoverable at `e2450f8a341c7545fef9422354ea83e6de0106c6`.
 
 ## Delivered
 
@@ -26,8 +26,6 @@ Status: local candidate; DEV publication is not yet authorized. Implementation c
 
 ## Owner acceptance still required
 
-- Physical phone/tablet sticky navigation and scrolling.
-- Physical tablet action sizing and transaction-detail navigation in Cards/List modes.
-- Native Android keyboard behavior, offline operation, and Printer Bridge printing/drawer behavior remain part of Gate 4 and are not established by browser automation.
+- See the consolidated `OWNER_DEVICE_ACCEPTANCE.md` at the repository root for one owner session covering phone/tablet navigation and actions, Amend Order, Prewash, offline operation, and Printer Bridge hardware.
 
 No Printer Bridge, Stable, backend, financial reporting, or GuestPix changes were made. After acceptance of `.17`, feature work is frozen unless physical acceptance identifies a defect or the owner authorizes additional scope.
