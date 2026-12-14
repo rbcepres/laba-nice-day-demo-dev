@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const key='lndPublicDemo';
-const evidence=path.resolve('artifacts/tablet-ux/v16.5.10-dev.2.2.17');
+const evidence=path.resolve(process.env.LND_UX_RELEASE_EVIDENCE_DIR || 'artifacts/tablet-ux/v16.5.10-dev.2.2.17');
 
 async function ready(page,width=1097,height=634){
   await page.setViewportSize({width,height});

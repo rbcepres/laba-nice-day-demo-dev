@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const key='lndPublicDemo';
 test.beforeEach(async({context})=>{await context.route('http://127.0.0.1:8765/**',route=>{const p=new URL(route.request().url()).pathname;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(p==='/status'?{ready:true,savedPrinter:'Synthetic'}:p==='/drawer'?{accepted:true}:{ok:true,complete:true})})})});
-const evidence=path.resolve('artifacts/tablet-ux/v16.5.10-dev.2.2.18');
+const evidence=path.resolve(process.env.LND_UX_RELEASE_EVIDENCE_DIR || 'artifacts/tablet-ux/v16.5.10-dev.2.2.18');
 
 async function ready(page,width=1097,height=634){
   await page.setViewportSize({width,height});

@@ -2,8 +2,12 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 const storageKey = 'lndPublicDemo';
-const today = '2026-12-14';
-const dayStart = Date.parse('2026-12-14T01:00:00Z');
+const dateParts = Object.fromEntries(new Intl.DateTimeFormat('en', {
+  timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
+}).formatToParts(new Date()).map(part => [part.type, part.value]));
+const today = dateParts.year + '-' + dateParts.month + '-' + dateParts.day;
+const dayStart = Date.parse(today + 'T01:00:00Z');
+const phtDayTimestamp = Date.parse(today + 'T00:00:00Z') - (7.5 * 60 * 60 * 1000);
 
 async function waitForApp(page) {
   await page.goto('/');
@@ -89,7 +93,7 @@ test('report source characterization: dates, order lifecycle, cancellation, lega
   const fixture = {
     transactions: [{
       id: 101,
-      createdAt: Date.parse('2026-12-13T16:30:00Z'),
+      createdAt: phtDayTimestamp,
       customer: 'Synthetic Active',
       charges: [{ amount: 100 }],
       payments: [{ method: 'Cash', amount: 30, timestamp: dayStart, status: 'Verified' }]
@@ -116,10 +120,10 @@ test('report source characterization: dates, order lifecycle, cancellation, lega
     ],
     audit: []
   };
-  const result = await page.evaluate(({ fixture, today }) => ({
-    day: reportDay(Date.parse('2026-12-13T16:30:00Z')),
+  const result = await page.evaluate(({ fixture, today, phtDayTimestamp }) => ({
+    day: reportDay(phtDayTimestamp),
     report: reportTotals(fixture, today)
-  }), { fixture, today });
+  }), { fixture, today, phtDayTimestamp });
 
   expect(result.day).toBe(today); // UTC timestamp falls on the next Philippine calendar day.
   expect(result.report.sales).toBe(100);
@@ -301,7 +305,7 @@ test('synthetic order survives backup export, restore and reload', async ({ page
   await page.locator('#exportBackup').click();
   const download = await downloadStarted;
   const backup = JSON.parse(await readFile(await download.path(), 'utf8'));
-  expect(backup.appVersion).toBe('16.5.10-dev.2.2.18');
+  expect(backup.appVersion).toBe('16.5.10-dev.2.2.19');
   expect(backup.data.transactions[0]).toMatchObject({ id: original.id, total: original.total, customer: 'Walk-in' });
 
   await page.evaluate(key => {
@@ -498,11 +502,11 @@ test('checkout dock stays in the viewport, follows navigation and yields to a mo
 test('service worker controls the app and serves cached navigation offline', async ({ page, context }) => {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10_000 });
   const cacheNames = await page.evaluate(() => caches.keys());
-  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.18');
+  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.19');
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#pos')).toBeVisible();
-  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.18');
+  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.19');
 });
 
 test('cached app records a partial order offline and keeps it after restart and reconnect', async ({ page, context }) => {
@@ -672,10 +676,10 @@ test('synthetic Stable v16.5.9 data survives candidate upgrade, reload, browser 
   });
   await page.waitForFunction(async () => {
     const names = await caches.keys();
-    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.18') && !names.includes('lnd-demo-v16.5.9');
+    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.19') && !names.includes('lnd-demo-v16.5.9');
   }, null, { timeout: 10_000 });
   const candidateCaches = await page.evaluate(() => caches.keys());
-  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.18');
+  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.19');
   expect(candidateCaches).not.toContain('lnd-demo-v16.5.9');
   await page.reload();
   const upgraded = await state(page);

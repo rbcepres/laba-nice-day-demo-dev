@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-const key='lndPublicDemo', evidence=path.resolve('artifacts/tablet-ux/v16.5.10-dev.2.2.17');
+const key='lndPublicDemo', evidence=path.resolve(process.env.LND_UX_RELEASE_EVIDENCE_DIR || 'artifacts/tablet-ux/v16.5.10-dev.2.2.17');
 async function ready(page,width=1097,height=634){await page.setViewportSize({width,height});await page.goto('/');await page.waitForFunction(k=>!!localStorage.getItem(k),key);const o=page.locator('#authOverlay');if(await o.isVisible()){await page.locator('#authUserList button').filter({hasText:'Sys Admin'}).first().click();await page.locator('#authPin').fill('0987');await page.locator('#authSignIn').click();await expect(o).toBeHidden()}}
 async function addOrder(page,name,amount){await page.locator('#nav [data-screen="pos"]').click();await page.locator('#services button').first().click();if(amount!==undefined)await page.locator('#paymentAmount').fill(String(amount));if(name){const d=page.locator('#customerIdentityDetails');if(!(await d.evaluate(e=>e.open)))await d.locator('summary').click();await page.locator('#custName').fill(name);await page.locator('#custPhone').fill('09170001001')}await page.locator('#checkout').click()}
 async function count(page){return page.evaluate(k=>JSON.parse(localStorage.getItem(k)).transactions.length,key)}

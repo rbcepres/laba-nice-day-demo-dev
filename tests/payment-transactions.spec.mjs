@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-const key='lndPublicDemo', evidence=path.resolve('artifacts/tablet-ux/v16.5.10-dev.2.2.17/transactions');
+const key='lndPublicDemo', evidence=path.resolve(process.env.LND_UX_RELEASE_EVIDENCE_DIR ? path.join(process.env.LND_UX_RELEASE_EVIDENCE_DIR,'transactions') : 'artifacts/tablet-ux/v16.5.10-dev.2.2.17/transactions');
 test.beforeEach(async({context})=>{await context.route('http://127.0.0.1:8765/**',route=>{const p=new URL(route.request().url()).pathname;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(p==='/status'?{ready:true,savedPrinter:'Synthetic'}:p==='/drawer'?{accepted:true}:{ok:true,complete:true})})})});
 async function signIn(page){await page.setViewportSize({width:1097,height:634});await page.goto('/');await page.waitForFunction(k=>!!localStorage.getItem(k),key);const overlay=page.locator('#authOverlay');if(await overlay.isVisible()){await page.locator('#authUserList button').filter({hasText:'Owner'}).first().click();await page.locator('#authPin').fill('5678');await page.locator('#authSignIn').click();await expect(overlay).toBeHidden()}}
 async function setPaymentSetting(page,value){await page.locator('#nav [data-screen="servicesAdmin"]').click();await page.locator('[data-settings-tab="payments"]').click();const input=page.locator('#allowPartialPayments');if(await input.isChecked()!==value){await input.setChecked(value)} }
