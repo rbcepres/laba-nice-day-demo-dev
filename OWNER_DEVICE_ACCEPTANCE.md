@@ -1,6 +1,6 @@
 # LND Physical Acceptance Checklist
 
-Current published DEV baseline: v16.5.10-dev.2.2.17. Candidate .18 is local; automated regression passed 60/60 and owner publication approval is pending. Do this checklist only after .18 is published to DEV.
+Current published DEV baseline: v16.5.10-dev.2.2.18 (Pages commit `75ef473f01aa5c0d2aef180b263fa02f5f13d5da`). Automated regression passed 60/60. Use this checklist for the remaining physical acceptance; .17 is the immediate rollback baseline.
 
 DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/
 
@@ -8,7 +8,7 @@ Use the dedicated DEV browser profile and synthetic records only. Do not reset b
 
 ## Previously accepted on .17 — do not repeat unless a regression appears
 
-The owner confirmed phone navigation, navigation emoji/order, Settings category rail, transaction detail access, persisted Cards/List preference, and tested payment workflows. Post-creation Prewash add-on behavior was accepted. New Order Prewash was missing. The native Android keyboard concern was classified by the owner as device-level; .18 does not change keyboard handling.
+The owner confirmed phone navigation, navigation emoji/order, Settings category rail, transaction detail access, persisted Cards/List preference, and tested payment workflows. Post-creation Prewash add-on behavior was accepted. New Order Prewash was missing in .17 and is added in .18. The native Android keyboard concern was classified by the owner as device-level; .18 does not change keyboard handling. Do not repeat previously accepted checks unless a regression appears.
 
 ## A. Tablet Cards, List, actions, and payment labels — Infinix XPAD 30
 
