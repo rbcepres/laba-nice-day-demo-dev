@@ -260,7 +260,7 @@ test('receipt preview keeps content scrollable and actions visible without chang
   await page.locator('#btPreviewCancel').click();
   const actionPopup = page.locator('#activeTransactions .txn-card .action-pop').first();
   if (await actionPopup.isHidden()) await page.locator('#activeTransactions .txn-card [data-menu]').first().click();
-  await page.locator('#activeTransactions .txn-card [data-print-all-labels]').first().click();
+  await page.locator('#activeTransactions .txn-card [data-print-label]').first().click();
   await expect(page.locator('#genericModalBox.print-preview-modal')).toBeVisible();
   await expect(page.locator('.bt-preview-scroll')).toContainText(/REGULAR SERVICE/i);
   await expect(page.locator('#btLabelPreviewCancel')).toHaveText('Close');

@@ -1,6 +1,6 @@
 # v16.5.10-dev.2.2.16 — Payment and Transactions Acceptance
 
-Status: local candidate; publication not authorized yet. Parent and recoverable baseline: published DEV v16.5.10-dev.2.2.15, commit `e2450f8a341c7545fef9422354ea83e6de0106c6`.
+Status: published and verified on DEV. Pages source commit `4347fe87ec82a3e6cd02eb2b6f2a398b6718372e`; Pages reports `built`; live app and service-worker cache both match `.16`. Parent and recoverable baseline: v16.5.10-dev.2.2.15, commit `e2450f8a341c7545fef9422354ea83e6de0106c6`.
 
 ## Automated evidence
 
@@ -25,4 +25,4 @@ Coverage includes partial-payment preference and upgrade behavior, payment valid
 
 Physical tablet acceptance remains open: target-device transaction actions and layouts, native keyboard interaction, offline operation on the installed PWA, and physical Printer Bridge/receipt/label/drawer behavior. Automated or mocked printing is not physical printer acceptance.
 
-No DEV deployment, Stable change, Printer Bridge change, backend work, or GuestPix change is included.
+Stable, Printer Bridge, backend, and GuestPix were not changed.
