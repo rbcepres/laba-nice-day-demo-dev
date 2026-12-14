@@ -7,7 +7,7 @@ Gate 4 — physical-device acceptance. Overall MVP release remains gated on owne
 - Published DEV baseline: v16.5.10-dev.2.2.16, source commit `4347fe87ec82a3e6cd02eb2b6f2a398b6718372e`.
 - GitHub Pages source: `rbcepres/laba-nice-day-demo-dev` `main` branch root. Pages reports `built` for `.16`; live app and service-worker cache versions both match `.16`.
 - `.15` remains a recoverable rollback baseline at `e2450f8a341c7545fef9422354ea83e6de0106c6`; `.14` remains recorded in its acceptance file.
-- Current implementation branch: `feature/tablet-final-ux-v16.5.10-dev.2.2.17`, based on the published `.16` commit. `.17` is local and unpublished.
+- Current implementation branch: `feature/tablet-final-ux-v16.5.10-dev.2.2.17`, based on the published `.16` commit. `.17` implementation commit: `808375e80c39f5bebb954043cf87d4479f59b282`; local and unpublished.
 - `.15` automated evidence: 41/41 tests passed before publication; physical tablet acceptance remains outstanding.
 - `.16` final automated evidence: 50/50 tests passed before its publication.
 - `.17` final automated evidence: 55/55 tests passed in one headless Chromium worker with synthetic data on dedicated port 4174; final run completed in 42.5 seconds. Five targeted UX and Prewash migration tests were added to the retained 50-test suite.

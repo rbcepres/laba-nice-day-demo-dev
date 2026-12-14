@@ -1,6 +1,6 @@
 # v16.5.10-dev.2.2.17 — Final Tablet UX Acceptance
 
-Status: local candidate; DEV publication is not yet authorized. Baseline and rollback: published DEV v16.5.10-dev.2.2.16, commit `4347fe87ec82a3e6cd02eb2b6f2a398b6718372e`. `.15` remains recoverable at `e2450f8a341c7545fef9422354ea83e6de0106c6`.
+Status: local candidate; DEV publication is not yet authorized. Implementation commit: `808375e80c39f5bebb954043cf87d4479f59b282`. Baseline and rollback: published DEV v16.5.10-dev.2.2.16, commit `4347fe87ec82a3e6cd02eb2b6f2a398b6718372e`. `.15` remains recoverable at `e2450f8a341c7545fef9422354ea83e6de0106c6`.
 
 ## Delivered
 
