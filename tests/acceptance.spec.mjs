@@ -86,7 +86,7 @@ test.beforeEach(async ({ page, context }, testInfo) => {
       body: JSON.stringify({ ready: false, state: 'synthetic-test-disabled' })
     });
   });
-  if (!/synthetic Stable v16.5.9/.test(testInfo.title)) await waitForApp(page);
+  if (!/synthetic Stable v16.5.10/.test(testInfo.title)) await waitForApp(page);
 });
 
 test('report source characterization: dates, order lifecycle, cancellation, legacy and current due', async ({ page }) => {
@@ -305,7 +305,7 @@ test('synthetic order survives backup export, restore and reload', async ({ page
   await page.locator('#exportBackup').click();
   const download = await downloadStarted;
   const backup = JSON.parse(await readFile(await download.path(), 'utf8'));
-  expect(backup.appVersion).toBe('16.5.10-dev.2.2.19');
+  expect(backup.appVersion).toBe('16.5.10-dev.2.2.20');
   expect(backup.data.transactions[0]).toMatchObject({ id: original.id, total: original.total, customer: 'Walk-in' });
 
   await page.evaluate(key => {
@@ -502,11 +502,11 @@ test('checkout dock stays in the viewport, follows navigation and yields to a mo
 test('service worker controls the app and serves cached navigation offline', async ({ page, context }) => {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10_000 });
   const cacheNames = await page.evaluate(() => caches.keys());
-  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.19');
+  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.20');
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#pos')).toBeVisible();
-  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.19');
+  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.20');
 });
 
 test('cached app records a partial order offline and keeps it after restart and reconnect', async ({ page, context }) => {
@@ -593,7 +593,7 @@ test('Printer Bridge UI calls only the synthetic status, test-job and drawer end
   expect(calls.filter(call => call.path === '/status').length).toBeGreaterThan(0);
 });
 
-test('synthetic Stable v16.5.9 data survives candidate upgrade, reload, browser restart, worker replacement, and code rollback', async ({ page, browser }) => {
+test('synthetic Stable v16.5.10 data survives candidate upgrade, reload, browser restart, worker replacement, and code rollback', async ({ page, browser }) => {
   await page.goto('/upgrade/');
   await page.waitForFunction(key => !!localStorage.getItem(key), storageKey);
   await page.evaluate(async () => {
@@ -655,7 +655,7 @@ test('synthetic Stable v16.5.9 data survives candidate upgrade, reload, browser 
   });
   expect(await readSyntheticProof(page)).toMatchObject({ id: 'synthetic-upgrade-proof', txnId: 99001, type: 'image/png' });
   const stableCaches = await page.evaluate(() => caches.keys());
-  expect(stableCaches).toContain('lnd-demo-v16.5.9');
+  expect(stableCaches).toContain('lnd-demo-v16.5.10');
 
   await page.request.post('/__test__/upgrade-candidate');
   await page.evaluate(async () => {
@@ -676,11 +676,11 @@ test('synthetic Stable v16.5.9 data survives candidate upgrade, reload, browser 
   });
   await page.waitForFunction(async () => {
     const names = await caches.keys();
-    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.19') && !names.includes('lnd-demo-v16.5.9');
+    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.20') && !names.includes('lnd-demo-v16.5.10');
   }, null, { timeout: 10_000 });
   const candidateCaches = await page.evaluate(() => caches.keys());
-  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.19');
-  expect(candidateCaches).not.toContain('lnd-demo-v16.5.9');
+  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.20');
+  expect(candidateCaches).not.toContain('lnd-demo-v16.5.10');
   await page.reload();
   const upgraded = await state(page);
   expect(upgraded.transactions[0]).toMatchObject({ id: 99001, customer: 'Synthetic Upgrade Customer' });

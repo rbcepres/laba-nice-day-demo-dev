@@ -126,7 +126,7 @@ test('receipt and label previews use landscape columns, keep controls fixed, and
   const modal = page.locator('#genericModalBox.print-preview-modal');
   await expect(modal).toBeVisible();
   const receiptPreview = page.locator('#genericModalBox .bt-preview-scroll');
-  await expect(receiptPreview).toContainText('AMOUNT PAID');
+  await expect(receiptPreview).toContainText('Total payments recorded');
   await expect(receiptPreview).toContainText('Cash');
   await expect(receiptPreview).toContainText('Cash received');
   await expect(receiptPreview).toContainText('Change');

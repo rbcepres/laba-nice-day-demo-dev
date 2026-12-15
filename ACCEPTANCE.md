@@ -109,3 +109,16 @@ The local .19 correction removes the height gate while retaining compact short-h
 - .19 full Playwright regression: 62/62 passed in 51.4 seconds, one headless worker, synthetic data, dedicated port 4174. Includes the retained 60 checks and two targeted PWA/reduced-height checks.
 - Evidence: artifacts/tablet-ux/v16.5.10-dev.2.2.19/, including regular-Chrome screenshots at 1097x450 and 1097x634 and final JSON results.
 - Initial .19 reduced-height regression was 62/62 before the receipt/label preview layout was added. The final .19 suite is 63/63 and publication is recorded at the top of this file. Physical launcher-mode and reduced-height device retests remain pending; Stable was not deployed.
+
+
+## Post-MVP candidate .20 — automated acceptance pending
+
+Stable v16.5.10 remains the accepted production baseline. Owner approved M1–M3 work only; local candidate version and service-worker cache are `v16.5.10-dev.2.2.20` / `lnd-demo-dev-v16.5.10-dev.2.2.20`. No DEV publication or Stable deployment is recorded for this candidate.
+
+M1: targeted 1/1; M2: targeted 2/2; M3: targeted 2/2. These focused checks cover landscape panel geometry/scrolling and Settings rail, partial customer search, zero-value unpaid order creation, mixed Cash/GCash receipt fields, compatible add-on grouping, and unknown legacy payment disclosure.
+
+The final consolidated run passed **68/68** in 1.4 minutes on one headless worker, using synthetic data and port 4174. It retains the .19 coverage and includes M1–M3 regressions. The first runs identified stale .19/cache/receipt/consumables expectations and a measured checkout footer extending about 7px beyond an 800px layout viewport. The suite was updated to the verified Stable v16.5.10 fixture and .20 application/cache version; border-box sizing and a reduced panel height budget corrected the geometry. The final suite passed. Candidate viewport screenshots are preserved under `artifacts/tablet-ux/v16.5.10-dev.2.2.20-final/screenshots/`; final test results: `artifacts/tablet-ux/v16.5.10-dev.2.2.20-final2/playwright-results.json`. Do not record earlier runs as final acceptance.
+
+M4 source audit: active model has products, packages, dispensing containers, movements, thresholds and service consumption rules; no independent Disabled/Basic/Advanced mode exists. A potentially active legacy machine-assignment deduction function still targets `inventory.items` despite v15 code using products/containers. This is an assessment finding, not a corrected defect; validate against synthetic migrated data before inventory design approval.
+
+Active AI-assisted effort ranges, owner wait and physical-test exclusions are recorded in ROADMAP.md. Next task is the one-worker consolidated regression; then update this checkpoint with exact result and assemble the owner review package.

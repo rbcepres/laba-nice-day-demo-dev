@@ -102,3 +102,37 @@ Customer history, sales export, expenses/profitability, broader inventory, notif
 - JSON backup omits GCash proof images in IndexedDB; accepted for MVP, with full image backup/recovery required in future planning.
 - Native Android keyboard size/mode remains an owner-attributed device limitation. No custom keypad or Screen Wake Lock is approved.
 - Custom-domain, DNS, storage, service-worker and infrastructure changes are not approved for implementation by this roadmap.
+
+
+## Approved post-MVP work — Stable v16.5.11 candidate scope
+
+Owner approved M1–M3 implementation against the accepted Stable v16.5.10 baseline. Stable remains unchanged; the local DEV candidate is v16.5.10-dev.2.2.20 and has not been deployed. M4 is limited to assessment and workflow proposal; material inventory behavior awaits owner review. M5 and M6 remain gated by physical acceptance and explicit Stable approval.
+
+1. **M1 — Landscape UX corrections (P0.1):** compact and stable expanded consumables/customer layout; standard/customized summary; independent panel scrolling; stationary Payment/checkout area; stationary Settings category rail.
+2. **M2 — Counter usability (P1.1):** immediate partial matching of customer name, contact number and address; Unpaid / PHP 0 payment quick selection.
+3. **M3 — Receipt presentation (P1.2):** adaptive Cash/GCash/mixed breakdown; distinguish applied payment, cash tender, change, and previous/current payments; hide irrelevant fields; group only compatible add-ons with identical historic unit prices; retain recorded data and print compatibility.
+4. **M4 — Configurable inventory (P2.1):** audit the existing model, then present Disabled/Basic/Advanced workflows for owner review before any material behavior changes. Inventory mode must remain independent of Operations Tracking.
+5. **M5 — Consolidated regression and physical acceptance:** reuse deterministic suite; owner verifies only affected physical workflows and other outstanding acceptance. Automated evidence does not replace hardware acceptance.
+6. **M6 — Production readiness and Stable promotion:** revalidate data protection, compatibility, backup, rollback and release evidence; require explicit owner approval before promotion.
+
+### Active AI-assisted effort estimate
+
+Planning ranges are active execution hours; they exclude owner response time, procurement, physical-device availability, owner testing and release-approval waits. No infrastructure or paid-service work is included.
+
+| Milestone | Active effort estimate | Owner/device time outside estimate |
+|---|---:|---|
+| M1 | 3–6 h | Tablet review of panel scrolling and consumables layout
+| M2 | 2–4 h | Owner workflow review if search/quick-pick behavior needs clarification
+| M3 | 3–6 h | Receipt review and any required printer-device check
+| M4 | 5–9 h for audit and workflow proposal; implementation not estimated until review | Owner selects inventory modes/deduction rules
+| M5 | 3–5 h automation consolidation and evidence; fixes re-estimated if found | Physical acceptance session, expected 1–3 h depending on findings
+| M6 | 3–5 h readiness and promotion preparation | Owner backup confirmation and explicit deployment approval; wait time excluded
+
+Estimates are planning ranges, not completion claims. Implementation of M1–M3 is present in the local .20 candidate; consolidated regression passed 68/68, including a final M1 summary refinement. Test results and screenshots are preserved in the candidate evidence directories. DEV publication and physical owner acceptance remain outstanding.
+
+### M4 inventory audit — preliminary source findings
+
+- Active v15+ inventory uses `inventory.products`, package stock, dispensing containers, product-linked movements, low-stock thresholds, configurable service consumption rules, per-load product selection, and optional operation-triggered consumption. Multiple products of detergent/fabcon types can exist; brand/variant/type distinctions are largely represented in names and product type rather than a structured variant hierarchy.
+- No independent `inventoryMode` (Disabled/Basic/Advanced) setting was found. Inventory screens/capabilities and operational tracking are separate concepts, but automatic consumption is currently tied to machine/wash operational paths rather than a mode independent of tracking.
+- A source-level legacy-path concern needs a targeted regression before M4 design is finalized: `assignMachine` still wraps an older `consumeWashSupplies` implementation using `inventory.items`, while the v15 UI/migration and newer `consumeOne` implementation use `inventory.products` and containers. No correction was made in .20. Assess impact on migrated/saved records before proposing mode behavior.
+- Owner review is required for whether Basic permits optional deductions without Operations Tracking, how disabled mode treats existing stock, how archived products and configured consumables behave, and how prior movements/prices remain visible. Preserve records; do not infer or migrate stock silently.

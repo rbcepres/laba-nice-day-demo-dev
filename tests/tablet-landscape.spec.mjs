@@ -156,7 +156,7 @@ test('fresh and reset configuration defaults are Sales Recorder with optional pr
 test('standard consumables stay automatic, customized loads are identified, and restore uses shop defaults', async ({ page }) => {
   await setViewport(page, 1280, 800);
   await page.locator('#services .svc-full').click();
-  await expect(page.locator('#orderSupplySummary')).toContainText('1 eligible load');
+  await expect(page.locator('#orderSupplySummary')).toContainText('Consumables: Standard');
   await expect(page.locator('#orderSupplyDetails')).not.toHaveAttribute('open', '');
   await page.locator('#orderSupplyDetails > summary').click();
   await page.locator('#modifyOrderSupplies').click();
@@ -168,7 +168,7 @@ test('standard consumables stay automatic, customized loads are identified, and 
   await page.locator('#restoreOrderSuppliesStandard').click();
   await expect(page.locator('#orderSupplyCustomized')).toBeHidden();
   await expect(page.locator('#genericModal')).not.toHaveClass(/show/);
-  await expect(page.locator('#orderSupplySummary')).toContainText('1 eligible load');
+  await expect(page.locator('#orderSupplySummary')).toContainText('Consumables: Standard');
 });
 
 test('cash tender, change and order persistence retain existing payment calculations', async ({ page }) => {

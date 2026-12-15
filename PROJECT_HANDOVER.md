@@ -48,3 +48,14 @@ Stable production deployment and rollback records are in RELEASE_READINESS.md. T
 ## Approval boundaries
 
 Any post-MVP implementation requires an approved scope and acceptance criteria. Custom-domain/DNS/hosting changes, data migration, new paid services, business-rule changes, infrastructure provisioning and production deployments require explicit owner approval. Preserve the drawer exceptions and all known limitations.
+
+
+## Post-MVP work checkpoint
+
+- Accepted production remains Stable v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`; no production source or data was touched.
+- Owner approved local M1–M3 implementation for proposed next Stable iteration v16.5.11. Current local DEV candidate is .20, with matching app/cache version; publication approval has not been requested or performed.
+- M1–M3 scope, active AI-assisted estimates, owner/device wait exclusions and M4 preliminary inventory audit are in ROADMAP.md.
+- M4 remains assessment only. No inventory mode, stock workflow, service consumption or record migration was implemented. Preliminary source review found the current products/packages/containers/movements schema and a legacy `inventory.items` deduction path still referenced from the machine assignment wrapper; validate impact before designing modes.
+- M1–M3 targeted checks passed 5/5 and the final full suite passed 68/68 in 1.4 minutes on one headless worker with synthetic data. The final test JSON is in `artifacts/tablet-ux/v16.5.10-dev.2.2.20-final2/playwright-results.json`; generated viewport screenshots are in `artifacts/tablet-ux/v16.5.10-dev.2.2.20-final/screenshots/`. No owner physical acceptance is inferred.
+- Post-MVP remains release-gated: DEV publication approval, owner physical acceptance on affected workflows, then separate release readiness and explicit Stable approval.
+- Existing Gate 4 drawer exceptions, GCash proof-image backup limitation, restricted Printer Bridge disposition, offline behavior and deferred roadmap items remain unchanged.
