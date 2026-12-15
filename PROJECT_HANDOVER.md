@@ -63,13 +63,13 @@ Any post-MVP implementation requires an approved scope and acceptance criteria. 
 
 ## Post-MVP M4 implementation checkpoint — 2026-12-15
 
-Stable remains at accepted v16.5.10 commit `1a4a28492fe1844cde81508b27884d87d8bc597f`. Published DEV remains .20 with rollback implementation commit `df8e6a14b8367c0435036e839de74d05c9bd246d`. Current working tree contains an unpublished/uncommitted .21 candidate (`16.5.10-dev.2.2.21`) with matching service-worker cache version. Do not publish or promote without the required owner approval.
+Stable remains at accepted v16.5.10 commit `1a4a28492fe1844cde81508b27884d87d8bc597f`. Published DEV remains .20 with rollback implementation commit `df8e6a14b8367c0435036e839de74d05c9bd246d`. Local branch contains the committed, unpublished .21 candidate (`16.5.10-dev.2.2.21`) with matching application and service-worker versions. Do not publish or promote without explicit owner approval.
 
 M4 implementation is approved and underway in `index.html`; no separate inventory engine, backend or data migration is introduced. Requirements and evidence are in INVENTORY_WORKFLOW_PROPOSAL.md. Test work is in `tests/inventory-m4.spec.mjs`; retained suite uses Playwright/Chromium, one worker, synthetic data, local port 4174. Do not treat physical tablet acceptance as passed from browser automation.
 
-A local .git index write-permission issue remains under investigation. Preserve all uncommitted owner documentation and candidate changes. No lock file was present during latest inspection; do not delete/replace a lock without checking a live process. If safe staging remains blocked, report it as a candidate-provenance blocker rather than moving the work to Stable.
+The earlier `.git/index.lock` permission issue was safely resolved: no lock was present, and scoped staging/commits succeeded. Do not delete/replace future lock files without confirming they are stale. Preserve the remaining untracked local test artifacts; no destructive Git operation was used.
 
-Owner must resolve the Basic Order Management trigger mismatch: its current preset sets Operations Tracking OFF, while the approved inventory trigger is a relevant stage start. The candidate leaves this as stage-start and does not silently deduct on confirmation. M1–M4 combined physical acceptance remains pending on the Infinix XPAD 30 at 1097×634/reduced-height Chrome landscape; do not modify actual stock. Owner-approved cash drawer exceptions, Printer Bridge and Gate 4 records remain unchanged.
+The owner resolved the Basic Order Management trigger mismatch: when Operations Tracking is OFF, deduction occurs on successful confirmation; when ON, deduction occurs on the relevant stage start independently of machine assignment. M1–M4 physical acceptance remains pending on the Infinix XPAD 30; use synthetic data only and do not modify actual stock. Owner-approved cash drawer exceptions, Printer Bridge and Gate 4 records remain unchanged.
 
 Additional approved requirement implemented locally: establishment support setting OFF by default, preserving stored establishment associations when hidden. Next counter-iteration additions (Add Customer from Customers; landscape Customers horizontal utilization) are deferred and recorded in ROADMAP.md.
 
@@ -81,8 +81,17 @@ The Stable checkout remains at accepted production commit `1a4a28492fe1844cde815
 
 GitHub Actions lookup returned no push-triggered run for the known .20 implementation or Pages-source commits. The available GitHub connector did not expose a Pages deployment listing, while direct network resolution to GitHub and the live Pages URL was unavailable; the last recorded successful DEV deployment remains Pages run `49451308628` for .20. The remote source branch still points to the documented .20 baseline. No unexpected source publication or workflow activity was found, but the live deployment record was not independently queried in this assessment.
 
-Future sessions must follow the LND-only rules in `AGENTS.md`: reject GP-targeted requests in this session, clarify mixed scope, avoid GP resources entirely, and verify checkout/environment before commands. No reconciliation of unfamiliar work is required based on this assessment. The open Basic Order Management inventory-trigger mismatch remains an owner decision; see the latest M4 checkpoint.
+Future sessions must follow the LND-only rules in `AGENTS.md`: reject GP-targeted requests in this session, clarify mixed scope, avoid GP resources entirely, and verify checkout/environment before commands. No reconciliation of unfamiliar work is required based on this assessment. The Basic Order Management trigger rule was subsequently approved and is recorded in the latest M4 checkpoint.
 
 ## .21 implementation commit checkpoint — 2026-12-15
 
-The approved inventory and establishment-support implementation is committed locally on `feature/stable-v16.5.11-m1-m3` as `af29a1e` (`feat: add configurable inventory modes for .21 candidate`), parent `0a0e97b` (.20 source/documentation baseline). It has not been pushed or deployed. Stable v16.5.10 remains unchanged. The 88/88 Playwright result and candidate screenshots are in `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final/`. Candidate publication is not ready until the Basic Order Management stage-trigger behavior is resolved and affected acceptance is complete.
+The initial approved inventory implementation checkpoint was `af29a1e`; the final .21 application implementation, including the approved trigger correction, is `53c5db40197436ca981840b54fdd44d08509c68a` on `feature/stable-v16.5.11-m1-m3`. It is local and unpublished. The final 90/90 Playwright run and screenshots are in `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final-90/`. No trigger decision remains; owner physical acceptance and approval before DEV publication remain open.
+
+
+## M4 completion and DEV candidate ready for review — 2026-12-15
+
+M4 implementation and automated acceptance are complete. The general inventory event rule is: Operations Tracking disabled → deduct once on successful order confirmation, including Basic Order Management; Operations Tracking enabled → deduct once when the relevant consumption stage starts, regardless of machine assignment; automatic deduction disabled → manual movements only. Load trigger snapshots, atomic stock/movement commit, whole-plan shortage handling, pending retry, amendments and cancellation returns remain in place. Operational preset changes cannot repeat applied consumption.
+
+Candidate `.21` uses app/package version `v16.5.10-dev.2.2.21` and service-worker cache `lnd-demo-dev-v16.5.10-dev.2.2.21`. Application commit is `53c5db40197436ca981840b54fdd44d08509c68a`; local only on `feature/stable-v16.5.11-m1-m3`. The final suite passed 90/90; evidence is in `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final-90/`. Candidate and evidence are not published. The consolidated M1–M4 physical checklist is `OWNER_DEVICE_ACCEPTANCE.md`.
+
+Remaining gate: owner approves DEV publication, then completes the one consolidated physical tablet session. Stable v16.5.10 and published DEV .20 remain unchanged. Pages deployment history still cannot be independently queried with available tooling; remote source branch and known .20 references showed no unexpected deployment evidence.

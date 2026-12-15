@@ -3,7 +3,7 @@
 ## Candidate status
 
 - Published DEV: v16.5.10-dev.2.2.20, implementation commit `df8e6a14b8367c0435036e839de74d05c9bd246d` (Pages source descendant `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`).
-- Proposed next candidate: v16.5.10-dev.2.2.21 is local and unpublished. Do not use this checklist as candidate acceptance evidence until .21 is published and the live version/cache are confirmed.
+- Proposed next candidate: v16.5.10-dev.2.2.21, implementation commit `53c5db40197436ca981840b54fdd44d08509c68a`, local and unpublished. Use the checklist below only after explicit DEV publication approval and confirmation of live version/cache.
 - Immediate DEV rollback target: published .20; accepted production baseline: Stable v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`.
 - DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/
 - Device: Infinix XPAD 30. Previously measured landscape CSS viewport 1097×634, DPR 1.75.
@@ -94,38 +94,39 @@ Owner confirms all four checks below PASS. No drawer test or deferred feature te
 Gate 6 is CLOSED based on the owner’s physical-device and existing-record smoke confirmation. The separate headless check remains supplementary evidence.
 
 
-## C. Consolidated M1–M4 acceptance — run only after .21 publication
+## D. Consolidated M1–M4 owner acceptance — after .21 publication
 
-The current local .21 is not yet published. When the owner has approved publication and live version/cache are verified, use one session for the remaining physical checks below. Earlier .19/Gate 4 passes remain accepted; do not repeat Printer Bridge/receipt/labels/offline/reboot tests already passed unless affected. Cash-drawer tests remain owner-approved exceptions and should not be run.
+Candidate .21 is not published. Start only after publication is explicitly approved and DEV shows both app and service-worker cache version `v16.5.10-dev.2.2.21`. Use the dedicated DEV profile on the Infinix XPAD 30. Do not clear data, reinstall, change Android scaling, modify Stable, or use real customer, transaction, or inventory data. Use synthetic records only. If the DEV profile contains real business data, do not perform state-changing checks and report the blocker.
 
-### Tablet UI checks — no printer hardware required
+Previously accepted .19 device checks and Gate 4 results above remain valid. Do not repeat printer, receipt, label, offline print, disconnect/reconnect, reboot, transport, drawer, navigation emoji, phone-navigation, payment, or Cards/List checks unless a .21 regression is observed. Drawer tests remain owner-approved exceptions, not passes.
 
-**Prerequisites:** Infinix XPAD 30; published DEV .21 confirmed; dedicated DEV Chrome/PWA profile; landscape viewport diagnostic target 1097×634 (DPR previously 1.75). Do not clear data, reinstall, or change Android display scaling. Preserve current saved inventory configuration and stock. Use the existing dataset only for visual inspection; perform inventory-changing actions only with synthetic data in a separate empty test dataset/profile.
+### Tablet checks — no printer hardware required
 
-1. **Navigation and viewport:** Open installed PWA and direct DEV Chrome. Confirm standalone/Chrome navigation both remain usable at 1097×634 and reduced browser height. Confirm every tab is reachable and headings/controls are not covered.
-2. **M1 landscape layout:** New Order: expand/collapse Standard consumables; verify service selection stays at top, expanded controls do not cover Customer & Service, panel alignment remains stable, and Payment/Confirm stays visible while content scrolls. Settings: scroll a category and confirm the secondary category rail stays stationary. Do not change saved quantities.
-3. **M2 counter workflow:** On a synthetic customer/order, verify partial customer search and Unpaid / PHP 0 quick selection. Existing saved records are read-only for this check.
-4. **M3 receipt presentation:** Preview a synthetic Cash, GCash and mixed-payment receipt. Confirm fields distinguish applied amounts, cash received, change, prior/current payments, and balance without changing payment records. Receipt printing already passed on .19; this is preview-only.
-5. **M4 mode visibility and Basic layout:** In Settings, verify establishment support is OFF on a fresh/reset test profile and that the New Order establishment type control is hidden. Temporarily toggle ON then OFF only if no actual order draft is open; confirm saved customer/transaction history is unchanged. In the Basic inventory view, inspect stock, threshold cues, receive/configure action labels and touch spacing at 1097×634 and reduced-height Chrome landscape. Do not switch the live tablet's mode, alter existing stock, or trigger deductions. Browser automation covers those stateful behaviors with synthetic data.
-6. **Portrait/phone fallback:** On the owner’s phone or tablet portrait view, confirm navigation, customer/order pages, Inventory and Settings remain readable with no clipped controls. Do not repeat already accepted navigation emoji/order checks unless the .21 code changed their geometry.
+1. **Launch and layout:** At landscape CSS viewport about 1097×634 (DPR previously 1.75), verify navigation, New Order and payment controls are usable. Also open DEV directly in Chrome and check the reduced-height landscape layout. Do not change display scaling or reinstall the PWA.
+2. **M1 panels:** In a synthetic New Order, expand/collapse Standard and customized consumables. Check service selection stays at the top, Customer & Service content remains in place, and touch targets/readability remain comfortable. Scroll Items & Charges and verify customer and payment panels stay positioned; payment and Confirm Order remain stationary. In Settings, scroll content and confirm the category rail stays stationary.
+3. **M2 counter use:** Search a synthetic customer using partial name, phone and address. Confirm immediate filtering. Use `Unpaid / PHP 0` and verify the order has no payment entry.
+4. **M3 receipt preview:** Preview synthetic Cash-only, GCash-only and mixed Cash+GCash transactions, including a prior payment where available. Confirm applied amounts, cash received, change, previous/current payments and balance; irrelevant fields are hidden and receipt totals remain accurate. This is preview-only; no printer test is requested.
+5. **M4 Basic stock:** Verify quantities, low-stock cues, estimated loads, configured standard consumables and product variants. Receive synthetic stock and make a reasoned adjustment; verify displayed quantities and movement history.
+6. **M4 mode preservation:** Record current Inventory mode and auto-deduction setting. With synthetic inventory only, switch Basic → Advanced → Disabled → restore original mode. Verify Advanced packages/containers/rules and movement history are retained; Disabled hides Inventory navigation and exposes read-only history; re-enabled mode restores the same records. Restore original mode and auto setting.
+7. **M4 confirmation trigger:** With Operations Tracking disabled and automatic deduction enabled, create a synthetic Basic Order Management order. Confirm stock is deducted once on successful order confirmation. Payment collection, release and receipt reprint must not create another movement.
+8. **M4 stage/manual triggers:** With Operations Tracking enabled and machine assignment disabled, start a synthetic consumption stage without assigning a machine. Confirm one deduction. With automatic deduction disabled, confirm stock is unchanged and manual movements remain available.
+9. **M4 shortage and amendments:** For a synthetic multi-item order with one item short, confirm no partial deduction; replenish and retry once. Amend a test order before deduction (no movement) and after deduction (only increased usage is deducted; consumed stock is not silently returned). On another synthetic cancellation, confirm “used” is the default; verify an authorized “unused” return with reason creates one compensating movement and cannot be repeated.
+10. **Offline and establishment:** After DEV is cached, use Airplane mode to create a synthetic order and perform an applicable inventory action; reload offline, then reconnect and confirm no loss or duplicate. Confirm establishment controls are hidden when disabled and synthetic historical associations remain when toggled on/off. Restore the original setting.
 
-### Printer and drawer checks
-
-No additional printer-dependent test is required for .21 unless physical review identifies a printing regression. Bridge v0.3.2.3 transport, receipt, labels, offline printing, reconnect and reboot/background checks remain accepted as previously recorded. Drawer-on-Cash and no-drawer-on-GCash remain deferred exceptions, not passes.
-
-### Report results
-
-Use the result block below. For any failure include .21 version, step, expected/actual, standalone vs Chrome, viewport/DPR/orientation, and a screenshot. Do not attach customer or payment data.
+### Results
 
 ```text
-DEV .21 version / Pages commit:
+DEV .21 app/cache version / Pages commit / deployment run:
 Device / Android / launch mode:
-Viewport / DPR / orientation:
-Navigation/reduced-height browser:
-M1 New Order / Settings scroll:
+Landscape CSS viewport / DPR / orientation; reduced-height Chrome:
+M1 panels / payment / Settings rail:
 M2 customer search / Unpaid quick selection:
-M3 receipt preview:
-M4 establishment toggle / Basic inventory visual check:
-Portrait/phone fallback:
-Failures and evidence path:
+M3 Cash / GCash / mixed receipt preview:
+M4 Basic stock / mode preservation:
+M4 confirmation / stage / manual-only triggers:
+M4 shortage / amendment / cancellation:
+Offline persistence / reconnect:
+Establishment setting:
+Original mode and auto-deduction setting restored: Yes/No
+Failures, expected vs actual, and evidence path:
 ```

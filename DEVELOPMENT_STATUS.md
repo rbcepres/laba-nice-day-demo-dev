@@ -37,13 +37,13 @@ The six MVP gates remain closed and MVP remains 100% complete. Post-MVP: M1–M3
 
 - Stable production baseline: v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`.
 - Published DEV baseline/rollback: .20, implementation commit `df8e6a14b8367c0435036e839de74d05c9bd246d`; no further DEV publication has occurred.
-- Local candidate app/SW/package version: `v16.5.10-dev.2.2.21`. Changes are uncommitted and unpublished; no deployment approval has been requested yet.
+- Local candidate app/SW/package version: `v16.5.10-dev.2.2.21`. Candidate changes are local, committed and unpublished; publication awaits owner approval.
 - M4 implementation adds Disabled/Basic/Advanced presentation on one inventory engine; existing mode-less records migrate to Advanced, fresh state uses Basic, Disabled is explicit; Basic inventory supports custom products/categories, mL/g/servings/pieces, receive/adjust/configure/threshold/usage, simplified movements; Advanced UI retains package/container/rule detail; Disabled hides Inventory and gives owner read-only history.
 - Deductions use saved load-event status, whole-plan preflight, synchronous stock/movement commit, retry-safe pending state, trigger guard, mode-at-order snapshot, and start-stage support with/without machine. Amendments add positive deltas and retain used stock after decreases. Unused cancellation returns stock with compensating movement and reason/approval; used is default. See `INVENTORY_WORKFLOW_PROPOSAL.md` for details.
 - Added separate establishment-support setting default OFF; data records remain untouched while the New Order type selector is hidden. The existing source has no establishment-specific customer-page filters/fields.
 - Tests: previous accepted 68 regression results retained as historical evidence. Current focused M4 test run and any post-final-change combined result are reported only after the final one-worker regression. Synthetic data, port 4174, isolated test contexts.
-- Confirmed mismatch awaiting owner direction: Basic Order Management preset has Operations Tracking OFF, but the approved inventory deduction trigger is stage start. The existing UI hides stage-start workflows in this preset. Current candidate does not silently substitute confirmation; select an operational-stage approach or confirm manual deduction in this configuration.
-- Remaining: final regression, screenshot/geometry evidence, documentation finalization, safely stage/commit local candidate, and combined owner M1–M4 physical acceptance. No Stable change or deployment; .20 is rollback.
+- Owner-approved trigger rule: Operations Tracking OFF → successful order confirmation (Sales Recorder and Basic Order Management); ON → relevant consumption-stage start, with or without machine assignment; automatic deduction OFF → manual movements only. Each new order snapshots its trigger, so later preset changes cannot replay an applied event.
+- Completed: final 90/90 regression, responsive evidence, documentation, and local implementation commit. Remaining: consolidated owner M1–M4 physical acceptance and approval to publish .21 to DEV. No Stable change or deployment; .20 remains the DEV rollback baseline.
 
 ## Conflict assessment — 2026-12-15
 
@@ -51,12 +51,16 @@ At the safe post-regression checkpoint, the DEV remote still had only the known 
 
 GitHub Actions checks for the known .20 source and Pages-source commits returned no push-run records. Direct GitHub/Pages network inspection was unavailable, so no new deployment listing was obtained; the recorded .20 Pages run remains the latest evidence. No GuestPix resources were accessed. LND-only safeguards are now in `AGENTS.md` and `PROJECT_HANDOVER.md`. No unexpected work needs reconciliation.
 
-### .21 full automated verification
+### .21 final automated verification and candidate provenance
 
-The final combined Playwright regression passed **88/88** with one headless Chromium worker, synthetic data, isolated browser contexts, and local port 4174. This comprises the previously retained 68 tests plus 20 M4 checks. JSON and responsive inventory screenshots are preserved at `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final/`. This is automated evidence only; physical M1–M4 acceptance remains outstanding.
+The final consolidated Playwright regression passed **90/90** (zero skipped/flaky) in 70.2 seconds using one headless Chromium worker, synthetic data, isolated contexts, and dedicated port 4174. This retains the prior 68 tests and adds 22 M4 checks. JSON and responsive inventory screenshots are preserved at `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final-90/`. The trigger-rule change, Basic Order Management confirmation path, and duplicate prevention across tracking-setting changes all pass. Automated evidence does not establish physical acceptance.
 
-The approved inventory implementation and establishment toggle are present locally in the .21 candidate. Material workflow blocker remains: Basic Order Management disables Operations Tracking, so its approved “relevant consumption stage start” has no UI event in that preset. The implementation does not silently substitute confirmation-time deduction. Owner direction is required before that combination can be accepted.
+Application implementation commit: `53c5db40197436ca981840b54fdd44d08509c68a`; parent is local .21 M4 implementation `af29a1e`. Branch `feature/stable-v16.5.11-m1-m3` is local only. No push or deployment occurred. DEV .20 remains published/rollback and Stable remains v16.5.10. M1–M4 physical acceptance and owner approval before DEV publication remain open.
 
-### Local candidate provenance
+## Current milestone checkpoint — M4 implementation complete; M5 acceptance open
 
-The .21 implementation is committed locally as `af29a1e`, parent .20 acceptance commit `0a0e97b`, on `feature/stable-v16.5.11-m1-m3`. Nothing was pushed or deployed. The full suite evidence remains 88/88. Owner decision on the Basic Order Management stage trigger and physical M1–M4 acceptance remain open.
+- Overall post-MVP milestones: **4/6 implementation milestones complete** (M1–M4). MVP closure remains 100%, all six original gates closed.
+- Current milestone M5: **1/2 tasks complete** — consolidated automated regression passed 90/90; owner physical acceptance is pending. M6 production readiness and Stable promotion have not started.
+- Started: 2026-12-15, approximately 10:53 PHT. Active execution: approximately 3 hours; owner waiting is excluded.
+- Candidate: v16.5.10-dev.2.2.21; app/SW versions agree. Application commit `53c5db40197436ca981840b54fdd44d08509c68a`, local on `feature/stable-v16.5.11-m1-m3`, unpublished. DEV .20 remains the rollback target; Stable v16.5.10 remains unchanged.
+- Remaining: owner approves DEV publication, then completes the consolidated physical checklist in `OWNER_DEVICE_ACCEPTANCE.md`. No printer retest is planned unless .21 reveals a regression; cash-drawer exceptions remain unchanged.

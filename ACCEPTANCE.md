@@ -143,21 +143,21 @@ Owner actions: physical acceptance of published .20 and review of the inventory 
 ## Post-MVP M4 candidate .21 — local implementation, not published
 
 - Baseline: published DEV .20 implementation `df8e6a14b8367c0435036e839de74d05c9bd246d`; immediate DEV rollback remains .20. Accepted Stable baseline remains v16.5.10 commit `1a4a28492fe1844cde81508b27884d87d8bc597f`.
-- Candidate files locally identify v16.5.10-dev.2.2.21 and matching service-worker cache `lnd-demo-dev-v16.5.10-dev.2.2.21`. No candidate commit or deployment has been created yet.
+- Candidate application and service-worker cache versions both identify v16.5.10-dev.2.2.21. Implementation commit `53c5db40197436ca981840b54fdd44d08509c68a` is local and unpublished.
 - Owner-approved implementation includes inventory modes, Basic stock UI, Advanced preservation, disabled-mode history, exact-once deductions/retries, amendments/cancellations, and disabled-by-default establishment support. Details and source evidence are in `INVENTORY_WORKFLOW_PROPOSAL.md`.
 - Targeted tests cover migration defaults; mode/data preservation; Disabled behavior; Basic products, units, receipts, adjustments, thresholds and configure controls; exact-once and all-or-nothing deductions; offline retry/reload; no-machine/machine stage start; amendment increase/decrease; used/unused cancellation; and establishment record preservation. Exact combined test evidence will be recorded after final regression.
 - Historical acceptance counts for pre-.20 remain 68 passing, as recorded; the entire suite must be rerun once after the final .21 changes. No prior acceptance is inferred from candidate tests.
-- Outstanding design/acceptance issue: Basic Order Management currently disables Operations Tracking in its preset, yet approved inventory trigger is stage start. The candidate refuses to replace that with Confirm Order. Owner must select how a relevant stage is exposed for that preset. Stable promotion cannot proceed until approved behavior is implemented and verified.
+- The trigger decision is resolved and implemented: Operations Tracking OFF → order confirmation; ON → relevant stage start independent of machine assignment; automatic deduction OFF → manual movements. Physical M1–M4 acceptance remains open.
 - Physical acceptance remains outstanding for affected M1–M4 UX and inventory screen at 1097×634/reduced-height Chrome landscape. Do not alter existing stock data; use isolated synthetic data. Gate 4’s drawer tests remain owner-approved exceptions, not PASS.
 
-## .21 automated regression checkpoint — 2026-12-15
+## .21 final automated regression checkpoint — 2026-12-15
 
-- Result: **88/88 passed**, one headless worker, synthetic data, dedicated local port 4174. The retained 68-test suite remains included; 20 targeted M4 checks were added.
-- Evidence: `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final/playwright-results.json`; screenshots at 1097×634, 1097×450, and 390×844 in the same folder.
-- Coverage includes migration and all inventory modes, preservation, Basic stock workflows, deductions/retries, amendment/cancellation, offline persistence, backup/restore, establishment toggle, and existing financial/UX regression.
-- No physical acceptance is inferred. Tablet acceptance for M1–M4 and the Basic Order Management trigger decision remain outstanding.
-- Conflict assessment found no unfamiliar LND implementation changes or remote branches. GitHub Actions push-run checks for the known .20 commits returned none; direct Pages deployment history was not accessible. See `PROJECT_HANDOVER.md` for scope and limits.
+- Result: **90/90 passed**, zero skipped/flaky, 70.2 seconds; one headless worker, synthetic data, isolated contexts, dedicated local port 4174. This retains the prior 68 tests and adds 22 M4 tests.
+- Evidence: `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final-90/` (JSON and screenshots at 1097×634, 1097×450 and 390×844).
+- Coverage includes modes/migrations, Basic stock operations, preservation, confirmation and stage triggers, machine-independent stage start, no duplicate deductions after settings changes, shortage/retry, amendment/cancellation/restoration, offline persistence, backup/restore, establishment toggle and existing financial/UX checks.
+- No physical acceptance is inferred. Consolidated M1–M4 tablet acceptance remains open. The trigger decision is resolved.
+- Conflict assessment found no unfamiliar LND changes or remote branches. Direct Pages deployment history was not accessible; see `PROJECT_HANDOVER.md`.
 
 ### Candidate source reference
 
-Local implementation commit: `af29a1e` (parent .20 baseline `0a0e97b`), feature branch only. Not pushed, published, or physically accepted.
+Implementation commit: `53c5db40197436ca981840b54fdd44d08509c68a` on `feature/stable-v16.5.11-m1-m3`. Not pushed, published, or physically accepted.

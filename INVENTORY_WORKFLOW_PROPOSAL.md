@@ -40,9 +40,9 @@ Mode switching should change presentation/configuration only. It must not archiv
 - For liquid stock, the existing balance is split among unopened package volume, opened package reserve, and dispenser volume. A Basic “receive 1 L” control must post that quantity into an existing canonical component and a movement; a thin adapter over the current engine is preferred. Do not create a parallel scalar-only stock balance. The exact allocation rule needs implementation design and a reconciliation test.
 - Replenishment is a positive receive movement. Physical count correction, spill, damage, or returned unused material is an adjustment with a reason. Corrections append movements; they do not delete prior consumption.
 
-## Deduction trigger proposal — owner decision required
+## Initial deduction trigger alternatives — historical proposal, superseded
 
-Inventory deduction must be controlled by an inventory setting, independently of machine assignment and the Operations Tracking preset. The same domain operation should run when a defined business event occurs in any enabled workflow.
+This section records the initial alternatives before the owner decision. The final approved trigger rule is recorded under “Owner-approved trigger rule” below. Inventory deduction is controlled independently of machine assignment and inventory mode.
 
 | Workflow | Proposed trigger | Must not trigger on |
 |---|---|---|
@@ -136,7 +136,7 @@ The owner approved one shared inventory engine with presentation modes and the p
 - Advanced retains the existing package, container, unit-conversion, service consumption-rule and detailed movement UI.
 - Disabled hides Inventory navigation, stops new deductions and exposes owner-only read-only stock/movement history in Settings. Orders record their inventory mode/auto state at creation so orders created while disabled are not backfilled after re-enabling.
 - Deductions now preflight the complete load plan, synchronously apply stock and movements, and persist an event status. Repeated calls and reload/retry do not duplicate an applied event. Insufficient stock leaves the whole event pending without partial stock changes. Payment/release/print-style calls are rejected as non-trigger events.
-- Tracked wash start is wired for assigned and unassigned washer starts. Stage state and deduction are saved together in the wrapper. Amendment increases deduct only the extra quantity, decreases retain already consumed stock, and pending additional stock remains retryable. Cancellation defaults to “used”; selecting “unused” adds compensating movements after required reason/approval and an active-order/duplicate-restoration guard.
+- Trigger is snapshotted for each new load: Operations Tracking OFF (Sales Recorder and Basic Order Management) deducts on successful Confirm Order; ON deducts on relevant consumption-stage start, with or without machine assignment. Automatic deduction OFF and Disabled inventory use manual movements only. A later preset change cannot rewrite the trigger or repeat an applied event. Stage and deduction save together. Amendments deduct only positive deltas; reductions retain already-consumed stock. Cancellation defaults to “used”; “unused” creates a compensating movement after reason/authorization and duplicate-restoration guards.
 - Establishment support is a separate General setting, OFF by default. Its only current implementation dependency is the New Order customer-type selector; saved business customer records and historical transaction objects are retained while it is hidden. Re-enabling restores the selector. No establishment filter or dedicated Customers-page control exists in the current source.
 
 ### Workflow sketches
@@ -164,26 +164,26 @@ Operations → start wash (with or without a machine) when tracking is enabled
 ### Verification so far
 
 - JavaScript syntax check: all inline scripts pass after correcting the migration call that previously referenced a function-local variable outside its scope.
-- Focused M4 suite: 15/15 passed before the final Sales Recorder and responsive checks were added. The dedicated Sales Recorder confirmation test passed 1/1. The combined final run is pending; its exact result will be recorded here after completion.
+- The final one-worker Playwright suite passed 90/90 (zero skips/flakes), including 22 M4 tests. It covers the Basic Order Management confirmation trigger, Sales Recorder confirmation, tracked stage start with and without a machine, trigger snapshots and deduplication after tracking settings change. Results are in `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final-90/`.
 - Synthetic-only tests; one headless worker; isolated local port 4174; artifacts directed to `/private/tmp` during execution. No Stable/DEV publication, Printer Bridge, actual business data, DNS, backend, or GuestPix was modified.
 
-### Confirmed workflow mismatch requiring owner direction
+### Owner-approved trigger rule — 2026-12-15
 
-The existing `Basic Order Management` preset sets `operationsTracking:false`, which hides the application’s stage-start workflow. The owner-approved inventory rule assigns this profile to stage-start deduction, so an order in the preset has no available stage event unless Operations Tracking is separately enabled. The implementation snapshots `stage_start` for this preset and does not silently substitute Confirm Order. Confirm whether Basic Order Management should (a) enable/require the existing Operations Tracking capability, (b) deduct on Confirm Order when stage tracking is off, or (c) leave deductions manual in that configuration. No inventory correction can make the first rule usable without resolving this mismatch.
+The owner resolved the prior mismatch: Operations Tracking OFF means successful order confirmation triggers automatic deduction, including Basic Order Management; Operations Tracking ON means the relevant consumption-stage start triggers deduction independently of machine assignment; automatic deduction OFF means manual movements only. No separate stage action was added for tracking-disabled workflows. Regression verifies trigger snapshots, wrong-trigger rejection, duplicate calls, and retries after tracking settings change.
 
 ### Remaining acceptance
 
-- Run the retained 68-test suite together with M4 tests after the final code changes.
+- Automated acceptance is complete at 90/90; only physical M1–M4 acceptance remains.
 - Verify exact candidate commit/version/cache pairing and preserve .20 as rollback before requesting DEV publication approval.
 - Owner physical session on the Infinix tablet at 1097×634 and reduced-height landscape: M1–M4 affected layout, Settings toggle, inventory mode/read-only visibility and Basic screen touch/readability. Do not modify existing shop stock; use an isolated synthetic dataset for actions.
 - Existing owner-confirmed Gate 4 drawer exceptions remain deferred, not passes. Stable v16.5.10 remains accepted production baseline.
 
 ## Approved implementation and verification checkpoint — 2026-12-15
 
-The owner approved implementation of the inventory workflow described above. The local .21 candidate now implements the shared-engine Disabled/Basic/Advanced presentation modes, safe migration defaults, Basic stock UI over existing records, preservation across modes, exact-once event deductions with preflight and retry handling, amendment reconciliation, compensating cancellation returns, and disabled-by-default establishment support. Targeted tests are in `tests/inventory-m4.spec.mjs`; the final complete suite passed 88/88. This is an implementation status, not physical acceptance or deployment.
+The owner approved implementation of the inventory workflow described above. The local .21 candidate implements the shared-engine Disabled/Basic/Advanced modes, safe migration defaults, Basic stock UI over existing records, preservation across modes, exact-once event deductions with preflight/retry, the approved confirmation/stage triggers, amendment reconciliation, compensating cancellation returns, and disabled-by-default establishment support. Targeted tests are in `tests/inventory-m4.spec.mjs`; the final complete suite passed 90/90. This is an implementation status, not physical acceptance or deployment.
 
-One workflow edge remains unresolved: Basic Order Management currently disables Operations Tracking, so it exposes no consumption-stage start event, while the approved inventory rule triggers at that event. The candidate leaves the stage trigger intact and does not deduct on order confirmation for this preset. Owner must decide how the stage event is surfaced, or whether that configuration should use manual inventory movements.
+The prior Basic Order Management trigger mismatch was resolved by the owner-approved confirmation trigger whenever Operations Tracking is disabled. No owner decision remains for M4 trigger behavior.
 
 ### Candidate provenance
 
-The implementation described above is committed locally as `af29a1e`, parent `0a0e97b` (.20 baseline), and remains unpublished. Automated regression passed 88/88; physical acceptance is still pending.
+The final .21 application implementation commit is `53c5db40197436ca981840b54fdd44d08509c68a` on `feature/stable-v16.5.11-m1-m3`, descending from .20 via the local M4 implementation commit. It remains unpublished. The final 90/90 results and screenshots are in `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final-90/`; physical acceptance remains pending.
