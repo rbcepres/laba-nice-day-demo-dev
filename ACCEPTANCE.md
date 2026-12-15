@@ -157,3 +157,7 @@ Owner actions: physical acceptance of published .20 and review of the inventory 
 - Coverage includes migration and all inventory modes, preservation, Basic stock workflows, deductions/retries, amendment/cancellation, offline persistence, backup/restore, establishment toggle, and existing financial/UX regression.
 - No physical acceptance is inferred. Tablet acceptance for M1–M4 and the Basic Order Management trigger decision remain outstanding.
 - Conflict assessment found no unfamiliar LND implementation changes or remote branches. GitHub Actions push-run checks for the known .20 commits returned none; direct Pages deployment history was not accessible. See `PROJECT_HANDOVER.md` for scope and limits.
+
+### Candidate source reference
+
+Local implementation commit: `af29a1e` (parent .20 baseline `0a0e97b`), feature branch only. Not pushed, published, or physically accepted.

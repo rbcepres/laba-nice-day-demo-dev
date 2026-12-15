@@ -183,3 +183,7 @@ The existing `Basic Order Management` preset sets `operationsTracking:false`, wh
 The owner approved implementation of the inventory workflow described above. The local .21 candidate now implements the shared-engine Disabled/Basic/Advanced presentation modes, safe migration defaults, Basic stock UI over existing records, preservation across modes, exact-once event deductions with preflight and retry handling, amendment reconciliation, compensating cancellation returns, and disabled-by-default establishment support. Targeted tests are in `tests/inventory-m4.spec.mjs`; the final complete suite passed 88/88. This is an implementation status, not physical acceptance or deployment.
 
 One workflow edge remains unresolved: Basic Order Management currently disables Operations Tracking, so it exposes no consumption-stage start event, while the approved inventory rule triggers at that event. The candidate leaves the stage trigger intact and does not deduct on order confirmation for this preset. Owner must decide how the stage event is surfaced, or whether that configuration should use manual inventory movements.
+
+### Candidate provenance
+
+The implementation described above is committed locally as `af29a1e`, parent `0a0e97b` (.20 baseline), and remains unpublished. Automated regression passed 88/88; physical acceptance is still pending.

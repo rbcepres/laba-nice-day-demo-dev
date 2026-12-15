@@ -154,3 +154,7 @@ Owner-approved Disabled/Basic/Advanced inventory modes and the contained establi
 **Owner decision required before candidate acceptance:** the Basic Order Management preset has Operations Tracking disabled, while the approved inventory trigger is a relevant consumption-stage start. Select how a stage-start is represented for that preset, or whether that preset instead uses manual deduction. The implementation does not guess or substitute Confirm Order. M1–M4 physical acceptance and candidate publication remain pending.
 
 The LND/GuestPix separation incident was assessed at a safe checkpoint. No unexpected LND commit, branch, or local source change was identified. Permanent LND-only instructions are in `AGENTS.md`; see `PROJECT_HANDOVER.md` for the evidence and inspection limits.
+
+### .21 local checkpoint
+
+Implementation commit `af29a1e` is local only on `feature/stable-v16.5.11-m1-m3`; parent is the .20 baseline `0a0e97b`. No DEV/Stable deployment occurred. The 88/88 automated suite passed. M4 remains open for the Basic Order Management stage-trigger decision and consolidated physical acceptance.

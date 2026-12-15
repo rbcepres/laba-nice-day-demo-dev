@@ -56,3 +56,7 @@ GitHub Actions checks for the known .20 source and Pages-source commits returned
 The final combined Playwright regression passed **88/88** with one headless Chromium worker, synthetic data, isolated browser contexts, and local port 4174. This comprises the previously retained 68 tests plus 20 M4 checks. JSON and responsive inventory screenshots are preserved at `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final/`. This is automated evidence only; physical M1–M4 acceptance remains outstanding.
 
 The approved inventory implementation and establishment toggle are present locally in the .21 candidate. Material workflow blocker remains: Basic Order Management disables Operations Tracking, so its approved “relevant consumption stage start” has no UI event in that preset. The implementation does not silently substitute confirmation-time deduction. Owner direction is required before that combination can be accepted.
+
+### Local candidate provenance
+
+The .21 implementation is committed locally as `af29a1e`, parent .20 acceptance commit `0a0e97b`, on `feature/stable-v16.5.11-m1-m3`. Nothing was pushed or deployed. The full suite evidence remains 88/88. Owner decision on the Basic Order Management stage trigger and physical M1–M4 acceptance remain open.
