@@ -111,21 +111,49 @@ The local .19 correction removes the height gate while retaining compact short-h
 - Initial .19 reduced-height regression was 62/62 before the receipt/label preview layout was added. The final .19 suite is 63/63 and publication is recorded at the top of this file. Physical launcher-mode and reduced-height device retests remain pending; Stable was not deployed.
 
 
-## Post-MVP candidate .20 — automated acceptance pending
+## Post-MVP candidate .20 — automated and DEV publication evidence
 
-Stable v16.5.10 remains the accepted production baseline. Owner approved M1–M3 work only; local candidate version and service-worker cache are `v16.5.10-dev.2.2.20` / `lnd-demo-dev-v16.5.10-dev.2.2.20`. No DEV publication or Stable deployment is recorded for this candidate.
+Stable v16.5.10 remains the accepted production baseline. Owner approved M1–M3 work only. Candidate v16.5.10-dev.2.2.20 is published to DEV; no Stable deployment occurred.
 
 M1: targeted 1/1; M2: targeted 2/2; M3: targeted 2/2. These focused checks cover landscape panel geometry/scrolling and Settings rail, partial customer search, zero-value unpaid order creation, mixed Cash/GCash receipt fields, compatible add-on grouping, and unknown legacy payment disclosure.
 
 The final consolidated run passed **68/68** in 1.4 minutes on one headless worker, using synthetic data and port 4174. It retains the .19 coverage and includes M1–M3 regressions. The first runs identified stale .19/cache/receipt/consumables expectations and a measured checkout footer extending about 7px beyond an 800px layout viewport. The suite was updated to the verified Stable v16.5.10 fixture and .20 application/cache version; border-box sizing and a reduced panel height budget corrected the geometry. The final suite passed. Candidate viewport screenshots are preserved under `artifacts/tablet-ux/v16.5.10-dev.2.2.20-final/screenshots/`; final test results: `artifacts/tablet-ux/v16.5.10-dev.2.2.20-final2/playwright-results.json`. Do not record earlier runs as final acceptance.
 
-M4 source audit: active model has products, packages, dispensing containers, movements, thresholds and service consumption rules; no independent Disabled/Basic/Advanced mode exists. Older helpers reference `inventory.items`, but the v15 IIFE replaces the global consumption/render functions before normal UI interaction. Effective consumption uses products/containers. Automatic deduction is invoked through washer machine assignment; the no-machine stage-start path does not visibly invoke it. Validate the behavior when designing mode-independent deductions. No inventory change is included in .20.
+M4 source audit: active model has products, packages, dispensing containers, movements, thresholds and service consumption rules; no independent Disabled/Basic/Advanced mode exists. Older helpers reference `inventory.items`, but the v15 IIFE replaces active consumption/render functions before normal UI interaction. Effective consumption uses products/containers. Automatic deduction is invoked through washer machine assignment; the no-machine stage-start path does not visibly invoke it. The asynchronous `inventoryConsumed` boolean is not a per-event idempotency key and does not robustly handle partial failure. Payment, release and print are not current deduction triggers. Movement history is capped at 1,000. No inventory change is included in .20.
 
 Active AI-assisted effort ranges, owner wait and physical-test exclusions are recorded in ROADMAP.md. Next task is the one-worker consolidated regression; then update this checkpoint with exact result and assemble the owner review package.
 
 
 ### .20 owner acceptance after DEV publication
 
-No physical acceptance is inferred from automated tests. After separate DEV publication approval, use the Infinix tablet at landscape 1097×634 to verify: expanded consumables does not move service/customer controls or displace payment; panel content scrolls independently while Payment/Confirm remain stationary; standard and customized per-load consumables summary is correct; customer search matches name/phone/address; Unpaid / PHP 0 creates an unpaid order; and full/partial/mixed payment labels and calculations remain accurate. With the Printer Bridge, print a synthetic mixed Cash+GCash receipt and confirm readable applied-payment, tender, change, previous/current and balance fields, plus compatible add-on grouping. Record pass/fail and a screenshot/photo for each failure. Do not alter actual records during this acceptance.
+No physical acceptance is inferred from automated tests. On the published DEV .20, use the Infinix tablet at landscape 1097×634 to verify: expanded consumables does not move service/customer controls or displace payment; panel content scrolls independently while Payment/Confirm remain stationary; standard and customized per-load consumables summary is correct; customer search matches name/phone/address; Unpaid / PHP 0 creates an unpaid order; and full/partial/mixed payment labels and calculations remain accurate. With the Printer Bridge, print a synthetic mixed Cash+GCash receipt and confirm readable applied-payment, tender, change, previous/current and balance fields, plus compatible add-on grouping. Record pass/fail and a screenshot/photo for each failure. Do not alter actual records during this acceptance.
 
-Owner actions: review the local .20 candidate and M4 audit; approve or decline DEV publication. Stable v16.5.10 remains the production baseline; Stable v16.5.11 promotion requires a separate future approval after M5/M6.
+Owner actions: physical acceptance of published .20 and review of the inventory workflow proposal. Stable v16.5.10 remains the production baseline; Stable v16.5.11 promotion requires a separate future approval after M5/M6.
+
+### .20 DEV deployment verification
+
+- Application implementation: `df8e6a14b8367c0435036e839de74d05c9bd246d`.
+- Pages source commit: `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e` (documentation-only child; served application files match implementation commit).
+- Pages deployment run `49451308628`: completed successfully. Live URL returned HTTP 200; version and service-worker cache both match .20.
+- Live/local SHA-256 matches: `index.html` `aa813269ee0eccfe6445840d7f828c50d3afd20dbbeb0b29a3da6abd1bb64988`; `sw.js` `e535da7d6a42127ec31e1ccb5d18a972c43c7b8e5471e7cdf77bfe5e2e6d1674`.
+- DEV rollback tag: `dev-rollback/v16.5.10-dev.2.2.19` → `e96d0acdd9c521beba5e5078a33851707afbced4`. Stable remains v16.5.10 at `1a4a28492fe1844cde81508b27884d87d8bc597f`.
+- M4 proposal: [INVENTORY_WORKFLOW_PROPOSAL.md](INVENTORY_WORKFLOW_PROPOSAL.md). This is assessment only, not authorization to implement inventory behavior.
+
+
+## Post-MVP M4 candidate .21 — local implementation, not published
+
+- Baseline: published DEV .20 implementation `df8e6a14b8367c0435036e839de74d05c9bd246d`; immediate DEV rollback remains .20. Accepted Stable baseline remains v16.5.10 commit `1a4a28492fe1844cde81508b27884d87d8bc597f`.
+- Candidate files locally identify v16.5.10-dev.2.2.21 and matching service-worker cache `lnd-demo-dev-v16.5.10-dev.2.2.21`. No candidate commit or deployment has been created yet.
+- Owner-approved implementation includes inventory modes, Basic stock UI, Advanced preservation, disabled-mode history, exact-once deductions/retries, amendments/cancellations, and disabled-by-default establishment support. Details and source evidence are in `INVENTORY_WORKFLOW_PROPOSAL.md`.
+- Targeted tests cover migration defaults; mode/data preservation; Disabled behavior; Basic products, units, receipts, adjustments, thresholds and configure controls; exact-once and all-or-nothing deductions; offline retry/reload; no-machine/machine stage start; amendment increase/decrease; used/unused cancellation; and establishment record preservation. Exact combined test evidence will be recorded after final regression.
+- Historical acceptance counts for pre-.20 remain 68 passing, as recorded; the entire suite must be rerun once after the final .21 changes. No prior acceptance is inferred from candidate tests.
+- Outstanding design/acceptance issue: Basic Order Management currently disables Operations Tracking in its preset, yet approved inventory trigger is stage start. The candidate refuses to replace that with Confirm Order. Owner must select how a relevant stage is exposed for that preset. Stable promotion cannot proceed until approved behavior is implemented and verified.
+- Physical acceptance remains outstanding for affected M1–M4 UX and inventory screen at 1097×634/reduced-height Chrome landscape. Do not alter existing stock data; use isolated synthetic data. Gate 4’s drawer tests remain owner-approved exceptions, not PASS.
+
+## .21 automated regression checkpoint — 2026-12-15
+
+- Result: **88/88 passed**, one headless worker, synthetic data, dedicated local port 4174. The retained 68-test suite remains included; 20 targeted M4 checks were added.
+- Evidence: `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final/playwright-results.json`; screenshots at 1097×634, 1097×450, and 390×844 in the same folder.
+- Coverage includes migration and all inventory modes, preservation, Basic stock workflows, deductions/retries, amendment/cancellation, offline persistence, backup/restore, establishment toggle, and existing financial/UX regression.
+- No physical acceptance is inferred. Tablet acceptance for M1–M4 and the Basic Order Management trigger decision remain outstanding.
+- Conflict assessment found no unfamiliar LND implementation changes or remote branches. GitHub Actions push-run checks for the known .20 commits returned none; direct Pages deployment history was not accessible. See `PROJECT_HANDOVER.md` for scope and limits.

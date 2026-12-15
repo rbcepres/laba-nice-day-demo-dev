@@ -123,7 +123,10 @@ test('enabled screens adapt to landscape, portrait and phone without horizontal 
       if (screen === 'inventory') {
         await page.locator('[data-invtab="stock"]').click();
         await expect(page.locator('#invStockPanel')).toBeVisible();
-        for (const tab of ['stock', 'containers', 'movements']) {
+        const inventoryMode = await page.evaluate(() => state.inventory.mode || 'advanced');
+        const tabs = inventoryMode === 'basic' ? ['stock', 'movements'] : ['stock', 'containers', 'movements'];
+        if (inventoryMode === 'basic') await expect(page.locator('[data-invtab="containers"]')).toBeHidden();
+        for (const tab of tabs) {
           await page.locator(`[data-invtab="${tab}"]`).click();
           const panel = page.locator(`#inv${tab[0].toUpperCase()}${tab.slice(1)}Panel`);
           await expect(panel).toBeVisible();

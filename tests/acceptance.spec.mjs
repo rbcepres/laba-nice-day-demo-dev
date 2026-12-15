@@ -184,6 +184,9 @@ test('cancelling a partially paid order retains its payment as a separate collec
   await page.locator('#paymentAmount').fill(String(payment));
   await page.locator('#checkout').click();
   await expect.poll(async () => (await state(page)).transactions.length).toBe(1);
+  // Full workflow preset offers a receipt preview; dismiss it before opening transaction details.
+  const skipPrint = page.locator('#btPreviewCancel');
+  if (await skipPrint.isVisible()) await skipPrint.click();
 
   const card = page.locator('#activeTransactions .txn-card').first();
   await card.locator('[data-open-details]').click();
@@ -298,6 +301,13 @@ test('synthetic order survives backup export, restore and reload', async ({ page
   await page.locator('#checkout').click();
   await expect.poll(async () => (await state(page)).transactions.length).toBe(1);
   const original = (await state(page)).transactions[0];
+  const inventorySnapshot = await page.evaluate(() => {
+    state.inventory.mode='basic';
+    const p={id:'backup-m4-product',name:'Synthetic backup detergent',type:'detergent',unit:'g',stockQty:735,reorderAt:200,reorderAlertEnabled:true,usagePerLoad:15,basicAutoDeduct:true,packages:[]};
+    state.inventory.products.push(p);
+    state.inventory.movements.unshift({id:'backup-m4-movement',ts:1234,productId:p.id,qty:735,kind:'opening',reason:'Synthetic opening stock'});
+    save();return {mode:state.inventory.mode,product:structuredClone(p),movement:structuredClone(state.inventory.movements[0])};
+  });
 
   await page.locator('#nav [data-screen="dashboard"]').click();
   await expect(page.locator('#exportBackup')).toBeVisible();
@@ -305,8 +315,11 @@ test('synthetic order survives backup export, restore and reload', async ({ page
   await page.locator('#exportBackup').click();
   const download = await downloadStarted;
   const backup = JSON.parse(await readFile(await download.path(), 'utf8'));
-  expect(backup.appVersion).toBe('16.5.10-dev.2.2.20');
+  expect(backup.appVersion).toBe('16.5.10-dev.2.2.21');
   expect(backup.data.transactions[0]).toMatchObject({ id: original.id, total: original.total, customer: 'Walk-in' });
+  expect(backup.data.inventory).toMatchObject({mode:'basic'});
+  expect(backup.data.inventory.products.find(p=>p.id==='backup-m4-product')).toEqual(inventorySnapshot.product);
+  expect(backup.data.inventory.movements[0]).toEqual(inventorySnapshot.movement);
 
   await page.evaluate(key => {
     const current = JSON.parse(localStorage.getItem(key));
@@ -326,10 +339,17 @@ test('synthetic order survives backup export, restore and reload', async ({ page
   await page.locator('#approvalOk').click();
   await expect(page.locator('#toast')).toContainText('Backup restored');
   await expect.poll(async () => (await state(page)).transactions.length).toBe(1);
-  expect((await state(page)).transactions[0]).toMatchObject({ id: original.id, total: original.total, customer: 'Walk-in' });
+  const restored=await state(page);
+  expect(restored.transactions[0]).toMatchObject({ id: original.id, total: original.total, customer: 'Walk-in' });
+  expect(restored.inventory.mode).toBe('basic');
+  expect(restored.inventory.products.find(p=>p.id==='backup-m4-product')).toEqual(inventorySnapshot.product);
+  expect(restored.inventory.movements[0]).toEqual(inventorySnapshot.movement);
   await page.reload();
   await expect.poll(async () => (await state(page)).transactions.length).toBe(1);
-  expect((await state(page)).transactions[0]).toMatchObject({ id: original.id, total: original.total, customer: 'Walk-in' });
+  const reloaded=await state(page);
+  expect(reloaded.transactions[0]).toMatchObject({ id: original.id, total: original.total, customer: 'Walk-in' });
+  expect(reloaded.inventory.products.find(p=>p.id==='backup-m4-product')).toEqual(inventorySnapshot.product);
+  expect(reloaded.inventory.movements[0]).toEqual(inventorySnapshot.movement);
 });
 
 test('malformed and unsupported backups are rejected without changing existing data', async ({ page }) => {
@@ -502,11 +522,11 @@ test('checkout dock stays in the viewport, follows navigation and yields to a mo
 test('service worker controls the app and serves cached navigation offline', async ({ page, context }) => {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10_000 });
   const cacheNames = await page.evaluate(() => caches.keys());
-  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.20');
+  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.21');
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#pos')).toBeVisible();
-  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.20');
+  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.21');
 });
 
 test('cached app records a partial order offline and keeps it after restart and reconnect', async ({ page, context }) => {
@@ -676,10 +696,10 @@ test('synthetic Stable v16.5.10 data survives candidate upgrade, reload, browser
   });
   await page.waitForFunction(async () => {
     const names = await caches.keys();
-    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.20') && !names.includes('lnd-demo-v16.5.10');
+    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.21') && !names.includes('lnd-demo-v16.5.10');
   }, null, { timeout: 10_000 });
   const candidateCaches = await page.evaluate(() => caches.keys());
-  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.20');
+  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.21');
   expect(candidateCaches).not.toContain('lnd-demo-v16.5.10');
   await page.reload();
   const upgraded = await state(page);

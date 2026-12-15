@@ -1,9 +1,10 @@
 # LND Physical Acceptance Checklist
 
-## Current candidate
+## Candidate status
 
-- Published DEV: v16.5.10-dev.2.2.19, Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4`.
-- Immediate rollback target: published .18 Pages commit `75ef473f01aa5c0d2aef180b263fa02f5f13d5da` (application implementation `aacd9febb9c51fe27f964fa113a05d5f1cdb6f6b`).
+- Published DEV: v16.5.10-dev.2.2.20, implementation commit `df8e6a14b8367c0435036e839de74d05c9bd246d` (Pages source descendant `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`).
+- Proposed next candidate: v16.5.10-dev.2.2.21 is local and unpublished. Do not use this checklist as candidate acceptance evidence until .21 is published and the live version/cache are confirmed.
+- Immediate DEV rollback target: published .20; accepted production baseline: Stable v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`.
 - DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/
 - Device: Infinix XPAD 30. Previously measured landscape CSS viewport 1097×634, DPR 1.75.
 
@@ -91,3 +92,40 @@ Owner confirms all four checks below PASS. No drawer test or deferred feature te
 4. Reconnect without lost or duplicated records: PASS. No customer data or screenshots were required.
 
 Gate 6 is CLOSED based on the owner’s physical-device and existing-record smoke confirmation. The separate headless check remains supplementary evidence.
+
+
+## C. Consolidated M1–M4 acceptance — run only after .21 publication
+
+The current local .21 is not yet published. When the owner has approved publication and live version/cache are verified, use one session for the remaining physical checks below. Earlier .19/Gate 4 passes remain accepted; do not repeat Printer Bridge/receipt/labels/offline/reboot tests already passed unless affected. Cash-drawer tests remain owner-approved exceptions and should not be run.
+
+### Tablet UI checks — no printer hardware required
+
+**Prerequisites:** Infinix XPAD 30; published DEV .21 confirmed; dedicated DEV Chrome/PWA profile; landscape viewport diagnostic target 1097×634 (DPR previously 1.75). Do not clear data, reinstall, or change Android display scaling. Preserve current saved inventory configuration and stock. Use the existing dataset only for visual inspection; perform inventory-changing actions only with synthetic data in a separate empty test dataset/profile.
+
+1. **Navigation and viewport:** Open installed PWA and direct DEV Chrome. Confirm standalone/Chrome navigation both remain usable at 1097×634 and reduced browser height. Confirm every tab is reachable and headings/controls are not covered.
+2. **M1 landscape layout:** New Order: expand/collapse Standard consumables; verify service selection stays at top, expanded controls do not cover Customer & Service, panel alignment remains stable, and Payment/Confirm stays visible while content scrolls. Settings: scroll a category and confirm the secondary category rail stays stationary. Do not change saved quantities.
+3. **M2 counter workflow:** On a synthetic customer/order, verify partial customer search and Unpaid / PHP 0 quick selection. Existing saved records are read-only for this check.
+4. **M3 receipt presentation:** Preview a synthetic Cash, GCash and mixed-payment receipt. Confirm fields distinguish applied amounts, cash received, change, prior/current payments, and balance without changing payment records. Receipt printing already passed on .19; this is preview-only.
+5. **M4 mode visibility and Basic layout:** In Settings, verify establishment support is OFF on a fresh/reset test profile and that the New Order establishment type control is hidden. Temporarily toggle ON then OFF only if no actual order draft is open; confirm saved customer/transaction history is unchanged. In the Basic inventory view, inspect stock, threshold cues, receive/configure action labels and touch spacing at 1097×634 and reduced-height Chrome landscape. Do not switch the live tablet's mode, alter existing stock, or trigger deductions. Browser automation covers those stateful behaviors with synthetic data.
+6. **Portrait/phone fallback:** On the owner’s phone or tablet portrait view, confirm navigation, customer/order pages, Inventory and Settings remain readable with no clipped controls. Do not repeat already accepted navigation emoji/order checks unless the .21 code changed their geometry.
+
+### Printer and drawer checks
+
+No additional printer-dependent test is required for .21 unless physical review identifies a printing regression. Bridge v0.3.2.3 transport, receipt, labels, offline printing, reconnect and reboot/background checks remain accepted as previously recorded. Drawer-on-Cash and no-drawer-on-GCash remain deferred exceptions, not passes.
+
+### Report results
+
+Use the result block below. For any failure include .21 version, step, expected/actual, standalone vs Chrome, viewport/DPR/orientation, and a screenshot. Do not attach customer or payment data.
+
+```text
+DEV .21 version / Pages commit:
+Device / Android / launch mode:
+Viewport / DPR / orientation:
+Navigation/reduced-height browser:
+M1 New Order / Settings scroll:
+M2 customer search / Unpaid quick selection:
+M3 receipt preview:
+M4 establishment toggle / Basic inventory visual check:
+Portrait/phone fallback:
+Failures and evidence path:
+```

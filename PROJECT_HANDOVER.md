@@ -14,7 +14,7 @@ LND MVP is **100% complete; all six gates are closed**.
 - Gate 4 owner-approved exceptions remain: drawer-on-Cash and no-drawer-on-GCash were not tested and are not passes; attendant has physical keys; remediation deferred.
 - Transport acceptance: negotiated MTU 240, acknowledged chunks 237 bytes, successful callbacks.
 
-The prior fresh off-device JSON backup was verified before release. No post-MVP implementation or follow-up deployment was performed. The proposed plan is in ROADMAP.md; implementation remains subject to owner review and approval.
+The prior fresh off-device JSON backup was verified before MVP release. At that closure checkpoint no post-MVP implementation had occurred; current post-MVP status is recorded in the dated continuation entries below.
 
 ## Product and operating models
 
@@ -24,7 +24,7 @@ Laba Nice Day is one modular browser-local PWA supporting Sales Recorder and con
 
 - Static HTML/JavaScript PWA, no backend. Core business data is in localStorage; GCash proof images are stored in IndexedDB.
 - Essential operations work offline after caching. There is no cloud synchronization or server-side authorization.
-- DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/, v16.5.10-dev.2.2.19 at source commit e96d0acdd9c521beba5e5078a33851707afbced4.
+- DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/, live v16.5.10-dev.2.2.20. Application files come from implementation commit `df8e6a14b8367c0435036e839de74d05c9bd246d`; Pages source is `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`, a docs-only descendant. Pages deployment run `49451308628` succeeded; live app and service-worker cache versions match .20. Rollback tag `dev-rollback/v16.5.10-dev.2.2.19` points to .19 commit `e96d0acdd9c521beba5e5078a33851707afbced4`.
 - Stable: https://rbcepres.github.io/laba-nice-day-demo/, accepted v16.5.10 at commit above.
 - DEV and Stable URLs share a browser origin and localStorage namespace. Use separate browser profiles/devices until approved isolation work is delivered.
 - JSON backup excludes IndexedDB proof images. This limitation was accepted for MVP; complete image backup/recovery is a post-MVP requirement.
@@ -39,9 +39,9 @@ Laba Nice Day is one modular browser-local PWA supporting Sales Recorder and con
 - DEV .19 was the accepted release candidate; automated regression passed 63/63 on one headless worker with synthetic data. Physical results and production smoke are owner-reported and separately recorded in ACCEPTANCE.md.
 - Printer Bridge v0.3.2.3 is the accepted restricted single-shop implementation. Receipt/label/offline/recovery tests passed. Drawer tests are exceptions, not passes. Hardening remains deferred until after the restricted pilot unless a blocking issue is reported.
 
-## Current work status
+## Historical work status — at published DEV .20
 
-MVP feature development is frozen. All six MVP gates are closed. No DNS/custom-domain migration, backend, storage migration, Printer Bridge hardening or deferred enhancement is in progress. Review ROADMAP.md for proposed next milestones; no implementation is authorized by this handover.
+MVP feature development is complete. All six MVP gates are closed. M1–M3 were implemented in DEV .20 and automated acceptance passed 68/68; M4 was then assessment only. Current .21 implementation status appears in the latest checkpoint below. No DNS/custom-domain migration, backend, storage migration, Printer Bridge hardening, or Stable deployment is authorized.
 
 Stable production deployment and rollback records are in RELEASE_READINESS.md. The Stable rollback changes code only and does not restore browser data; use the owner’s verified backup and explicit direction for data recovery.
 
@@ -50,12 +50,35 @@ Stable production deployment and rollback records are in RELEASE_READINESS.md. T
 Any post-MVP implementation requires an approved scope and acceptance criteria. Custom-domain/DNS/hosting changes, data migration, new paid services, business-rule changes, infrastructure provisioning and production deployments require explicit owner approval. Preserve the drawer exceptions and all known limitations.
 
 
-## Post-MVP work checkpoint
+## Historical post-MVP work checkpoint — published DEV .20
 
 - Accepted production remains Stable v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`; no production source or data was touched.
-- Owner approved local M1–M3 implementation for proposed next Stable iteration v16.5.11. Current local DEV candidate is .20 at implementation commit `df8e6a14b8367c0435036e839de74d05c9bd246d` on `feature/stable-v16.5.11-m1-m3`, with matching app/cache version; publication approval has not been requested or performed.
-- M1–M3 scope, active AI-assisted estimates, owner/device wait exclusions and M4 preliminary inventory audit are in ROADMAP.md.
-- M4 remains assessment only. No inventory mode, stock workflow, service consumption or record migration was implemented. Preliminary source review found the current products/packages/containers/movements schema and older helper definitions still reference legacy `inventory.items`, but the v15 IIFE replaces the active global supply/consumption/render functions before UI interaction. The effective deduction helper uses products/containers; automatic deduction is wired through washer machine assignment, while the no-machine start path does not visibly invoke it. Validate this in inventory-mode design.
+- Owner approved M1–M3 implementation for proposed next Stable iteration v16.5.11. Current DEV candidate .20 is published; served app files match implementation commit `df8e6a14b8367c0435036e839de74d05c9bd246d`. Pages source commit, run, live version/cache, and rollback tag are recorded above.
+- M1–M3 scope and active AI-assisted estimates are in ROADMAP.md. The final full suite passed 68/68, one headless worker, synthetic data; evidence is preserved under `artifacts/tablet-ux/v16.5.10-dev.2.2.20-final2/`. No owner physical acceptance is inferred.
+- M4 remains assessment only. No inventory mode, stock workflow, deduction behavior, or data migration was implemented. Current findings and proposed Basic/Advanced/Disabled workflows are in INVENTORY_WORKFLOW_PROPOSAL.md. Owner review is needed for fresh-install mode, Sales Recorder deduction trigger, simplified liquid stock entry, Disabled-mode history access, and post-deduction amendment/cancellation handling.
 - M1–M3 targeted checks passed 5/5 and the final full suite passed 68/68 in 1.4 minutes on one headless worker with synthetic data. The final test JSON is in `artifacts/tablet-ux/v16.5.10-dev.2.2.20-final2/playwright-results.json`; generated viewport screenshots are in `artifacts/tablet-ux/v16.5.10-dev.2.2.20-final/screenshots/`. No owner physical acceptance is inferred.
-- Post-MVP remains release-gated: DEV publication approval, owner physical acceptance on affected workflows, then separate release readiness and explicit Stable approval.
+- Post-MVP remains release-gated: owner physical acceptance of .20, owner review and separate authorization of inventory behavior implementation, then release readiness and explicit Stable approval for v16.5.11.
 - Existing Gate 4 drawer exceptions, GCash proof-image backup limitation, restricted Printer Bridge disposition, offline behavior and deferred roadmap items remain unchanged.
+
+
+## Post-MVP M4 implementation checkpoint — 2026-12-15
+
+Stable remains at accepted v16.5.10 commit `1a4a28492fe1844cde81508b27884d87d8bc597f`. Published DEV remains .20 with rollback implementation commit `df8e6a14b8367c0435036e839de74d05c9bd246d`. Current working tree contains an unpublished/uncommitted .21 candidate (`16.5.10-dev.2.2.21`) with matching service-worker cache version. Do not publish or promote without the required owner approval.
+
+M4 implementation is approved and underway in `index.html`; no separate inventory engine, backend or data migration is introduced. Requirements and evidence are in INVENTORY_WORKFLOW_PROPOSAL.md. Test work is in `tests/inventory-m4.spec.mjs`; retained suite uses Playwright/Chromium, one worker, synthetic data, local port 4174. Do not treat physical tablet acceptance as passed from browser automation.
+
+A local .git index write-permission issue remains under investigation. Preserve all uncommitted owner documentation and candidate changes. No lock file was present during latest inspection; do not delete/replace a lock without checking a live process. If safe staging remains blocked, report it as a candidate-provenance blocker rather than moving the work to Stable.
+
+Owner must resolve the Basic Order Management trigger mismatch: its current preset sets Operations Tracking OFF, while the approved inventory trigger is a relevant stage start. The candidate leaves this as stage-start and does not silently deduct on confirmation. M1–M4 combined physical acceptance remains pending on the Infinix XPAD 30 at 1097×634/reduced-height Chrome landscape; do not modify actual stock. Owner-approved cash drawer exceptions, Printer Bridge and Gate 4 records remain unchanged.
+
+Additional approved requirement implemented locally: establishment support setting OFF by default, preserving stored establishment associations when hidden. Next counter-iteration additions (Add Customer from Customers; landscape Customers horizontal utilization) are deferred and recorded in ROADMAP.md.
+
+## Conflict assessment and permanent project isolation — 2026-12-15
+
+The dedicated LND checkout was verified at `/Users/rcepres/LND/laba-nice-day-demo-dev`. Its branch is `feature/stable-v16.5.11-m1-m3`; local HEAD and remote `main` both match known .20 documentation commit `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`. GitHub branch search found only `main`; recent remote commits are the known .20 application commit and its acceptance documentation. No unfamiliar remote branch or commit was found. The local uncommitted source, test, documentation and candidate evidence changes match the active .21 M4 work. Playwright regenerated 39 tracked screenshot fixtures; copies were preserved in the .21 evidence folder and tracked fixtures restored.
+
+The Stable checkout remains at accepted production commit `1a4a28492fe1844cde81508b27884d87d8bc597f`; its pre-existing untracked handover/acceptance documentation and attachments were left untouched. The separate Printer Bridge checkout is clean on `baseline-import` at `c3fa075`, with the verified `v0.3.2.3-source` tag intact. No GuestPix paths, resources, or processes were inspected.
+
+GitHub Actions lookup returned no push-triggered run for the known .20 implementation or Pages-source commits. The available GitHub connector did not expose a Pages deployment listing, while direct network resolution to GitHub and the live Pages URL was unavailable; the last recorded successful DEV deployment remains Pages run `49451308628` for .20. The remote source branch still points to the documented .20 baseline. No unexpected source publication or workflow activity was found, but the live deployment record was not independently queried in this assessment.
+
+Future sessions must follow the LND-only rules in `AGENTS.md`: reject GP-targeted requests in this session, clarify mixed scope, avoid GP resources entirely, and verify checkout/environment before commands. No reconciliation of unfamiliar work is required based on this assessment. The open Basic Order Management inventory-trigger mismatch remains an owner decision; see the latest M4 checkpoint.
