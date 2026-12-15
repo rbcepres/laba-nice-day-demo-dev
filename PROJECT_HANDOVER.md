@@ -1,14 +1,14 @@
 # LND Project Handover
 
-## Gate 4 / Gate 5 checkpoint — 2026-12-15
+## Stable production and acceptance checkpoint — 2026-12-15
 
-Gate 4 is closed with owner-approved exceptions. The owner reports tablet-only acceptance 12/12 PASS (aggregate), Bridge readiness, physical receipt/reprint, individual/multiple labels, offline printing, reconnect, and reboot/background PASS. Transport diagnostics PASS: negotiated MTU 240, acknowledged chunk 237 bytes, successful write callbacks. Physical drawer-on-Cash and no-drawer-on-GCash tests were not performed; the owner explicitly defers both and any remediation. They are exceptions, not passes; the attendant has physical keys.
+Gate 4 is closed. Owner evidence: tablet-only acceptance 12/12 PASS (aggregate), printer readiness/receipt/reprint/labels/offline/reconnect/reboot/background PASS, and transport PASS at negotiated MTU 240, acknowledged chunk 237 bytes, successful callbacks. Owner-approved exceptions remain: the Cash drawer activation and GCash-only no-drawer tests were not performed and are not passes; the attendant has physical keys; remediation is deferred.
 
-Gate 5 is prepared and awaits explicit Stable release approval plus a fresh owner backup. Current Stable source remains 63ff30144423048993189c2b4f0b3b7597170f44; live app/cache identifiers are v16.5.7 / lnd-demo-v16.5.9. The separately prepared promotion bundle is based on accepted DEV .19, sets app and service-worker cache to v16.5.10 / lnd-demo-v16.5.10, and is at release-candidates/stable-v16.5.10/. It has not been deployed and does not modify either live checkout.
+Gate 5 is closed. The owner confirmed a fresh off-device JSON backup was created and verified, then approved Stable promotion.
 
-Keep the existing Stable URL for this release. lnd.rbcepres.com is deferred to the next Stable iteration; its planning must include cross-origin data export/import, browser storage and service-worker isolation, and rollback. No DNS, hosting, storage architecture, or public URL change now.
+Stable v16.5.10 is deployed from source/Pages commit 1a4a28492fe1844cde81508b27884d87d8bc597f. GitHub Pages deployment 8553823134 succeeded at the existing production URL. Live app v16.5.10, cache lnd-demo-v16.5.10, manifest, active service worker and an isolated offline reload were verified. Previous Stable rollback target is commit 63ff30144423048993189c2b4f0b3b7597170f44. Stable checkout has only the approved index.html/sw.js commit; pre-existing untracked owner documents remain untouched.
 
-The previously approved post-production UX and business roadmap remains deferred and preserved in ROADMAP.md; no backlog item is implemented by this checkpoint. The deployment and rollback sequence, upgrade evidence, and smoke checks are in RELEASE_READINESS.md.
+Gate 6 remains open for owner confirmation of the concise production smoke checklist in OWNER_DEVICE_ACCEPTANCE.md. Keep the current GitHub Pages URL. Defer lnd.rbcepres.com, cross-origin data migration and DEV/Stable storage isolation until the next Stable iteration. All approved post-production backlog items and the two drawer exceptions remain recorded; no deferred work was implemented.
 
 ## .19 DEV publication record (historical checkpoint)
 
@@ -16,7 +16,7 @@ DEV now publishes v16.5.10-dev.2.2.19 from Pages source commit `e96d0acdd9c521be
 
 .19 addresses the report that regular Chrome's reduced available landscape height caused navigation clipping and New Order to fall back from three panels; it also applies two-column print-preview modals in wide landscape. Manifest, start URL/scope, service-worker registration contract, local persistence, business records, receipt/label generation, Printer Bridge, Stable and GuestPix are unchanged.
 
-The final one-worker Playwright suite passed 63/63 with synthetic data on isolated port 4174 (54.3 seconds). The 1097×634 and 1097×450 regular-Chrome/preview cases passed; receipt and label preview controls remain in the left column while the preview can scroll independently in the right column. Portrait 800×1280 remains single-column. See `ACCEPTANCE.md` and the .19 artifact directory for evidence. At that publication checkpoint, owner physical evidence was outstanding. The subsequent owner results and Gate 4 closure are recorded in the current Gate 4 / Gate 5 checkpoint above.
+The final one-worker Playwright suite passed 63/63 with synthetic data on isolated port 4174 (54.3 seconds). The 1097×634 and 1097×450 regular-Chrome/preview cases passed; receipt and label preview controls remain in the left column while the preview can scroll independently in the right column. Portrait 800×1280 remains single-column. See `ACCEPTANCE.md` and the .19 artifact directory for evidence. At that publication checkpoint, owner physical evidence was outstanding. The subsequent owner results and Gate 4 closure are recorded in the current Stable production and acceptance checkpoint above.
 
 Current receipt explanation: `Cash` is the payment method and its value is the applied ledger amount; `Cash received` is the tender amount and `Change` is the calculated difference, both only shown from valid stored fields. Exact payment has zero change; excess cash is capped at the amount due with the remainder as change; enabled partial payment leaves a balance, while disabled partial payment is rejected. `AMOUNT PAID` uses valid recorded ledger amounts, including pending GCash; historical entries without tender fields do not receive fabricated Cash received/Change. See `ACCEPTANCE.md` for details and code references.
 
@@ -39,7 +39,7 @@ Laba Nice Day (LND) is a modular counter-sales and basic order-management PWA. I
 
 - DEV v16.5.10-dev.2.2.19 is published from `rbcepres/laba-nice-day-demo-dev` `main`, Pages source commit `e96d0acdd9c521beba5e5078a33851707afbced4`; build `1465905398` is `built`, and live DEV returned HTTP 200 with .19 and its matching service-worker cache.
 - Immediate rollback baseline: .18 Pages source `75ef473f01aa5c0d2aef180b263fa02f5f13d5da`, application implementation `aacd9febb9c51fe27f964fa113a05d5f1cdb6f6b`.
-- Live Stable was not deployed or changed. DEV and Stable continue to use separate browser profiles/devices as the temporary data-isolation practice.
+- Stable v16.5.10 is now deployed; the prior source commit remains the rollback target. DEV and Stable continue using separate browser profiles/devices as the temporary data-isolation practice.
 - Additional recoverable baseline: .15 commit `e2450f8a341c7545fef9422354ea83e6de0106c6`.
 - Stable version/commit was not changed or promoted by this work.
 
@@ -62,7 +62,7 @@ Laba Nice Day (LND) is a modular counter-sales and basic order-management PWA. I
 
 ## Release boundary
 
-Do not deploy to Stable without explicit owner approval. Before any later promotion, capture/verify a business-data backup, confirm version and service-worker cache, document upgrade compatibility and rollback, and obtain release approval. Code rollback does not reverse data migrations.
+Stable v16.5.10 was deployed after explicit owner approval and backup confirmation. Any later promotion requires a fresh verified backup, version/cache and compatibility review, rollback preparation, and explicit owner approval. Code rollback does not reverse data migrations.
 
 
 ## Historical .18 published physical acceptance correction

@@ -1,5 +1,14 @@
 # LND Acceptance Record
 
+## Gate 6 — Stable v16.5.10 published; owner smoke test pending
+
+- Stable commit: 1a4a28492fe1844cde81508b27884d87d8bc597f on main; remote main matches.
+- GitHub Pages deployment 8553823134 succeeded at the existing production URL.
+- Live app returned HTTP 200 and displays v16.5.10. Live service worker returned HTTP 200 with cache lnd-demo-v16.5.10.
+- Manifest returned HTTP 200 with standalone display and relative start_url/scope. An isolated headless context registered the live service worker and passed an offline reload.
+- Gate 6 stays open until the owner confirms the production smoke checks in OWNER_DEVICE_ACCEPTANCE.md.
+
+
 ## Gate 4 closure — owner physical acceptance and exceptions — 2026-12-15
 
 Owner evidence for published DEV .19:
@@ -12,7 +21,7 @@ Owner-approved exceptions — **deferred, not PASS**:
 - No-drawer behavior for GCash-only payment was not tested; deferred by owner. Attendant has physical drawer keys.
 - Any remediation resulting from these two unperformed tests is also deferred.
 
-Gate 4 is **CLOSED with the two owner-approved exceptions recorded above**. Do not infer that drawer behavior was physically tested. Do not repeat accepted checks. Gate 5 can proceed to explicit release approval. See OWNER_DEVICE_ACCEPTANCE.md for captured diagnostic detail.
+Gate 4 is **CLOSED with the two owner-approved exceptions recorded above**. Do not infer that drawer behavior was physically tested. Do not repeat accepted checks. Gate 4 is closed. Gate 5 is closed after owner backup confirmation and approval; Gate 6 remains open pending production smoke results. See OWNER_DEVICE_ACCEPTANCE.md for captured diagnostic detail.
 
 ## Current DEV release
 
@@ -21,7 +30,7 @@ Gate 4 is **CLOSED with the two owner-approved exceptions recorded above**. Do n
 - Live application: HTTP 200, version .19. Service-worker cache: `lnd-demo-dev-v16.5.10-dev.2.2.19`.
 - DEV URL: https://rbcepres.github.io/laba-nice-day-demo-dev/.
 - Immediate rollback baseline: .18 Pages source `75ef473f01aa5c0d2aef180b263fa02f5f13d5da`; application implementation `aacd9febb9c51fe27f964fa113a05d5f1cdb6f6b`. This commit remains an ancestor of .19 on remote main.
-- Stable was not deployed or changed; live Stable remains v16.5.7.
+- Stable remained at v16.5.7 when DEV .19 was published; the later v16.5.10 production deployment is recorded at the top of this file.
 
 ## .19 pre-production correction — published; owner physical results recorded above
 
@@ -65,7 +74,7 @@ Use `OWNER_DEVICE_ACCEPTANCE.md` for only the outstanding owner actions. It cont
 
 ## Release disposition
 
-Gate 4 is closed with explicit owner-approved exceptions for the untested drawer behaviors. The exception is not a pass. Feature development remains frozen. Stable deployment still requires explicit owner approval.
+Gate 4 is closed with explicit owner-approved drawer-test exceptions, not passes. Stable v16.5.10 is now published; Gate 6 remains open until owner production smoke results are confirmed.
 
 
 ## .17 physical review findings and .18 retest

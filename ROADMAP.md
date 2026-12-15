@@ -6,8 +6,8 @@
 2. **Workflow improvements — complete.** Counter checkout, itemized charges, cash tender/change, compact layout, and accepted workflow presets.
 3. **Owner monitoring — implemented and automated checks retained.** Separate order-sales and collections reporting, current outstanding amounts, ledger, and reconciliation behaviors.
 4. **Physical device acceptance — closed with owner-approved exceptions.** DEV .19 is published at e96d0acdd9c521beba5e5078a33851707afbced4; .18 is the immediate DEV rollback target. Owner reports tablet-only acceptance 12/12 PASS, listed physical printing/offline/recovery checks PASS, and transport PASS (MTU 240, 237-byte acknowledged chunks, successful callbacks). Cash drawer Cash and GCash-only tests were explicitly deferred by the owner; they are not recorded as passes. The attendant has physical drawer keys. No remediation is scheduled unless separately requested.
-5. **Production readiness — prepared; awaiting explicit Stable deployment approval.** The v16.5.10 promotion bundle is prepared and app/service-worker version identifiers are consistent. Before deployment, obtain the fresh owner backup and explicit release approval; follow RELEASE_READINESS.md.
-6. **Pilot and actual business use — pending release approval.** Perform smoke tests and support initial operation only after an authorized Stable release.
+5. **Production readiness — complete.** Owner verified a fresh off-device Stable JSON backup and approved deployment. Stable v16.5.10 is published at the existing URL; see RELEASE_READINESS.md.
+6. **Pilot and actual business use — in progress.** Stable v16.5.10 is deployed; Gate 6 remains open pending owner production smoke results.
 
 ## Approved current MVP decisions
 
@@ -20,13 +20,17 @@
 - Owner reports Android native keyboard behavior as device-level; retain current handling, with no custom keypad or keyboard redesign for .19.
 - For .19, use landscape two-column receipt and load-label previews at wide landscape viewports; keep print/dismiss controls in the order/control column and the preview independently scrollable. Portrait and narrower layouts remain single-column. Receipt/label formatting, payload generation, payment values and Printer Bridge integration are unchanged.
 
+## Stable v16.5.10 deployment record
+
+Published from commit 1a4a28492fe1844cde81508b27884d87d8bc597f. GitHub Pages deployment 8553823134 succeeded. Live app/cache versions match at v16.5.10 and lnd-demo-v16.5.10. Gate 6 is open until the owner confirms production smoke checks. Gate 4 drawer exceptions remain deferred and are not passes.
+
 ## Gate 4 record
 
 Gate 4 is closed with explicit owner-approved exceptions: the physical drawer-on-Cash and no-drawer-on-GCash tests were not run and are not passes; the attendant has physical keys. Printer transport diagnostics passed at MTU 240 and 237-byte chunks with successful callbacks. See ACCEPTANCE.md and OWNER_DEVICE_ACCEPTANCE.md.
 
 ## First-priority post-production UX corrections
 
-Implement these contained layout fixes immediately after Stable promotion, before the other deferred UX backlog. They remain deferred and are not part of the current .19 candidate:
+These are the first-priority post-production UX fixes after Stable promotion. They remain explicitly deferred and are not included in v16.5.10:
 
 - Correct the expanded Standard Consumables layout so text does not wrap excessively or displace Customer & Service.
 - In Items & Charges, show unmodified consumables as “Consumables: Standard”; for customized consumables use recognizable detergent/fabric-conditioner emojis and concise configured product names, preserving per-load associations.

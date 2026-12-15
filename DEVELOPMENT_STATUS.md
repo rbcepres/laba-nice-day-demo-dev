@@ -1,14 +1,14 @@
 # LND Development Status
 
-## Latest checkpoint — Gate 4 closed with exceptions; Gate 5 awaiting release approval
+## Latest checkpoint — Gate 6 production smoke test pending
 
-- Owner reports published .19 tablet-only acceptance **12/12 PASS** (aggregate) and physical passes for Bridge readiness, receipt/reprint, labels, offline printing, disconnect/reconnect, and tablet reboot/background reliability.
-- Printer transport diagnostics **PASS**: actual negotiated MTU 240; effective acknowledged job chunk 237 bytes; successful write callbacks.
-- Drawer tests are owner-approved exceptions: Cash activation and no activation for GCash-only were not tested, are not passes, and any remediation is deferred. The attendant has physical drawer keys.
-- Gate 4 is closed with these exceptions recorded in ACCEPTANCE.md and OWNER_DEVICE_ACCEPTANCE.md.
-- Gate 5 preparation: Stable source is 63ff30144423048993189c2b4f0b3b7597170f44; current live app/cache labels are v16.5.7 / lnd-demo-v16.5.9. A separate v16.5.10 promotion bundle from accepted DEV .19 is prepared at release-candidates/stable-v16.5.10/, with matching app/cache identifiers and checksums. It is not deployed.
-- Existing GitHub Pages URL is retained. Custom domain lnd.rbcepres.com and cross-origin data migration/isolation are deferred to the next Stable iteration.
-- Awaiting a fresh owner JSON backup and explicit Stable deployment approval. No Stable files or deployment were changed.
+- Gate 4 closed: owner reports tablet-only acceptance 12/12 PASS (aggregate), physical Bridge/receipt/reprint/labels/offline/reconnect/reboot passes, and transport PASS (MTU 240, acknowledged chunk 237 bytes, successful write callbacks).
+- Cash drawer activation for Cash and non-activation for GCash-only remain owner-approved exceptions: untested, not passes; attendant has physical keys; remediation deferred.
+- Gate 5 closed after owner confirmed the fresh off-device Stable JSON backup and approved promotion.
+- Stable v16.5.10 deployed from commit 1a4a28492fe1844cde81508b27884d87d8bc597f. Pages deployment 8553823134 succeeded; remote main matches.
+- Live app v16.5.10 and service-worker cache lnd-demo-v16.5.10 verified. The existing production URL and standalone manifest settings remain unchanged.
+- Isolated headless PWA smoke: HTTP 200, manifest valid, service worker active, app version visible, offline reload succeeds. No persistent profile or business data was used.
+- Gate 6 remains open until the owner confirms the production smoke checklist in OWNER_DEVICE_ACCEPTANCE.md. No deferred enhancements or custom-domain work were implemented.
 
 ## .19 publication record — physical status superseded by latest checkpoint
 
