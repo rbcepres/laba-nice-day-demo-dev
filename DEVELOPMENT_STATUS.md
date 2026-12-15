@@ -51,13 +51,13 @@ At the safe post-regression checkpoint, the DEV remote still had only the known 
 
 GitHub Actions checks for the known .20 source and Pages-source commits returned no push-run records. Direct GitHub/Pages network inspection was unavailable, so no new deployment listing was obtained; the recorded .20 Pages run remains the latest evidence. No GuestPix resources were accessed. LND-only safeguards are now in `AGENTS.md` and `PROJECT_HANDOVER.md`. No unexpected work needs reconciliation.
 
-## .22 pre-publication candidate — 2026-12-15
+## .22 DEV publication — 2026-12-15
 
-- Current local candidate: **v16.5.10-dev.2.2.22**. App/package/backup-export/service-worker cache versions agree. Application correction is scoped to inventory-stage start ordering; no financial rules or confirmation trigger changed.
+- Published DEV candidate: **v16.5.10-dev.2.2.22**. App/package/backup-export/service-worker cache versions agree. Application correction is scoped to inventory-stage start ordering; no financial rules or confirmation trigger changed.
 - The washer-stage deduction now commits before stage advancement. Insufficient stock leaves the full deduction pending and the load queued/not started, allowing cancel/restock/retry without partial movements or duplicate deductions.
 - Establishment support remains disabled by default, owner/sysadmin-configurable, saved across reload, and historical records remain intact. Customers-page add and landscape-space improvements remain deferred in `ROADMAP.md`.
 - Final consolidated Playwright regression passed **91/91** with one headless worker, synthetic data and port 4174. It retains the prior 90 checks and adds the Dot detergent shortage/cancel/restock/retry test for machine-assigned and no-machine stage starts. The expanded Dot test then passed a focused 1/1 rerun. Evidence is in `artifacts/tablet-ux/v16.5.10-dev.2.2.22-final-91/`.
-- Candidate source is local and unpublished. .20 remains the DEV rollback target; Stable v16.5.10 is unchanged. Owner-authorized DEV publication is next; physical M1–M4 acceptance follows publication.
+- Publication verified: source commit `99ed1fc84692561017e9deedf733df0118037311`; GitHub Pages workflow run `49482653773` completed successfully, including deploy. The live DEV URL returned HTTP 200 and served app v16.5.10-dev.2.2.22 and service-worker cache `lnd-demo-dev-v16.5.10-dev.2.2.22`. Rollback target .20 (`0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`) remains an ancestor. Stable v16.5.10 was not changed. Consolidated physical acceptance remains owner-pending.
 
 ### .21 final automated verification and candidate provenance
 

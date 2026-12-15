@@ -85,21 +85,21 @@ Future sessions must follow the LND-only rules in `AGENTS.md`: reject GP-targete
 
 ## .21 implementation commit checkpoint — 2026-12-15
 
-The initial approved inventory implementation checkpoint was `af29a1e`; the final .21 application implementation, including the approved trigger correction, is `53c5db40197436ca981840b54fdd44d08509c68a` on `feature/stable-v16.5.11-m1-m3`. It is local and unpublished. The final 90/90 Playwright run and screenshots are in `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final-90/`. No trigger decision remains; owner physical acceptance and approval before DEV publication remain open.
+The initial approved inventory implementation checkpoint was `af29a1e`; the final .21 application implementation, including the approved trigger correction, is `53c5db40197436ca981840b54fdd44d08509c68a` on `feature/stable-v16.5.11-m1-m3`. The .21 final 90/90 Playwright run and screenshots are in `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final-90/`. The .22 correction and current DEV publication are recorded below.
 
 
 ## M4 completion and DEV candidate ready for review — 2026-12-15
 
 M4 implementation and automated acceptance are complete. The general inventory event rule is: Operations Tracking disabled → deduct once on successful order confirmation, including Basic Order Management; Operations Tracking enabled → deduct once when the relevant consumption stage starts, regardless of machine assignment; automatic deduction disabled → manual movements only. Load trigger snapshots, atomic stock/movement commit, whole-plan shortage handling, pending retry, amendments and cancellation returns remain in place. Operational preset changes cannot repeat applied consumption.
 
-Candidate `.21` uses app/package version `v16.5.10-dev.2.2.21` and service-worker cache `lnd-demo-dev-v16.5.10-dev.2.2.21`. Application commit is `53c5db40197436ca981840b54fdd44d08509c68a`; local only on `feature/stable-v16.5.11-m1-m3`. The final suite passed 90/90; evidence is in `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final-90/`. Candidate and evidence are not published. The consolidated M1–M4 physical checklist is `OWNER_DEVICE_ACCEPTANCE.md`.
+Candidate `.21` was superseded by .22. The consolidated M1–M4 physical checklist is `OWNER_DEVICE_ACCEPTANCE.md`.
 
 Remaining gate: owner approves DEV publication, then completes the one consolidated physical tablet session. Stable v16.5.10 and published DEV .20 remain unchanged. Pages deployment history still cannot be independently queried with available tooling; remote source branch and known .20 references showed no unexpected deployment evidence.
 
-## .22 pre-publication correction — 2026-12-15
+## .22 correction and DEV publication — 2026-12-15
 
 The owner authorized DEV publication after verifying establishment support, Dot’s detergent-shortage retry defect, and the Customers-tab roadmap items. Establishment support was verified OFF by default, owner/sysadmin-configurable, persistent, and history-preserving; no establishment-specific customer-management filters or fields exist. `ROADMAP.md` retains Add Customer directly from Customers and improved landscape horizontal utilization.
 
-The .21 washer-stage path attempted deduction after the load advanced. The .22 correction commits the whole inventory event before washer-stage advancement, both with and without machine assignment. Insufficient stock leaves the load queued/not started and cancellable with no partial movements. Restock/retry applies once. Sales Recorder and tracking-disabled Basic Order Management confirmation triggers remain unchanged. Final synthetic one-worker regression passed 91/91. Candidate app/package/backup/service-worker cache versions are `v16.5.10-dev.2.2.22`; evidence is under `artifacts/tablet-ux/v16.5.10-dev.2.2.22-final-91/`.
+The .21 washer-stage path attempted deduction after the load advanced. The .22 correction commits the whole inventory event before washer-stage advancement, both with and without machine assignment. Insufficient stock leaves the load queued/not started and cancellable with no partial movements. Restock/retry applies once. Sales Recorder and tracking-disabled Basic Order Management confirmation triggers remain unchanged. Final synthetic one-worker regression passed 91/91. Published app/package/backup/service-worker cache versions are `v16.5.10-dev.2.2.22`; evidence is under `artifacts/tablet-ux/v16.5.10-dev.2.2.22-final-91/`.
 
-DEV publication has not yet occurred. Published DEV .20 remains the rollback target; Stable v16.5.10 is untouched. After publication, use `OWNER_DEVICE_ACCEPTANCE.md` for the consolidated M1–M4 physical session. Physical acceptance is not inferred from browser tests. The documented limitation on independent Pages deployment history verification remains applicable.
+Pages source branch `main` now points to `99ed1fc84692561017e9deedf733df0118037311`. Workflow run `49482653773` completed successfully, including deploy; the live URL returned HTTP 200 and served application .22 with the matching service-worker cache. This is a fast-forward from DEV .20 rollback commit `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`. Stable remains v16.5.10 at `1a4a28492fe1844cde81508b27884d87d8bc597f` and was not modified. Physical M1–M4 acceptance remains pending; use `OWNER_DEVICE_ACCEPTANCE.md` for the consolidated session.

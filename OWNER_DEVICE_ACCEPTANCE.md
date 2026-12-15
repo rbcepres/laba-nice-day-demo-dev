@@ -2,8 +2,8 @@
 
 ## Candidate status
 
-- Published DEV: v16.5.10-dev.2.2.20, implementation commit `df8e6a14b8367c0435036e839de74d05c9bd246d` (Pages source descendant `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`).
-- Proposed next candidate: v16.5.10-dev.2.2.22, local and unpublished. Use the checklist below only after DEV publication and confirmation of live version/cache. The .21 rollback baseline remains the immediate parent of this correction; published DEV .20 remains the rollback target.
+- Published DEV: v16.5.10-dev.2.2.22, Pages source commit `99ed1fc84692561017e9deedf733df0118037311`; Pages workflow `49482653773` succeeded and live app/cache versions match.
+- Immediate rollback target: published DEV .20, commit `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`. The .21 application baseline is a parent in the candidate history. Stable v16.5.10 remains unchanged.
 - Immediate DEV rollback target: published .20; accepted production baseline: Stable v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`.
 - DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/
 - Device: Infinix XPAD 30. Previously measured landscape CSS viewport 1097×634, DPR 1.75.
@@ -94,9 +94,9 @@ Owner confirms all four checks below PASS. No drawer test or deferred feature te
 Gate 6 is CLOSED based on the owner’s physical-device and existing-record smoke confirmation. The separate headless check remains supplementary evidence.
 
 
-## D. Consolidated M1–M4 owner acceptance — after .22 publication
+## D. Consolidated M1–M4 owner acceptance — published .22
 
-Candidate .22 is not published. Start only after publication and DEV shows both app and service-worker cache version `v16.5.10-dev.2.2.22`. Use the dedicated DEV profile on the Infinix XPAD 30. Do not clear data, reinstall, change Android scaling, modify Stable, or use real customer, transaction, or inventory data. Use synthetic records only. If the DEV profile contains real business data, do not perform state-changing checks and report the blocker.
+DEV now shows app version `v16.5.10-dev.2.2.22` and service-worker cache `lnd-demo-dev-v16.5.10-dev.2.2.22`. Use the dedicated DEV profile on the Infinix XPAD 30. Do not clear data, reinstall, change Android scaling, modify Stable, or use real customer, transaction, or inventory data. Use synthetic records only. If the DEV profile contains real business data, do not perform state-changing checks and report the blocker.
 
 Previously accepted .19 device checks and Gate 4 results above remain valid. Do not repeat printer, receipt, label, offline print, disconnect/reconnect, reboot, transport, drawer, navigation emoji, phone-navigation, payment, or Cards/List checks unless a .21 regression is observed. Drawer tests remain owner-approved exceptions, not passes.
 
@@ -116,7 +116,7 @@ Previously accepted .19 device checks and Gate 4 results above remain valid. Do 
 ### Results
 
 ```text
-DEV .22 app/cache version / Pages commit / deployment run:
+DEV .22 app/cache version / Pages commit / deployment run: v16.5.10-dev.2.2.22 / 99ed1fc84692561017e9deedf733df0118037311 / 49482653773
 Device / Android / launch mode:
 Landscape CSS viewport / DPR / orientation; reduced-height Chrome:
 M1 panels / payment / Settings rail:

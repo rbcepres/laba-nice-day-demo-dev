@@ -163,4 +163,4 @@ The owner-approved .22 correction closes the Dot detergent-shortage recovery def
 
 ### .21 local checkpoint
 
-Final application implementation commit `53c5db40197436ca981840b54fdd44d08509c68a` is local only on `feature/stable-v16.5.11-m1-m3`. No DEV/Stable deployment occurred. The 90/90 suite passed. M4 remains open only for consolidated physical acceptance.
+Final .21 application implementation commit `53c5db40197436ca981840b54fdd44d08509c68a` remains the pre-.22 history. The .22 inventory-stage correction is published to DEV as Pages source commit `99ed1fc84692561017e9deedf733df0118037311` (successful run `49482653773`); DEV serves .22. M4 remains open for consolidated physical acceptance. Stable remains v16.5.10 and was not deployed.
