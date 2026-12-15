@@ -7,4 +7,6 @@
 - Responsive Basic Inventory screenshots: 1097×634, 1097×450 and 390×844.
 - Includes Sales Recorder and Basic Order Management confirmation triggers, tracked stage-start with and without machine assignment, and duplicate prevention across operational-setting changes.
 
+Preliminary run: 89/90 passed, with one timeout because the test selected a custom category before the modal's asynchronous change handler was attached. The test now waits for handler readiness; the focused rerun passed 1/1 and the final full run passed 90/90. Diagnostic evidence is in `failed-run-before-test-wait-fix/`.
+
 Automated evidence only; owner physical acceptance remains pending.

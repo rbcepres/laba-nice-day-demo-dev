@@ -1,0 +1,3 @@
+# Resolved preliminary regression failure
+
+The first 90-test run reported 89 passed and one 30-second timeout in the Basic Inventory custom-category UI test. The test selected the item type before the modal’s deferred `onchange` handler was ready, so the category field remained hidden in that run. The test now waits for the handler and asserts the category field becomes visible. The corrected test passed by itself (1/1), then the final consolidated suite passed 90/90 with no skips or flakes. This was a test setup race; no inventory data or business state was involved. The screenshot, result JSON and error context are preserved here; no trace archive containing broader page state was copied.
