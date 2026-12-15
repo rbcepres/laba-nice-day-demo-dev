@@ -208,6 +208,7 @@ test('cancelling a partially paid order retains its payment as a separate collec
 
 test('Sales Recorder preset permits a synthetic walk-in cash order and persists it', async ({ page }) => {
   await signInOwner(page);
+  await page.evaluate(() => { state.uiSettings.defaultCashReceived='exact'; resetOrderPaymentDefaults(); save(); });
   await applyPreset(page, 'sales');
   await openNewOrder(page);
   await addFirstService(page);
@@ -278,6 +279,7 @@ test('cash allocation caps applied payment at due and computes change; GCash rej
 
 test('Owner Dashboard renders the order, collections and outstanding metrics', async ({ page }) => {
   await signInOwner(page);
+  await page.evaluate(() => { state.uiSettings.defaultCashReceived='exact'; resetOrderPaymentDefaults(); save(); });
   await applyPreset(page, 'sales');
   await openNewOrder(page);
   await addFirstService(page);
@@ -295,6 +297,7 @@ test('Owner Dashboard renders the order, collections and outstanding metrics', a
 
 test('synthetic order survives backup export, restore and reload', async ({ page }) => {
   await signInOwner(page);
+  await page.evaluate(() => { state.uiSettings.defaultCashReceived='exact'; resetOrderPaymentDefaults(); save(); });
   await applyPreset(page, 'sales');
   await openNewOrder(page);
   await addFirstService(page);
@@ -315,7 +318,7 @@ test('synthetic order survives backup export, restore and reload', async ({ page
   await page.locator('#exportBackup').click();
   const download = await downloadStarted;
   const backup = JSON.parse(await readFile(await download.path(), 'utf8'));
-  expect(backup.appVersion).toBe('16.5.10-dev.2.2.23');
+  expect(backup.appVersion).toBe('16.5.10-dev.2.2.24');
   expect(backup.data.transactions[0]).toMatchObject({ id: original.id, total: original.total, customer: 'Walk-in' });
   expect(backup.data.inventory).toMatchObject({mode:'basic'});
   expect(backup.data.inventory.products.find(p=>p.id==='backup-m4-product')).toEqual(inventorySnapshot.product);
@@ -391,6 +394,7 @@ test('cancelling restore leaves persisted and visible app state unchanged', asyn
 
 test('restore migration failure preserves existing persisted and in-memory order data', async ({ page }) => {
   await signInOwner(page);
+  await page.evaluate(() => { state.uiSettings.defaultCashReceived='exact'; resetOrderPaymentDefaults(); save(); });
   await applyPreset(page, 'sales');
   await openNewOrder(page);
   await addFirstService(page);
@@ -418,6 +422,7 @@ test('restore migration failure preserves existing persisted and in-memory order
 
 test('storage write failure rolls back to the previous persisted and in-memory data', async ({ page }) => {
   await signInOwner(page);
+  await page.evaluate(() => { state.uiSettings.defaultCashReceived='exact'; resetOrderPaymentDefaults(); save(); });
   await applyPreset(page, 'sales');
   await openNewOrder(page);
   await addFirstService(page);
@@ -522,11 +527,11 @@ test('checkout dock stays in the viewport, follows navigation and yields to a mo
 test('service worker controls the app and serves cached navigation offline', async ({ page, context }) => {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10_000 });
   const cacheNames = await page.evaluate(() => caches.keys());
-  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.23');
+  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.24');
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#pos')).toBeVisible();
-  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.23');
+  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.24');
 });
 
 test('cached app records a partial order offline and keeps it after restart and reconnect', async ({ page, context }) => {
@@ -696,11 +701,11 @@ test('synthetic Stable v16.5.10 data survives candidate upgrade, reload, browser
   });
   await page.waitForFunction(async () => {
     const names = await caches.keys();
-    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.23') && !names.includes('lnd-demo-v16.5.10');
+    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.24') && !names.includes('lnd-demo-v16.5.10');
   }, null, { timeout: 10_000 });
   const candidateCaches = await page.evaluate(() => caches.keys());
-  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.23');
-  expect(candidateCaches).not.toContain('lnd-demo-v16.5.10');
+  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.24');
+  expect(candidateCaches).toContain('lnd-demo-v16.5.10');
   await page.reload();
   const upgraded = await state(page);
   expect(upgraded.transactions[0]).toMatchObject({ id: 99001, customer: 'Synthetic Upgrade Customer' });

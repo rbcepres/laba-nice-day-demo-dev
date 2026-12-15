@@ -21,7 +21,7 @@ test('M1: landscape panels scroll independently, payment stays fixed, consumable
   await page.locator('#services .svc-full').click();
 
   await expect(page.locator('#newOrderLayoutRoot')).toHaveClass(/wide-landscape/);
-  await expect(page.locator('#orderSupplySummary')).toHaveText('Consumables: Standard');
+  { const compactText = await page.locator('#orderSupplySummary').innerText(); expect(compactText).toContain('All Loads:'); expect(compactText).toContain('🧴 Ariel'); expect(compactText).toContain('🌸 Downy'); }
   await page.locator('#orderSupplyDetails > summary').click();
   await expect(page.locator('#orderSupplyDetails')).toHaveAttribute('open', '');
 
@@ -55,13 +55,14 @@ test('M1: landscape panels scroll independently, payment stays fixed, consumable
   await page.locator('#modifyOrderSupplies').click();
   await page.locator('#genericModal [data-os-det]').first().selectOption('customer');
   await page.locator('#osSaveAll').click();
-  await expect(page.locator('#orderSupplySummary')).toContainText('Consumables: Customized');
-  await expect(page.locator('#orderSupplySummary')).toContainText('🧴 Detergent: Customer-provided');
+  await expect(page.locator('#orderSupplySummary')).toContainText('All Loads:');
+  await expect(page.locator('#orderSupplySummary')).toContainText('🧴 Customer');
   const configuredFabcon = await page.evaluate(() => window.supplyName(JSON.parse(localStorage.getItem('lndPublicDemo')).inventory.defaults.fabcon));
-  await expect(page.locator('#orderSupplySummary')).toContainText('🫧 Fabcon: ' + configuredFabcon);
+  await expect(page.locator('#orderSupplySummary')).toContainText('🌸 ' + configuredFabcon.split(/\s+/)[0]);
   await expect(page.locator('#orderSupplyCustomized')).toBeVisible();
   await page.locator('#restoreOrderSuppliesStandard').click();
-  await expect(page.locator('#orderSupplySummary')).toHaveText('Consumables: Standard');
+  await expect.poll(async()=>page.locator('#orderSupplySummary').innerText()).toContain('🧴 Ariel');
+  { const compactText = await page.locator('#orderSupplySummary').innerText(); expect(compactText).toContain('All Loads:'); expect(compactText).toContain('🌸 Downy'); }
 
   const scroll = await page.evaluate(() => {
     const layout = document.querySelector('#newOrderLayoutRoot');

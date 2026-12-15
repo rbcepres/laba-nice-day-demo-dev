@@ -1,7 +1,7 @@
 {
   "name": "laba-nice-day-demo",
   "private": true,
-  "version": "16.5.10-dev.2.2.23",
+  "version": "16.5.10-dev.2.2.24",
   "scripts": {
     "test": "playwright test --config=playwright.config.mjs",
     "test:tablet-ux": "playwright test --config=playwright.config.mjs"

@@ -287,11 +287,12 @@ test('Sales Recorder confirmation applies inventory once; non-consumption action
   await signInOwner(page);
   await expect(page.locator('.svc-full')).toBeVisible();
   await page.locator('.svc-full').click();
-  await page.locator('#customerIdentitySummary').click();
+  const customerDetails=page.locator('#customerIdentityDetails');if(!(await customerDetails.evaluate(e=>e.open)))await customerDetails.locator('summary').click();
   await page.locator('#custName').fill('Synthetic Sales M4');
   await page.locator('#custPhone').fill('09991112233');
   await page.locator('#selectUnpaidPayment').click();
   await page.locator('#checkout').click();
+  const duplicate=page.locator('#v24CreateDistinct');if(await duplicate.isVisible().catch(()=>false))await duplicate.click();
   await expect(page.locator('#toast')).toContainText('confirmed');
   const result=await page.evaluate(()=>{const t=state.transactions.at(-1),l=t.loads[0],before=state.inventory.movements.filter(m=>m.loadId===l.id).length;const wrong=window.applyInventoryDeduction(l,'payment_collection');return{profile:document.getElementById('workflowPreset')?.value||window.workflowProfile?.(),trigger:l.inventoryTrigger,status:l.inventoryDeduction?.status,moves:before,wrong:wrong.status,after:state.inventory.movements.filter(m=>m.loadId===l.id).length}});
   expect(result.trigger).toBe('confirm_order');expect(result.status).toBe('applied');expect(result.moves).toBeGreaterThan(0);expect(result.wrong).toBe('not-trigger');expect(result.after).toBe(result.moves);

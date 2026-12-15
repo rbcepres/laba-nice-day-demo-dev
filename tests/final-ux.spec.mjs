@@ -21,11 +21,14 @@ async function ready(page,width=1097,height=634){
 async function createOrder(page,{paid=false}={}){
   await page.locator('#nav [data-screen="pos"]').click();
   await page.locator('#services button').first().click();
+  const details=page.locator('#customerIdentityDetails');if(!(await details.evaluate(e=>e.open)))await details.locator('summary').click();
+  await page.locator('#custName').fill('Synthetic Final UX '+Date.now());await page.locator('#custPhone').fill('09179990000');
   if(paid){
     const total=await page.locator('#total').innerText().catch(()=>null);
     if(total)await page.locator('#paymentAmount').fill(total.replace(/[^0-9.]/g,''));
   }
   await page.locator('#checkout').click();
+  const duplicate=page.locator('#v24CreateDistinct');if(await duplicate.isVisible().catch(()=>false))await duplicate.click();
 }
 
 test('phone navigation remains stacked, sticky and clear of page headings',async({page})=>{

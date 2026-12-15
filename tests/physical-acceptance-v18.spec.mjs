@@ -28,6 +28,8 @@ async function makeOrder(page,{name='Synthetic Tablet Customer',paid=false}={}){
   await page.locator('#custPhone').fill('09170002001');
   if(!paid)await page.locator('#paymentAmount').fill('0');
   await page.locator('#checkout').click();
+  const duplicate=page.locator('#v24CreateDistinct');
+  if(await duplicate.isVisible().catch(()=>false))await duplicate.click();
   await expect.poll(()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).transactions.length,key)).toBeGreaterThan(0);
 }
 
