@@ -70,7 +70,9 @@ test('Basic supports custom categories, supported units, opening stock, receive,
   await page.locator('#nav [data-screen="inventory"]').click();
   await page.locator('#invAddProduct').click();
   await page.locator('#m4Name').fill('Synthetic Color Booster');
+  await page.waitForFunction(()=>typeof document.getElementById('m4Type')?.onchange==='function');
   await page.locator('#m4Type').selectOption('other');
+  await expect(page.locator('#m4CategoryField')).toBeVisible();
   await page.locator('#m4Category').fill('Laundry Additives');
   await page.locator('#m4Unit').selectOption('g');
   await page.locator('#m4Stock').fill('500');
@@ -262,4 +264,54 @@ test('Basic liquid quantities map to valid one-liter package records in the shar
   let item=(await state(page)).inventory.products.find(p=>p.name==='Synthetic 2.5 L detergent');expect(item.packages).toEqual([{id:`basic-stock-${item.id}`,label:'Basic stock',sizeMl:1000,unopenedCount:2,openedRemainingMl:550}]);
   page.once('dialog',d=>d.accept('900'));await page.locator(`[data-m4-receive="${item.id}"]`).click();item=(await state(page)).inventory.products.find(p=>p.id===item.id);expect(item.packages).toEqual([{id:`basic-stock-${item.id}`,label:'Basic stock',sizeMl:1000,unopenedCount:3,openedRemainingMl:450}]);
   expect((item.packages[0].unopenedCount*item.packages[0].sizeMl)+item.packages[0].openedRemainingMl).toBe(3450);
+});
+
+test('Basic Order Management deducts on successful order confirmation when Operations Tracking is disabled', async ({ page }) => {
+  await signInOwner(page);
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();
+  await page.locator('[data-settings-tab="operations"]').click();
+  await page.locator('#workflowPreset').selectOption('basic');
+  const applyPresetButton=page.locator('#applyWorkflowPreset');
+  if(await applyPresetButton.isEnabled()) await applyPresetButton.click();
+  await expect.poll(async()=>page.evaluate(()=>state.uiSettings.operationsTracking)).toBe(false);
+  await page.evaluate(()=>{state.inventory.mode='basic';state.inventory.automaticDeduction=true;save()});
+  await page.locator('#nav [data-screen="pos"]').click();
+  await expect(page.locator('.svc-full')).toBeVisible();
+  await page.locator('.svc-full').click();
+  const customerShortcut=page.locator('[data-cw="customer"]');
+  if(await customerShortcut.isVisible()){await customerShortcut.click();await page.locator('#custName').fill('Synthetic Basic OM Inventory');await page.locator('#custPhone').fill('09992223344');await page.locator('#cwDone').click()}
+  else{const details=page.locator('#customerIdentityDetails');if(!(await details.evaluate(el=>el.open)))await details.locator('summary').click();await page.locator('#custName').fill('Synthetic Basic OM Inventory');await page.locator('#custPhone').fill('09992223344')}
+  await page.locator('#selectUnpaidPayment').click();
+  await page.locator('#checkout').click();
+  await expect(page.locator('#toast')).toContainText('confirmed');
+  const result=await page.evaluate(()=>{const t=state.transactions.at(-1),l=t.loads[0];return{operationsTracked:t.operationsTracked,trigger:l.inventoryTrigger,status:l.inventoryDeduction?.status,movements:state.inventory.movements.filter(m=>m.loadId===l.id).length,stage:l.stage}});
+  expect(result.operationsTracked).toBe(false);
+  expect(result.trigger).toBe('confirm_order');
+  expect(result.status).toBe('applied');
+  expect(result.movements).toBeGreaterThan(0);
+  expect(result.stage).toBe('untracked');
+});
+
+test('changing operational tracking settings never re-triggers an order snapshot or duplicates its deduction', async ({ page }) => {
+  await signInOwner(page);
+  const result=await page.evaluate(()=>{
+    state.inventory.mode='basic';state.inventory.automaticDeduction=true;
+    const p={id:'m4-preset-switch-item',name:'Synthetic preset switch stock',type:'other',unit:'g',stockQty:1000,packages:[]};state.inventory.products.push(p);
+    const make=(id,trigger)=>({id,inventoryAutomaticAtOrder:true,inventoryTrigger:trigger,inventoryPlan:[{productId:p.id,qty:100,unit:'g'}]});
+    const confirmationOrder=make('m4-preset-confirm-order','confirm_order');
+    const stageOrder=make('m4-preset-stage-order','stage_start');
+    state.transactions.push({id:8824,loads:[confirmationOrder]},{id:8825,loads:[stageOrder]});
+    const firstConfirm=window.applyInventoryDeduction(confirmationOrder,'confirm_order');
+    const firstStage=window.applyInventoryDeduction(stageOrder,'stage_start');
+    const afterInitialStock=p.stockQty;
+    state.uiSettings.operationsTracking=true;state.uiSettings.machineTracking=false;save();
+    const staleStage=window.applyInventoryDeduction(confirmationOrder,'stage_start');
+    const repeatConfirm=window.applyInventoryDeduction(confirmationOrder,'confirm_order');
+    state.uiSettings.operationsTracking=false;save();
+    const staleConfirm=window.applyInventoryDeduction(stageOrder,'confirm_order');
+    const repeatStage=window.applyInventoryDeduction(stageOrder,'stage_start');
+    window.retryInventoryDeductions();
+    return{firstConfirm:firstConfirm.status,firstStage:firstStage.status,afterInitialStock,finalStock:p.stockQty,staleStage:staleStage.status,repeatConfirmDuplicate:repeatConfirm.duplicate,staleConfirm:staleConfirm.status,repeatStageDuplicate:repeatStage.duplicate,movements:state.inventory.movements.filter(m=>m.productId===p.id).length,confirmTrigger:confirmationOrder.inventoryTrigger,stageTrigger:stageOrder.inventoryTrigger};
+  });
+  expect(result).toEqual({firstConfirm:'applied',firstStage:'applied',afterInitialStock:800,finalStock:800,staleStage:'not-trigger',repeatConfirmDuplicate:true,staleConfirm:'not-trigger',repeatStageDuplicate:true,movements:2,confirmTrigger:'confirm_order',stageTrigger:'stage_start'});
 });
