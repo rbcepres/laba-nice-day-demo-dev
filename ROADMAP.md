@@ -144,10 +144,10 @@ The following bullets document the historical .20 audit. The current approved im
 ### New approved/deferred items recorded during M4
 
 - **Contained v16.5.11 setting:** Establishment support is configurable and defaults OFF. Current DEV implementation only has an order customer-type control and stored customer `type`; there is no separate establishment-specific Customers-page field/filter. The toggle hides the order selector while retaining records and associations. Verify owner-only access and persistence in automated acceptance.
-- **Next counter-usability iteration (deferred):** Add Customer directly from Customers; use landscape horizontal space more effectively on Customers. Do not include in .21.
+- **Next counter-usability iteration (deferred):** Add Customer directly from Customers; use landscape horizontal space more effectively on Customers. These remain deferred beyond .22.
 - **M4 trigger rule (approved):** Operations Tracking OFF → successful confirmation; ON → relevant consumption-stage start independent of machine assignment; automatic deduction OFF → manual movements only. No separate stage action was added when tracking is disabled.
 
-Stable promotion remains unapproved. After candidate .21 review, proceed through one consolidated physical acceptance session and then M5/M6; no Stable deployment is authorized by this roadmap entry.
+Stable promotion remains unapproved. After .22 publication, proceed through one consolidated physical acceptance session and then M5/M6; no Stable deployment is authorized by this roadmap entry.
 
 ## M4 implementation checkpoint — 2026-12-15
 
@@ -156,6 +156,10 @@ Owner-approved Disabled/Basic/Advanced inventory modes, establishment default OF
 The trigger decision is resolved. Physical M1–M4 acceptance and owner approval before DEV publication remain pending.
 
 The LND/GuestPix separation incident was assessed at a safe checkpoint. No unexpected LND commit, branch, or local source change was identified. Permanent LND-only instructions are in `AGENTS.md`; see `PROJECT_HANDOVER.md` for the evidence and inspection limits.
+
+## .22 pre-publication correction — 2026-12-15
+
+The owner-approved .22 correction closes the Dot detergent-shortage recovery defect: washer-stage inventory is committed before the load advances, and an insufficient whole-plan check leaves the load queued and cancellable with zero partial movement. Restock/retry on a replacement synthetic order deducts once. The prior trigger policy remains unchanged. Establishment support is verified OFF by default and configurable; historical records remain intact. The final local suite passed 91/91. Physical M1–M4 acceptance remains pending; DEV .20 is the rollback target and Stable v16.5.10 remains the production baseline. Add Customer and Customers-page landscape space are retained as deferred counter-usability items.
 
 ### .21 local checkpoint
 

@@ -184,6 +184,69 @@ test('pending deduction survives reload and retry applies the complete original 
   expect(result).toEqual({status:'applied',a:80,b:35,moves:2});
 });
 
+test('Dot detergent shortage → cancel → restock → retry never partially deducts or duplicates stock movements', async ({ page }) => {
+  await signInOwner(page);
+  const setup = await page.evaluate(() => {
+    state.inventory.mode='basic';state.inventory.automaticDeduction=true;state.uiSettings.operationsTracking=true;
+    state.machines.push(...Array.from({length:100},(_,i)=>({id:`dot-capacity-${i}`,type:'W',operational:true})));
+    const detergent={id:'dot-detergent',name:'Dot Synthetic Detergent',type:'detergent',unit:'mL',packages:[{id:'dot-det-pkg',sizeMl:1000,unopenedCount:0,openedRemainingMl:40}]};
+    const fabcon={id:'dot-fabcon',name:'Dot Synthetic Fabcon',type:'fabcon',unit:'mL',packages:[{id:'dot-fab-pkg',sizeMl:1000,unopenedCount:0,openedRemainingMl:300}]};
+    state.inventory.products.push(detergent,fabcon);
+    const load={id:'dot-short-load',inventoryAutomaticAtOrder:true,inventoryTrigger:'stage_start',inventoryPlan:[{productId:detergent.id,qty:100,unit:'mL'},{productId:fabcon.id,qty:30,unit:'mL'}],workflow:['wash'],stage:'new',completedStages:[],cancelledStages:[]};
+    const order={id:8821,createdAt:Date.now(),operationsTracked:true,customer:'Dot Synthetic Test',total:0,items:[],charges:[],payments:[],loads:[load]};
+    state.transactions.push(order);
+    const first=window.startStageWithoutMachine(load,'W');
+    const stockOf=p=>(p.packages||[]).reduce((n,x)=>n+x.sizeMl*x.unopenedCount+x.openedRemainingMl,0)+state.inventory.containers.filter(c=>c.productId===p.id).reduce((n,c)=>n+c.qtyMl,0);
+    const result={started:first,deduction:load.inventoryDeduction.status,stage:load.stage,startedAt:load.startedAt||null,detergent:stockOf(detergent),fabcon:stockOf(fabcon),movements:state.inventory.movements.filter(m=>m.loadId===load.id).length,orderStillActive:state.transactions.includes(order),completed:load.stage==='ready'||load.completedStages.length>0};
+    window.__dotShortOrder=order;window.__dotShortProducts={detergent:detergent.id,fabcon:fabcon.id};save();return result;
+  });
+  expect(setup).toEqual({started:false,deduction:'pending',stage:'wait_wash',startedAt:null,detergent:40,fabcon:300,movements:0,orderStillActive:true,completed:false});
+
+  const cancel=page.evaluate(()=>window.cancelTransaction(window.__dotShortOrder));
+  await page.locator('#cancelReason').fill('Synthetic detergent shortage; retry after restock');
+  await page.locator('#cancelPass').fill('5678');
+  await page.locator('#cancelApprove').click();
+  await cancel;
+
+  const afterCancel=await page.evaluate(()=>{
+    const ids=window.__dotShortProducts,history=state.history.find(x=>x.id===8821),detergent=state.inventory.products.find(p=>p.id===ids.detergent),fabcon=state.inventory.products.find(p=>p.id===ids.fabcon);
+    detergent.packages[0].openedRemainingMl+=100;state.inventory.movements.push({id:'dot-restock',ts:Date.now(),productId:detergent.id,qty:100,reason:'Synthetic restock after canceled attempt',kind:'restock'});
+    window.retryInventoryDeductions();
+    const stockOf=p=>(p.packages||[]).reduce((n,x)=>n+x.sizeMl*x.unopenedCount+x.openedRemainingMl,0)+state.inventory.containers.filter(c=>c.productId===p.id).reduce((n,c)=>n+c.qtyMl,0);
+    return{cancelled:history?.status==='Cancelled',active:state.transactions.some(t=>t.id===8821),cancelledPending:history?.reportSnapshot?.loads?.[0]?.inventoryDeduction?.status,detergent:stockOf(detergent),fabcon:stockOf(fabcon),oldMovements:state.inventory.movements.filter(m=>m.loadId==='dot-short-load').length};
+  });
+  expect(afterCancel).toEqual({cancelled:true,active:false,cancelledPending:'pending',detergent:140,fabcon:300,oldMovements:0});
+
+  const retry=await page.evaluate(()=>{
+    const ids=window.__dotShortProducts,detergent=state.inventory.products.find(p=>p.id===ids.detergent),fabcon=state.inventory.products.find(p=>p.id===ids.fabcon);
+    const load={id:'dot-retry-load',inventoryAutomaticAtOrder:true,inventoryTrigger:'stage_start',inventoryPlan:[{productId:detergent.id,qty:100,unit:'mL'},{productId:fabcon.id,qty:30,unit:'mL'}],workflow:['wash'],stage:'new',completedStages:[],cancelledStages:[]};
+    const order={id:8822,createdAt:Date.now(),operationsTracked:true,customer:'Dot Synthetic Retry',total:0,items:[],charges:[],payments:[],loads:[load]};state.transactions.push(order);
+    const started=window.startStageWithoutMachine(load,'W'),second=window.applyInventoryDeduction(load,'stage_start');window.retryInventoryDeductions();save();
+    const stockOf=p=>(p.packages||[]).reduce((n,x)=>n+x.sizeMl*x.unopenedCount+x.openedRemainingMl,0)+state.inventory.containers.filter(c=>c.productId===p.id).reduce((n,c)=>n+c.qtyMl,0);
+    return{started,secondDuplicate:second.duplicate,deduction:load.inventoryDeduction.status,stage:load.stage,detergent:stockOf(detergent),fabcon:stockOf(fabcon),movements:state.inventory.movements.filter(m=>m.loadId===load.id).length,completed:load.stage==='ready'||load.completedStages.length>0};
+  });
+  expect(retry).toEqual({started:true,secondDuplicate:true,deduction:'applied',stage:'washing',detergent:40,fabcon:270,movements:2,completed:false});
+  await page.reload();
+  const replay=await page.evaluate(()=>{const load=state.transactions.find(t=>t.id===8822).loads[0],before=state.inventory.movements.filter(m=>m.loadId===load.id).length,r=window.applyInventoryDeduction(load,'stage_start');return{status:r.status,duplicate:r.duplicate,before,after:state.inventory.movements.filter(m=>m.loadId===load.id).length}});
+  expect(replay).toEqual({status:'applied',duplicate:true,before:2,after:2});
+
+  const assignedShortage=await page.evaluate(()=>{
+    const detergent=state.inventory.products.find(p=>p.id==='dot-detergent'),fabcon=state.inventory.products.find(p=>p.id==='dot-fabcon');
+    const load={id:'dot-machine-short-load',inventoryAutomaticAtOrder:true,inventoryTrigger:'stage_start',inventoryPlan:[{productId:detergent.id,qty:100,unit:'mL'},{productId:fabcon.id,qty:30,unit:'mL'}],workflow:['wash'],stage:'new',completedStages:[],cancelledStages:[]};
+    const order={id:8823,createdAt:Date.now(),operationsTracked:true,customer:'Dot Synthetic Machine',total:0,items:[],charges:[],payments:[],loads:[load]};state.transactions.push(order);
+    const first=window.assignMachine(load,'W1');save();
+    return{assigned:first,machine:load.machine||null,stage:load.stage,deduction:load.inventoryDeduction?.status,detergent:(detergent.packages||[]).reduce((n,x)=>n+x.sizeMl*x.unopenedCount+x.openedRemainingMl,0),fabcon:(fabcon.packages||[]).reduce((n,x)=>n+x.sizeMl*x.unopenedCount+x.openedRemainingMl,0),moves:state.inventory.movements.filter(m=>m.loadId===load.id).length};
+  });
+  expect(assignedShortage).toEqual({assigned:false,machine:null,stage:'wait_wash',deduction:'pending',detergent:40,fabcon:270,moves:0});
+  const assignedRetry=await page.evaluate(()=>{
+    const detergent=state.inventory.products.find(p=>p.id==='dot-detergent'),fabcon=state.inventory.products.find(p=>p.id==='dot-fabcon'),load=state.transactions.find(t=>t.id===8823).loads[0];
+    detergent.packages[0].openedRemainingMl+=100;state.inventory.movements.push({id:'dot-machine-restock',ts:Date.now(),productId:detergent.id,qty:100,reason:'Synthetic restock before machine retry',kind:'restock'});
+    window.retryInventoryDeductions();const assigned=window.assignMachine(load,'W1'),again=window.applyInventoryDeduction(load,'stage_start');save();
+    return{assigned:!!load.machine,machine:load.machine,stage:load.stage,deduction:load.inventoryDeduction.status,duplicate:again.duplicate,detergent:detergent.packages.reduce((n,x)=>n+x.sizeMl*x.unopenedCount+x.openedRemainingMl,0),fabcon:fabcon.packages.reduce((n,x)=>n+x.sizeMl*x.unopenedCount+x.openedRemainingMl,0),moves:state.inventory.movements.filter(m=>m.loadId===load.id).length};
+  });
+  expect(assignedRetry).toEqual({assigned:true,machine:'W1',stage:'washing',deduction:'applied',duplicate:true,detergent:40,fabcon:240,moves:2});
+});
+
 test('amendment reconciliation deducts only increased usage and never restores already consumed stock', async ({ page }) => {
   await signInOwner(page);
   const result=await page.evaluate(()=>{state.inventory.mode='basic';const p={id:'m4-amend',name:'Synthetic Amendment Item',type:'other',unit:'g',stockQty:500,packages:[]};state.inventory.products.push(p);const l={id:'m4-amend-load',inventoryAutomaticAtOrder:true,inventoryTrigger:'confirm_order',inventoryPlan:[{productId:p.id,qty:100,unit:'g'}]};state.transactions.push({id:8818,loads:[l]});window.applyInventoryDeduction(l,'confirm_order');const afterInitial=p.stockQty;window.reconcileInventoryPlan(l,[{productId:p.id,qty:160,unit:'g'}]);const afterIncrease=p.stockQty;window.reconcileInventoryPlan(l,[{productId:p.id,qty:80,unit:'g'}]);return{afterInitial,afterIncrease,afterReduction:p.stockQty,deducted:l.inventoryDeduction.deductedPlan[0].qty,moves:state.inventory.movements.filter(m=>m.loadId===l.id).length}});
@@ -201,6 +264,7 @@ test('cancellation retains used stock by default and cannot be repeated after or
 
 test('establishment support is hidden by default and toggling it preserves historical customer data', async ({ page }) => {
   await signInOwner(page);
+  expect((await state(page)).uiSettings.establishmentSupport).toBe(false);
   const before=await page.evaluate(()=>{state.customers.push({name:'Synthetic Establishment',phone:'09990000000',address:'Test address',type:'business',visits:1,spend:200});state.transactions.push({id:8820,customer:'Synthetic Establishment',customerSnapshot:{name:'Synthetic Establishment',type:'business'},customerType:'business',loads:[],payments:[],total:200});save();return JSON.stringify({customer:state.customers.at(-1),transaction:state.transactions.at(-1)})});
   await expect(page.locator('#establishmentCustomerTypeField')).toBeHidden();
   await page.locator('#nav [data-screen="servicesAdmin"]').click();await page.locator('[data-settings-tab="general"]').click();
@@ -208,6 +272,13 @@ test('establishment support is hidden by default and toggling it preserves histo
   expect(await page.locator('#establishmentCustomerTypeField').evaluate(e=>e.hidden)).toBe(false);
   const after=await page.evaluate(()=>JSON.stringify({customer:state.customers.find(c=>c.phone==='09990000000'),transaction:state.transactions.find(t=>t.id===8820)}));
   expect(after).toBe(before);
+  await page.reload();
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();await page.locator('[data-settings-tab="general"]').click();
+  await expect(page.locator('#establishmentSupport')).toBeChecked();
+  await page.locator('#nav [data-screen="pos"]').click();
+  if(!(await page.locator('#customerIdentityDetails').evaluate(e=>e.open)))await page.locator('#customerIdentitySummary').click();
+  await expect(page.locator('#establishmentCustomerTypeField')).toBeVisible();
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();await page.locator('[data-settings-tab="general"]').click();
   await page.locator('#establishmentSupport').uncheck();expect(await page.locator('#establishmentCustomerTypeField').evaluate(e=>e.hidden)).toBe(true);
   const retained=await page.evaluate(()=>state.customers.find(c=>c.phone==='09990000000').type);expect(retained).toBe('business');
 });

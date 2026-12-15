@@ -95,3 +95,11 @@ M4 implementation and automated acceptance are complete. The general inventory e
 Candidate `.21` uses app/package version `v16.5.10-dev.2.2.21` and service-worker cache `lnd-demo-dev-v16.5.10-dev.2.2.21`. Application commit is `53c5db40197436ca981840b54fdd44d08509c68a`; local only on `feature/stable-v16.5.11-m1-m3`. The final suite passed 90/90; evidence is in `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final-90/`. Candidate and evidence are not published. The consolidated M1–M4 physical checklist is `OWNER_DEVICE_ACCEPTANCE.md`.
 
 Remaining gate: owner approves DEV publication, then completes the one consolidated physical tablet session. Stable v16.5.10 and published DEV .20 remain unchanged. Pages deployment history still cannot be independently queried with available tooling; remote source branch and known .20 references showed no unexpected deployment evidence.
+
+## .22 pre-publication correction — 2026-12-15
+
+The owner authorized DEV publication after verifying establishment support, Dot’s detergent-shortage retry defect, and the Customers-tab roadmap items. Establishment support was verified OFF by default, owner/sysadmin-configurable, persistent, and history-preserving; no establishment-specific customer-management filters or fields exist. `ROADMAP.md` retains Add Customer directly from Customers and improved landscape horizontal utilization.
+
+The .21 washer-stage path attempted deduction after the load advanced. The .22 correction commits the whole inventory event before washer-stage advancement, both with and without machine assignment. Insufficient stock leaves the load queued/not started and cancellable with no partial movements. Restock/retry applies once. Sales Recorder and tracking-disabled Basic Order Management confirmation triggers remain unchanged. Final synthetic one-worker regression passed 91/91. Candidate app/package/backup/service-worker cache versions are `v16.5.10-dev.2.2.22`; evidence is under `artifacts/tablet-ux/v16.5.10-dev.2.2.22-final-91/`.
+
+DEV publication has not yet occurred. Published DEV .20 remains the rollback target; Stable v16.5.10 is untouched. After publication, use `OWNER_DEVICE_ACCEPTANCE.md` for the consolidated M1–M4 physical session. Physical acceptance is not inferred from browser tests. The documented limitation on independent Pages deployment history verification remains applicable.

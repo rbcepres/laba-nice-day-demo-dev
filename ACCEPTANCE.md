@@ -140,7 +140,7 @@ Owner actions: physical acceptance of published .20 and review of the inventory 
 - M4 proposal: [INVENTORY_WORKFLOW_PROPOSAL.md](INVENTORY_WORKFLOW_PROPOSAL.md). This is assessment only, not authorization to implement inventory behavior.
 
 
-## Post-MVP M4 candidate .21 — local implementation, not published
+## Historical post-MVP M4 implementation .21 — local parent, unpublished
 
 - Baseline: published DEV .20 implementation `df8e6a14b8367c0435036e839de74d05c9bd246d`; immediate DEV rollback remains .20. Accepted Stable baseline remains v16.5.10 commit `1a4a28492fe1844cde81508b27884d87d8bc597f`.
 - Candidate application and service-worker cache versions both identify v16.5.10-dev.2.2.21. Implementation commit `53c5db40197436ca981840b54fdd44d08509c68a` is local and unpublished.
@@ -157,6 +157,16 @@ Owner actions: physical acceptance of published .20 and review of the inventory 
 - Coverage includes modes/migrations, Basic stock operations, preservation, confirmation and stage triggers, machine-independent stage start, no duplicate deductions after settings changes, shortage/retry, amendment/cancellation/restoration, offline persistence, backup/restore, establishment toggle and existing financial/UX checks.
 - No physical acceptance is inferred. Consolidated M1–M4 tablet acceptance remains open. The trigger decision is resolved.
 - Conflict assessment found no unfamiliar LND changes or remote branches. Direct Pages deployment history was not accessible; see `PROJECT_HANDOVER.md`.
+
+## .22 pre-publication inventory correction — 2026-12-15
+
+- Candidate: v16.5.10-dev.2.2.22; local only and not yet published. Package, UI, backup export, and service-worker cache version markers match. Published DEV .20 remains the rollback target; Stable remains v16.5.10.
+- Confirmed .21 gap: a washer-stage start attempted the inventory deduction after the operation had already advanced. When detergent was short, the event stayed pending but the load could already be treated as started, limiting cancellation/retry recovery.
+- Correction: for washer starts with and without machine assignment, apply the entire inventory event before advancing the load. If stock is short, no products or movements change and the load remains queued/not started; an authorized cancellation remains available. Restocking and retrying a replacement synthetic order applies the full event once. Capacity/queue rejection remains ahead of deduction. Confirmation-time trigger for tracking-disabled profiles is unchanged.
+- Establishment support is owner/sysadmin-configurable, defaults OFF for fresh and missing-setting configurations, persists across reload, hides the New Order selector while OFF, and preserves historical customer/order associations. No establishment-specific customer-management filters/fields exist in the current application. Add Customer from Customers and wider Customers layout remain in ROADMAP.md.
+- Final one-worker Playwright regression: **91/91 passed**, zero skipped/flaky, 68.6 seconds, synthetic data, isolated contexts and port 4174. This retains the prior 90 checks and adds the Dot shortage → cancel → restock → retry regression for both machine-assigned and unassigned stage starts; the expanded Dot test then passed a focused 1/1 rerun. Establishment coverage verifies default, persistence and data preservation. JSON and run summary: `artifacts/tablet-ux/v16.5.10-dev.2.2.22-final-91/`. Existing .21 responsive screenshots remain representative because .22 changes inventory-stage ordering only.
+- A preliminary full run had 90/91 because its establishment visibility assertion inspected a field inside collapsed Customer details after reload. The saved setting and field hidden property were correct; the test now expands Customer details before checking visibility. The focused rerun passed 2/2 and the final full suite passed 91/91. Preliminary diagnostics remain in the local workspace and are excluded from the publication commit.
+- Physical acceptance remains outstanding. No DEV publication has occurred yet; owner-approved publication applies to the verified .22 candidate only. No Stable source or deployment was changed.
 
 ### Candidate source reference
 

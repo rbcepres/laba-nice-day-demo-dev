@@ -187,3 +187,9 @@ The prior Basic Order Management trigger mismatch was resolved by the owner-appr
 ### Candidate provenance
 
 The final .21 application implementation commit is `53c5db40197436ca981840b54fdd44d08509c68a` on `feature/stable-v16.5.11-m1-m3`, descending from .20 via the local M4 implementation commit. It remains unpublished. The final 90/90 results and screenshots are in `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final-90/`; physical acceptance remains pending.
+
+### .22 shortage recovery correction — 2026-12-15
+
+The .21 washer-stage flow invoked deduction after changing the load to an active stage. A whole-plan shortage could therefore leave the load appearing started while the event remained pending, which constrained cancellation and recovery. The .22 correction preflights and applies the event before the washer-stage mutation. If stock is short, there are no stock or movement changes, the order remains queued/not started, and cancellation remains available. With stock available, the existing atomic/idempotent event is applied once before the stage begins. The correction covers both machine-assigned and no-machine starts; tracking-disabled confirmation semantics are unchanged.
+
+The Dot synthetic regression covers shortage with and without machine assignment, cancellation with reason/authorization, synthetic restock, retry with a replacement order, reload replay, no partial deductions, no premature stage progression, and no duplicate movements. The final consolidated suite passed 91/91 and the expanded Dot regression passed a focused rerun 1/1. Candidate .22 is local and unpublished; physical M1–M4 acceptance is pending.

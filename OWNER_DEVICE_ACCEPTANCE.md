@@ -3,7 +3,7 @@
 ## Candidate status
 
 - Published DEV: v16.5.10-dev.2.2.20, implementation commit `df8e6a14b8367c0435036e839de74d05c9bd246d` (Pages source descendant `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`).
-- Proposed next candidate: v16.5.10-dev.2.2.21, implementation commit `53c5db40197436ca981840b54fdd44d08509c68a`, local and unpublished. Use the checklist below only after explicit DEV publication approval and confirmation of live version/cache.
+- Proposed next candidate: v16.5.10-dev.2.2.22, local and unpublished. Use the checklist below only after DEV publication and confirmation of live version/cache. The .21 rollback baseline remains the immediate parent of this correction; published DEV .20 remains the rollback target.
 - Immediate DEV rollback target: published .20; accepted production baseline: Stable v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`.
 - DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/
 - Device: Infinix XPAD 30. Previously measured landscape CSS viewport 1097×634, DPR 1.75.
@@ -94,9 +94,9 @@ Owner confirms all four checks below PASS. No drawer test or deferred feature te
 Gate 6 is CLOSED based on the owner’s physical-device and existing-record smoke confirmation. The separate headless check remains supplementary evidence.
 
 
-## D. Consolidated M1–M4 owner acceptance — after .21 publication
+## D. Consolidated M1–M4 owner acceptance — after .22 publication
 
-Candidate .21 is not published. Start only after publication is explicitly approved and DEV shows both app and service-worker cache version `v16.5.10-dev.2.2.21`. Use the dedicated DEV profile on the Infinix XPAD 30. Do not clear data, reinstall, change Android scaling, modify Stable, or use real customer, transaction, or inventory data. Use synthetic records only. If the DEV profile contains real business data, do not perform state-changing checks and report the blocker.
+Candidate .22 is not published. Start only after publication and DEV shows both app and service-worker cache version `v16.5.10-dev.2.2.22`. Use the dedicated DEV profile on the Infinix XPAD 30. Do not clear data, reinstall, change Android scaling, modify Stable, or use real customer, transaction, or inventory data. Use synthetic records only. If the DEV profile contains real business data, do not perform state-changing checks and report the blocker.
 
 Previously accepted .19 device checks and Gate 4 results above remain valid. Do not repeat printer, receipt, label, offline print, disconnect/reconnect, reboot, transport, drawer, navigation emoji, phone-navigation, payment, or Cards/List checks unless a .21 regression is observed. Drawer tests remain owner-approved exceptions, not passes.
 
@@ -110,13 +110,13 @@ Previously accepted .19 device checks and Gate 4 results above remain valid. Do 
 6. **M4 mode preservation:** Record current Inventory mode and auto-deduction setting. With synthetic inventory only, switch Basic → Advanced → Disabled → restore original mode. Verify Advanced packages/containers/rules and movement history are retained; Disabled hides Inventory navigation and exposes read-only history; re-enabled mode restores the same records. Restore original mode and auto setting.
 7. **M4 confirmation trigger:** With Operations Tracking disabled and automatic deduction enabled, create a synthetic Basic Order Management order. Confirm stock is deducted once on successful order confirmation. Payment collection, release and receipt reprint must not create another movement.
 8. **M4 stage/manual triggers:** With Operations Tracking enabled and machine assignment disabled, start a synthetic consumption stage without assigning a machine. Confirm one deduction. With automatic deduction disabled, confirm stock is unchanged and manual movements remain available.
-9. **M4 shortage and amendments:** For a synthetic multi-item order with one item short, confirm no partial deduction; replenish and retry once. Amend a test order before deduction (no movement) and after deduction (only increased usage is deducted; consumed stock is not silently returned). On another synthetic cancellation, confirm “used” is the default; verify an authorized “unused” return with reason creates one compensating movement and cannot be repeated.
+9. **M4 shortage and amendments:** With tracking enabled, try starting a synthetic multi-item load with detergent short. Expected: no item is deducted, the load does not enter Washing or complete, and cancellation remains available. Cancel with authorized reason, replenish synthetic stock, then retry using a replacement test order; verify one complete deduction and no repeats after reload. Amend another test order before deduction (no movement) and after deduction (only increased usage is deducted; consumed stock is not silently returned). On another synthetic cancellation, confirm “used” is the default; verify an authorized “unused” return with reason creates one compensating movement and cannot be repeated.
 10. **Offline and establishment:** After DEV is cached, use Airplane mode to create a synthetic order and perform an applicable inventory action; reload offline, then reconnect and confirm no loss or duplicate. Confirm establishment controls are hidden when disabled and synthetic historical associations remain when toggled on/off. Restore the original setting.
 
 ### Results
 
 ```text
-DEV .21 app/cache version / Pages commit / deployment run:
+DEV .22 app/cache version / Pages commit / deployment run:
 Device / Android / launch mode:
 Landscape CSS viewport / DPR / orientation; reduced-height Chrome:
 M1 panels / payment / Settings rail:
