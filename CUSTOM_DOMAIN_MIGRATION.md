@@ -1,6 +1,6 @@
 # Stable Custom Domain Migration Plan
 
-Status: **required before actual shop operations; GitHub ownership is verified and Stable Pages is configured. Safe for the owner to create the prepared CNAME now. DNS and HTTPS/PWA acceptance are pending.**
+Status: **required before actual shop operations; GitHub ownership and Pages association are verified, and the owner-created CNAME resolves publicly. HTTPS certificate validation is not ready and HTTPS enforcement remains off. Further DNS/domain/HTTPS changes are paused pending separate owner approval.**
 
 Target Stable URL: `https://lnd.rbcepres.com/`
 
@@ -10,8 +10,8 @@ Existing Stable URL to retain as rollback reference: `https://rbcepres.github.io
 
 - Stable repository Pages is configured for `lnd.rbcepres.com` on the legacy `main`/root source. The owner-initiated CNAME commit is `b7aef408cbc1e680aa85cef9e239a09225793a6b`, parent `1a4a28492fe1844cde81508b27884d87d8bc597f`; its only changed file is the generated root `CNAME` containing `lnd.rbcepres.com`.
 - GitHub Pages reports `status: built`, `protected_domain_state: verified`, and source `main`/`/`. Latest Pages build `1467211246` completed with status `built`. HTTPS enforcement is currently `false` while DNS/certificate provisioning is pending.
-- The owner-provided GitHub verification TXT is visible from both Cloudflare authoritative nameservers and Google DNS. The prepared Cloudflare CNAME is still absent from DNS; this was verified directly against the authoritative nameserver and Google DNS.
-- The old Stable URL still serves app v16.5.10 and service-worker cache `lnd-demo-v16.5.10`. Its manifest URL currently returns a redirect to `http://lnd.rbcepres.com/manifest.webmanifest`; do not use either origin for counter work until the CNAME resolves, HTTPS is available/enforced, and the custom-origin smoke checks pass.
+- The owner-provided GitHub verification TXT is visible from both Cloudflare authoritative nameservers and Google DNS. The owner-created CNAME resolves to `rbcepres.github.io` via Cloudflare authoritative nameservers and public resolvers. The Mac's default resolver had not yet resolved it during this check; direct public-resolver lookups succeeded.
+- Stable's old URL still serves app v16.5.10 and service-worker cache `lnd-demo-v16.5.10`. Its manifest URL redirects to `http://lnd.rbcepres.com/manifest.webmanifest`. TLS requests to the custom hostname fail certificate hostname validation, and GitHub Pages reports HTTPS enforcement false. Do not use the custom origin for counter work until certificate provisioning, HTTPS enforcement, and custom-origin smoke checks pass.
 - GitHub Pages supports a custom subdomain. For this target, the expected DNS record is `CNAME lnd -> rbcepres.github.io` (do not append the repository path). Avoid wildcard DNS records.
 - The current DEV PWA manifest uses `start_url: "./"`, `scope: "./"`, and `display: "standalone"`. Its service worker and assets are referenced relative to the site root. At the custom hostname these resolve from `/`; the deployed manifest, root scope, icons, offline reload, and install flow must be verified after cutover.
 - The app uses browser-local persistence. Origin includes scheme, host, and port, so `https://rbcepres.github.io` and `https://lnd.rbcepres.com` have separate localStorage, IndexedDB, service-worker registrations, CacheStorage, and site permissions. DEV and Stable currently share the `rbcepres.github.io` origin despite different paths; the custom hostname will provide browser-enforced origin isolation.
@@ -28,21 +28,21 @@ No actual Stable business transactions exist yet; current records are testing da
 
 The old-origin data remains on the old origin until separately removed. Keep the existing Stable installation/profile and backup intact through acceptance. Do not uninstall, clear browser data, or reset either origin as part of cutover.
 
-## Authorized cutover procedure — DNS publication remains owner-controlled
+## Remaining cutover procedure — paused pending separate owner approval
 
-1. Domain ownership verification is complete and the GitHub Pages setting/CNAME commit/build have been checked. The owner may now create the prepared Cloudflare record: `CNAME lnd -> rbcepres.github.io` (DNS only, TTL Auto). Keep the GitHub verification TXT record. Do not change apex/root records, DEV, or unrelated DNS.
-2. Verify the CNAME against Cloudflare authoritative DNS and public resolvers. After propagation, wait for Pages certificate provisioning; only enable **Enforce HTTPS** once GitHub makes it available and TLS is valid.
-3. Test both `https://lnd.rbcepres.com/` and the old Stable URL. Verify the correct Stable app/version, manifest `start_url` and `scope`, standalone launch, service-worker root scope/cache, offline first-load-after-cache, and no cross-origin data appearing automatically.
-4. Install the custom-domain PWA as a separate app from Chrome only after the web URL and HTTPS work. Keep the old PWA installed until all acceptance passes; confirm the new app stays standalone and records remain on the expected origin.
-5. Apply the chosen settings/data plan. If importing a full backup, verify settings, test records, payment history, inventory, printing configuration, reload persistence, and offline operation before any real business use.
-6. Re-accept Printer Bridge on the custom origin: allow any Chrome Local Network/loopback permission prompt, verify Bridge READY, send a synthetic test receipt/label, then confirm offline printing and reconnect. Do not infer successful paper output from a status endpoint. Cash drawer tests remain owner-approved exceptions unless reopened.
-7. Run the production smoke checks and record DNS answers, TLS, Pages commit/deployment, app/SW version, PWA standalone diagnostic, browser origin, data choice, and printer evidence. Actual shop operations remain blocked until the owner accepts this migration and evidence.
+1. After separate owner approval, wait for GitHub Pages to provision a certificate for `lnd.rbcepres.com`; enforce HTTPS only after TLS validates. The GitHub CLI token used for this task lacks Pages write permission, so toggling enforcement may require the owner to use Stable repository **Settings → Pages → Enforce HTTPS**.
+2. Test both `https://lnd.rbcepres.com/` and the old Stable URL. Verify the correct Stable app/version, manifest `start_url` and `scope`, standalone launch, service-worker root scope/cache, offline first-load-after-cache, and no cross-origin data appearing automatically.
+3. Install the custom-domain PWA as a separate app from Chrome only after the web URL and HTTPS work. Keep the old PWA installed until all acceptance passes; confirm the new app stays standalone and records remain on the expected origin.
+4. Apply the chosen settings/data plan. If importing a full backup, verify settings, test records, payment history, inventory, printing configuration, reload persistence, and offline operation before any real business use.
+5. Re-accept Printer Bridge on the custom origin: allow any Chrome Local Network/loopback permission prompt, verify Bridge READY, send a synthetic test receipt/label, then confirm offline printing and reconnect. Do not infer successful paper output from a status endpoint. Cash drawer tests remain owner-approved exceptions unless reopened.
+6. Run the production smoke checks and record DNS answers, TLS, Pages commit/deployment, app/SW version, PWA standalone diagnostic, browser origin, data choice, and printer evidence. Actual shop operations remain blocked until the owner accepts this migration and evidence.
 
 ## Verification checklist
 
 - [x] Stable Pages `main`/root source and generated CNAME-only commit reviewed; Pages build succeeded.
-- [ ] `lnd.rbcepres.com` resolves as the intended CNAME to `rbcepres.github.io`; no wildcard or conflicting label record.
-- [ ] Pages domain status is verified; HTTPS certificate valid; HTTPS enforcement enabled.
+- [x] `lnd.rbcepres.com` resolves as the intended CNAME to `rbcepres.github.io`; no wildcard or conflicting label record was found.
+- [x] Pages domain status is verified.
+- [ ] HTTPS certificate valid and HTTPS enforcement enabled (currently pending; TLS hostname validation fails).
 - [ ] Stable application and matching service-worker cache/version load at the custom URL.
 - [ ] Existing URL behavior is understood and the retained URL is tested as a rollback route.
 - [ ] Manifest scope/start URL and service-worker scope are root-relative and correct.
@@ -64,6 +64,6 @@ The old-origin data remains on the old origin until separately removed. Keep the
 
 ## Latest migration checkpoint — 2026-12-15
 
-Stable custom domain is verified and configured. Generated CNAME commit `b7aef408cbc1e680aa85cef9e239a09225793a6b` has parent Stable v16.5.10 commit `1a4a28492fe1844cde81508b27884d87d8bc597f` and changes only `CNAME`. Pages build `1467211246` succeeded; Pages reports verified domain and `main`/root source. Live old-origin app and cache still report v16.5.10. HTTPS enforcement remains off until DNS and certificate provisioning. The owner may save the prepared Cloudflare CNAME now. No DEV configuration or application source changed.
+Stable custom domain is verified and configured. Generated CNAME commit `b7aef408cbc1e680aa85cef9e239a09225793a6b` has parent Stable v16.5.10 commit `1a4a28492fe1844cde81508b27884d87d8bc597f` and changes only `CNAME`. Pages build `1467211246` succeeded. Owner saved the CNAME; authoritative and public resolvers return it. Pages reports verified domain and `main`/root source. Live old-origin app and cache still report v16.5.10. HTTPS enforcement remains off and TLS hostname validation fails. Further custom-domain/HTTPS changes are paused pending separate owner approval.
 
 References: [GitHub Pages custom-domain setup](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site), [GitHub Pages HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https), [MDN localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage), [MDN service workers](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration), [Chrome Local Network Access](https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access).

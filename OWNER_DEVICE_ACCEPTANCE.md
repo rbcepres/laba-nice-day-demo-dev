@@ -2,10 +2,9 @@
 
 ## Candidate status
 
-- Published DEV rollback baseline: v16.5.10-dev.2.2.22, Pages source commit `99ed1fc84692561017e9deedf733df0118037311`; Pages workflow `49482653773` succeeded and live app/cache versions match.
-- Proposed next DEV candidate: v16.5.10-dev.2.2.23; local only, not published. Run this checklist only after owner publication approval and live app/cache confirmation.
-- Immediate rollback target: published DEV .20, commit `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`. The .21 application baseline is a parent in the candidate history. Stable v16.5.10 remains unchanged.
-- Immediate DEV rollback target: published .20; accepted production baseline: Stable v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`.
+- Published DEV: v16.5.10-dev.2.2.23, Pages source commit `d470fd7bd550ef93b08d72c15466e0f7853dfcc6`; deployment run `49499321518` succeeded and live app/cache versions match.
+- Immediate DEV rollback target: published .22, commit `99ed1fc84692561017e9deedf733df0118037311` (direct parent of .23). Published .20, commit `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`, remains a secondary recovery baseline.
+- Accepted production application baseline: Stable v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`; Pages CNAME-only custom-domain commit is recorded separately in `CUSTOM_DOMAIN_MIGRATION.md`.
 - DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/
 - Device: Infinix XPAD 30. Previously measured landscape CSS viewport 1097×634, DPR 1.75.
 
@@ -118,7 +117,7 @@ Previously accepted .19 device checks and Gate 4 results above remain valid. Do 
 ### Results
 
 ```text
-DEV app/cache version / Pages commit / deployment run: v16.5.10-dev.2.2.23 / pending approval and publication
+DEV app/cache version / Pages commit / deployment run: v16.5.10-dev.2.2.23 / d470fd7bd550ef93b08d72c15466e0f7853dfcc6 / 49499321518 (success)
 Device / Android / launch mode:
 Landscape CSS viewport / DPR / orientation; reduced-height Chrome:
 M1 panels / payment / Settings rail:
