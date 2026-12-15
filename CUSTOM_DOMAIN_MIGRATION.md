@@ -1,6 +1,6 @@
 # Stable Custom Domain Migration Plan
 
-Status: **required before actual shop operations; assessment and runbook only. No DNS, Pages, application URL, or hosting setting has been changed.**
+Status: **required before actual shop operations; migration preparation is owner-authorized. Paused before associating the hostname because GitHub ownership verification is not yet evidenced. No DNS, Pages, application URL, or hosting setting has been changed.**
 
 Target Stable URL: `https://lnd.rbcepres.com/`
 
@@ -8,8 +8,8 @@ Existing Stable URL to retain as rollback reference: `https://rbcepres.github.io
 
 ## Verified current state
 
-- Stable repository Pages uses the legacy branch deployment from `main` at `/`; its current Pages hostname is the existing `rbcepres.github.io` project URL and no custom hostname is configured.
-- The proposed `lnd.rbcepres.com` currently returns DNS `NXDOMAIN` for both CNAME and A lookups (Google Public DNS checked 2026-12-15). The authoritative zone is served by Cloudflare nameservers. This does not verify that the owner has access to the Cloudflare account or domain registration.
+- Stable repository Pages uses the legacy branch deployment from `main` at `/`; its current Pages hostname is the existing `rbcepres.github.io` project URL and no custom hostname is configured. Read-only GitHub API check on 2026-12-15 reports `cname: null`, `build_type: legacy`, source `main`/`/`, HTTPS enforced, and the authenticated `rbcepres` account has repository admin permission.
+- Owner reports the Cloudflare CNAME record is prepared but not yet saved. Public DNS checks on 2026-12-15 return no answer for `lnd.rbcepres.com` CNAME and no GitHub Pages verification TXT record for either the target host or account domain. The authoritative zone is served by Cloudflare nameservers. This confirms Cloudflare is the DNS provider, but does not by itself prove account/domain ownership to GitHub.
 - GitHub Pages supports a custom subdomain. For this target, the expected DNS record is `CNAME lnd -> rbcepres.github.io` (do not append the repository path). Avoid wildcard DNS records.
 - The current DEV PWA manifest uses `start_url: "./"`, `scope: "./"`, and `display: "standalone"`. Its service worker and assets are referenced relative to the site root. At the custom hostname these resolve from `/`; the deployed manifest, root scope, icons, offline reload, and install flow must be verified after cutover.
 - The app uses browser-local persistence. Origin includes scheme, host, and port, so `https://rbcepres.github.io` and `https://lnd.rbcepres.com` have separate localStorage, IndexedDB, service-worker registrations, CacheStorage, and site permissions. DEV and Stable currently share the `rbcepres.github.io` origin despite different paths; the custom hostname will provide browser-enforced origin isolation.
@@ -26,18 +26,17 @@ No actual Stable business transactions exist yet; current records are testing da
 
 The old-origin data remains on the old origin until separately removed. Keep the existing Stable installation/profile and backup intact through acceptance. Do not uninstall, clear browser data, or reset either origin as part of cutover.
 
-## Prepared cutover procedure — requires separate owner approval
+## Authorized cutover procedure — DNS publication remains owner-controlled
 
-1. Confirm who can administer the Cloudflare DNS zone and GitHub Stable repository. Verify the custom domain with GitHub before associating it with Pages to reduce domain-takeover risk.
-2. Freeze Stable edits during cutover. Save an off-device backup, record the current production commit and Pages settings, and decide fresh state versus full-state restore versus manual settings re-entry.
-3. In the Stable repository’s **Settings → Pages**, set `lnd.rbcepres.com`. Pages is configured for legacy `main` root publishing, so GitHub will add a root `CNAME` file commit and initiate a Pages deployment. Review that generated commit and deployment; do not manually overwrite unrelated source.
-4. In Cloudflare DNS, create `CNAME lnd -> rbcepres.github.io`. Remove only conflicting records for the `lnd` label if found. Do not change apex/root records, DEV, or unrelated DNS. Verify with authoritative/public DNS lookups and allow propagation.
-5. Wait for Pages domain validation and certificate provisioning. Confirm the certificate is valid, then enable **Enforce HTTPS**. GitHub notes DNS propagation can take up to 24 hours and HTTPS enforcement may not become available immediately.
-6. Test both `https://lnd.rbcepres.com/` and the old Stable URL. Verify the correct Stable app/version, manifest `start_url` and `scope`, standalone launch, service-worker root scope/cache, offline first-load-after-cache, and no cross-origin data appearing automatically.
-7. Install the custom-domain PWA as a separate app from Chrome only after the web URL and HTTPS work. Keep the old PWA installed until all acceptance passes; confirm the new app stays standalone and records remain on the expected origin.
-8. Apply the chosen settings/data plan. If importing a full backup, verify settings, test records, payment history, inventory, printing configuration, reload persistence, and offline operation before any real business use.
-9. Re-accept Printer Bridge on the custom origin: allow any Chrome Local Network/loopback permission prompt, verify Bridge READY, send a synthetic test receipt/label, then confirm offline printing and reconnect. Do not infer successful paper output from a status endpoint. Cash drawer tests remain owner-approved exceptions unless reopened.
-10. Run the production smoke checks and record DNS answers, TLS, Pages commit/deployment, app/SW version, PWA standalone diagnostic, browser origin, data choice, and printer evidence. Actual shop operations remain blocked until the owner accepts this migration and evidence.
+1. **Verify ownership first:** in GitHub account `rbcepres`, open **Settings → Pages → Add a domain** and enter `lnd.rbcepres.com`. GitHub supplies a unique TXT value and hostname (expected pattern: `_github-pages-challenge-rbcepres.lnd.rbcepres.com`). The owner must add that exact TXT record in Cloudflare and keep it in place. After public DNS shows the exact value, finish verification in GitHub. Do not substitute the prepared CNAME for this proof. GitHub documents that verification occurs at account level and prevents another GitHub account from claiming the domain.
+2. After ownership is verified, in the Stable repository’s **Settings → Pages**, set `lnd.rbcepres.com`. Pages is configured for legacy `main` root publishing, so GitHub will add a root `CNAME` file commit and initiate a Pages deployment. Review that generated commit and deployment; do not manually overwrite unrelated source.
+3. Only after GitHub Pages shows the custom domain associated with Stable, save the prepared Cloudflare record: `CNAME lnd -> rbcepres.github.io` (DNS only, TTL Auto). Remove only conflicting records for the `lnd` label if found. Do not change apex/root records, DEV, or unrelated DNS. Verify with authoritative/public DNS lookups and allow propagation.
+4. Wait for Pages domain validation and certificate provisioning. Confirm the certificate is valid, then enable **Enforce HTTPS**. GitHub notes DNS propagation can take up to 24 hours and HTTPS enforcement may not become available immediately.
+5. Test both `https://lnd.rbcepres.com/` and the old Stable URL. Verify the correct Stable app/version, manifest `start_url` and `scope`, standalone launch, service-worker root scope/cache, offline first-load-after-cache, and no cross-origin data appearing automatically.
+6. Install the custom-domain PWA as a separate app from Chrome only after the web URL and HTTPS work. Keep the old PWA installed until all acceptance passes; confirm the new app stays standalone and records remain on the expected origin.
+7. Apply the chosen settings/data plan. If importing a full backup, verify settings, test records, payment history, inventory, printing configuration, reload persistence, and offline operation before any real business use.
+8. Re-accept Printer Bridge on the custom origin: allow any Chrome Local Network/loopback permission prompt, verify Bridge READY, send a synthetic test receipt/label, then confirm offline printing and reconnect. Do not infer successful paper output from a status endpoint. Cash drawer tests remain owner-approved exceptions unless reopened.
+9. Run the production smoke checks and record DNS answers, TLS, Pages commit/deployment, app/SW version, PWA standalone diagnostic, browser origin, data choice, and printer evidence. Actual shop operations remain blocked until the owner accepts this migration and evidence.
 
 ## Verification checklist
 
