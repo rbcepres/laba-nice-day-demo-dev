@@ -2,11 +2,28 @@
 
 ## Candidate status
 
-- Published DEV: v16.5.10-dev.2.2.23, Pages source commit `d470fd7bd550ef93b08d72c15466e0f7853dfcc6`; deployment run `49499321518` succeeded and live app/cache versions match.
-- Immediate DEV rollback target: published .22, commit `99ed1fc84692561017e9deedf733df0118037311` (direct parent of .23). Published .20, commit `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`, remains a secondary recovery baseline.
+- Published DEV: v16.5.10-dev.2.2.24, Pages source commit `33930a0aba165d612305d83265b8627b55e29a46`; deployment `8581014721` succeeded and live app/cache versions match.
+- Immediate DEV rollback target: published .23, commit `d470fd7bd550ef93b08d72c15466e0f7853dfcc6`. Published .22 remains a secondary recovery baseline.
 - Accepted production application baseline: Stable v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`; Pages CNAME-only custom-domain commit is recorded separately in `CUSTOM_DOMAIN_MIGRATION.md`.
 - DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/
 - Device: Infinix XPAD 30. Previously measured landscape CSS viewport 1097×634, DPR 1.75.
+
+## Focused .24 physical retest — only the eight changed behaviors
+
+Owner reports .23 physical acceptance complete except the eight findings corrected in .24. Preserve all other .23 passes. Use the dedicated DEV profile and synthetic records; do not enter actual Stable data. Tablet target is 1097×634 CSS pixels. For the printed-receipt check, use the existing shop printer and a synthetic DEV order; do not take or record a real payment. Do not scan the merchant QR to send money.
+
+Prerequisites: confirm DEV v16.5.10-dev.2.2.24; sign in once as Owner and once as Attendant; have the approved merchant QR image available; have the printer ready for item 6. Record Pass/Fail/Not tested per item. For a failure, include screen, expected/actual result, launch mode, viewport/orientation, and a screenshot or short recording. Avoid capturing PINs or QR contents in failure evidence.
+
+1. **Compact consumables summary.** On New Order, inspect an unmodified standard load and then a customized individual load. Expected: detergent uses 🧴 and fabcon 🌸, each shows the short product name on its own readable line; all-load and individual-load summaries are compact. Inventory product names and selections remain full names.
+2. **Cash Received default.** In owner Settings → Payments, select Zero, reload New Order, and check the initial cash field is 0 and no payment is recorded before confirmation. Select Exact amount due and confirm the field prefills the current amount due; edit tender to an excess amount and verify change. Payment appears only after the existing confirmation. Confirm the setting persists.
+3. **Pinch-to-zoom.** On normal New Order and Transactions screens, try a two-finger pinch while scrolling/tapping; page zoom should be suppressed where Chrome permits. Open a GCash proof image and merchant QR image, then pinch each; the image should zoom. Confirm normal one-finger scrolling and keyboard use still work. Android/Chrome accessibility gestures may impose exceptions.
+4. **Merchant GCash QR.** As Owner, open Settings → Payments: upload, preview, replace, then remove a test image; configure the approved merchant QR again. Go offline and show it from a GCash payment flow. Sign in as Attendant and confirm the QR can be displayed but Settings cannot upload, replace, or remove it. Do not initiate a transfer. Merchant QR is device-local IndexedDB data and is not included in JSON backup.
+5. **Duplicate customer names.** In Customers, enter a name matching an existing record after case/space normalization. Expected: matching contact and address appear; selecting the match opens that existing record. Repeat in New Order and select the existing customer. Then confirm the explicit separate-customer action and verify a distinct record is created without merging or changing the original.
+6. **Receipt amount formatting — one actual print required.** Create one synthetic DEV Cash order whose receipt includes Cash Received and Change (for example, a PHP 300 order with PHP 500 tender). Inspect preview, then print that receipt once. Expected: monetary amounts remain on one line and labels/status wrap separately; printed values show due/applied amount, cash received, and change correctly. The receipt preview alone does not pass this check.
+7. **Transaction details cue.** In Transactions, inspect populated Cards and List views. Expected: the subtle details affordance is visible, tapping the row/order opens transaction details, and primary/overflow actions continue to work.
+8. **Basic inventory stock list.** At tablet landscape, inspect product name, available quantity/unit, stock status, and actions. Filter All, Detergent, Fabcon, and a configured custom category; confirm rows update without changing stock. Confirm the list stays aligned at 1097×634 and remains usable on the owner's phone.
+
+This is a focused retest; do not repeat previously accepted phone navigation, Settings rail, Cards/List preference persistence, payment workflows, offline printing, or Printer Bridge tests unless one of these changes exposes a regression.
 
 ## Owner-reported .19 acceptance results and Gate 4 disposition — 2026-12-15
 

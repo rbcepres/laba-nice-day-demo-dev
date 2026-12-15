@@ -1,5 +1,13 @@
 # LND Project Handover
 
+## Active DEV correction checkpoint — 2026-12-16
+
+Work only in `/Users/rcepres/LND/laba-nice-day-demo-dev`. DEV .24 is published at commit `33930a0aba165d612305d83265b8627b55e29a46`; Pages deployment `8581014721` succeeded and live app/cache versions match .24. DEV URL: https://rbcepres.github.io/laba-nice-day-demo-dev/. Published .23 (`d470fd7bd550ef93b08d72c15466e0f7853dfcc6`) is the immediate DEV rollback target. Stable v16.5.10 remains production baseline (`1a4a28492fe1844cde81508b27884d87d8bc597f`) at the owner-approved production domain. No Stable deployment, DNS, or production-domain changes were made.
+
+Final one-worker regression covers 105 cases: 96 retained plus 9 new. Runner status passed with 102 first-attempt passes and 3 transient setup/auth flakes passing on retry; four initial timeout cases passed in isolation. Synthetic data, local port 4174. See `ACCEPTANCE.md` for the separate timeout note and `OWNER_DEVICE_ACCEPTANCE.md` for the focused physical retest. Do not treat automation as physical acceptance.
+
+For .24, v24.js/v24.css extend the existing static PWA and inventory/receipt/customer workflows. Merchant QR is stored in device-local IndexedDB and is not included in JSON backups; GCash proof images retain their separately accepted backup limitation. Browser-level pinch suppression is best effort and must preserve image zoom and accessibility gestures. No persistence architecture, financial semantics, Printer Bridge, or product identity changes are intended.
+
 ## Accepted production baseline and MVP closure — 2026-12-15
 
 LND MVP is **100% complete; all six gates are closed**.
@@ -115,3 +123,9 @@ DEV .23 is published. Physical M1–M4 plus Customers acceptance remains pending
 Custom-domain migration to `lnd.rbcepres.com` is a mandatory production gate before actual shop operations. Ownership is verified and Stable Pages is configured on legacy `main`/root. Generated CNAME-only commit `b7aef408cbc1e680aa85cef9e239a09225793a6b` is based on Stable v16.5.10 commit `1a4a28492fe1844cde81508b27884d87d8bc597f`; Pages build `1467211246` succeeded. The owner-saved CNAME resolves, but TLS hostname validation fails and HTTPS enforcement remains off. Further domain changes are paused pending separate approval. Read `CUSTOM_DOMAIN_MIGRATION.md` for origin/storage implications, settings preservation, PWA/offline/Printer Bridge checks, and rollback. Keep counter operations paused until custom-origin HTTPS and acceptance pass. Check for Updates/service-worker lifecycle work remains queued after .23.
 
 Current progress: M1–M4 code/automated work is complete, but physical acceptance is pending. .23 Customers UI/layout acceptance should be combined with the outstanding owner session. Post-MVP effort and owner wait estimates are in `DEVELOPMENT_STATUS.md` and `ROADMAP.md`.
+
+## Custom-domain update — 2026-12-15
+
+This supersedes older certificate-pending statements above. Stable Pages now reports `lnd.rbcepres.com`, built, HTTPS enforced. TLS `/` returned 200; manifest, worker, and icons returned 200. Stable remains v16.5.10/cache `lnd-demo-v16.5.10`; old GitHub Pages URL redirects through to HTTPS. DEV remains `.23` at its original URL/cache. Headless Chrome runtime acceptance stalled, so worker control, offline reload, installability, and browser-level origin isolation remain open. Owner prefers a fresh production PWA with settings configured separately; retain the old PWA/data until physical acceptance. The intended hostname is `lnd.rbcepres.com` (not `lnd.cepres.com`). No app, DNS, or Pages settings were changed by this verification. See `CUSTOM_DOMAIN_MIGRATION.md` for evidence and remaining acceptance.
+
+Owner accepted custom-domain infrastructure verification only. Keep browser runtime and physical acceptance open. Sequence new-origin physical checks after DEV .23 acceptance and separately approved Stable v16.5.11 promotion. Preserve the old PWA and its local data until the new installation passes. No further Stable promotion or feature expansion is authorized at this time.

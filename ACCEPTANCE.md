@@ -1,5 +1,21 @@
 # LND Acceptance Record
 
+## .23 physical acceptance and .24 DEV publication — 2026-12-16
+
+Owner reports physical acceptance of DEV .23 complete, with all checklist items passing except the eight items approved for correction in .24: compact consumables summaries; configurable initial cash received; pinch behavior; merchant GCash QR controls/attendant display; duplicate-name detection; receipt amount-column wrapping; transaction-details affordance; and Basic inventory stock-list presentation. This records the owner's .23 result; it does not imply the changes below have been physically accepted.
+
+Published DEV commit: `33930a0aba165d612305d83265b8627b55e29a46`, v16.5.10-dev.2.2.24, based on .23 (`d470fd7bd550ef93b08d72c15466e0f7853dfcc6`). GitHub Pages deployment `8581014721` succeeded; deployment status is `success` at `https://rbcepres.github.io/laba-nice-day-demo-dev/`. Live app, service-worker cache, manifest, `v24.js`, and `v24.css` returned HTTP 200; app and cache markers both report .24. The local runner covered 105 tests (96 retained plus 9 new): 102 passed on first attempt and 3 passed on retry after browser setup/auth timeouts. The four timeout cases in the initial no-retry run were separately rerun and passed 4/4. Synthetic data, isolated contexts, dedicated port 4174. Evidence/screenshots: `artifacts/tablet-ux/v16.5.10-dev.2.2.24/final-retry/`.
+
+### Automated run environment note — not application failures
+
+The first consolidated run had four timeouts during browser/page setup or an unstable UI click; all four cases passed in a focused rerun. A second consolidated run passed 102 on the first attempt and three cases only after retrying transient auth/page setup delays. Final runner status was passed with zero final failures. No `.24` product assertion failed in the final run. Retain the timeout traces separately from application acceptance failures.
+
+Targeted coverage checks compact summaries without renaming products; zero/exact Cash Received defaults and no payment before confirmation; merchant QR owner controls, attendant display, IndexedDB persistence/offline availability; normalized duplicate-name matching and explicit separate creation; pinch suppression with image zoom exception; Basic stock filters and responsive layout; Cards/List details cue; receipt monetary-column geometry; retained financial, inventory, offline, service-worker, backup, and workflow regressions. Screenshots include populated New Order, Cards, List, Details, receipt, QR settings, and Basic inventory at tablet/phone viewports.
+
+Focused owner retest for .24 only: verify all-load and per-load compact names/icons; Cash Received Zero and Exact preference including confirmation; owner upload/preview/replace/remove merchant QR and attendant display offline; same-name customer selection and explicit distinct-customer confirmation in Customers and New Order; receipt amount alignment in preview and printed receipt; details affordance in Cards and List; Basic inventory filters, stock quantities/status/actions on the Infinix tablet and phone. Existing physical passes for .23 remain accepted unless one of these changes affects that workflow. QR image remains outside JSON backup, available only on the device through IndexedDB; this limitation is accepted for MVP. Browser pinch suppression is best-effort and cannot override all OS/browser accessibility gestures.
+
+Candidate `.24` is published to DEV. Its physical retest remains open; do not infer physical acceptance from Playwright. Preserve .23 as immediate rollback. No Stable promotion is authorized.
+
 ## MVP closure — 2026-12-15
 
 **MVP completion: 100%. All six gates are closed.** Accepted production baseline: Stable LND v16.5.10, source/Pages commit 1a4a28492fe1844cde81508b27884d87d8bc597f, GitHub Pages deployment 8553823134, existing production URL https://rbcepres.github.io/laba-nice-day-demo/.
@@ -178,6 +194,14 @@ Owner actions: physical acceptance of published .20 and review of the inventory 
 - Tablet and phone screenshots: `artifacts/tablet-ux/v16.5.10-dev.2.2.23/customers/`.
 - Custom-domain assessment/runbook: `CUSTOM_DOMAIN_MIGRATION.md`. Stable Pages custom domain is set and verified; owner-created CNAME resolves at authoritative/public DNS, but HTTPS enforcement is off and TLS hostname validation currently fails. Further DNS/domain changes are paused per the latest owner instruction pending separate approval.
 - M1–M4 physical acceptance remains owner-pending; perform the .23 Customers workflow/layout check in `OWNER_DEVICE_ACCEPTANCE.md`. Stable app/cache remain v16.5.10.
+
+## Stable custom-origin verification — 2026-12-15
+
+- Pages API reports `lnd.rbcepres.com`, `status=built`, `https_enforced=true`. Live TLS and GET checks returned 200 for the app shell, manifest, service worker, and 192/512 icons. Stable version/cache: `v16.5.10` / `lnd-demo-v16.5.10`.
+- Manifest: `start_url: ./`, `scope: ./`, `display: standalone`. Old GitHub Pages Stable URL redirects to the custom origin; the completed chain ends at HTTPS 200. DEV remains at its existing origin, version/cache `.23`.
+- Not verified: service-worker runtime control, offline reload, PWA installation/standalone launch, and browser-level DEV/Stable storage isolation. Two bounded headless Chrome attempts stalled before producing browser results. Physical tablet acceptance remains necessary; automated HTTP results do not replace it.
+- Owner prefers a fresh custom-origin PWA and separate settings configuration, without importing synthetic transactions. Retain the existing PWA and its data until new-origin physical acceptance passes. Intended host is `lnd.rbcepres.com`; `lnd.cepres.com` is not the Pages-configured name.
+- Owner accepts infrastructure verification only; browser runtime and physical acceptance remain open. Perform new-origin physical acceptance only after DEV .23 acceptance and separately approved Stable v16.5.11 promotion. Preserve the old PWA and browser-local data until the new installation passes. No current authorization for Stable promotion or feature expansion.
 
 ### Candidate source reference
 

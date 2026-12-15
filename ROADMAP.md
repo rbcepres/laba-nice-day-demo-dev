@@ -8,6 +8,12 @@ Gate 4 exceptions are retained explicitly: Cash drawer activation on Cash and no
 
 Roadmap entries distinguish owner-approved work from proposed items; this document does not itself authorize implementation. Estimates are planning ranges and are not commitments. The next Stable iteration should prioritize the approved UX corrections; the custom-domain migration is a mandatory production-origin gate before actual shop operations and still requires separate cutover approval.
 
+## DEV .24 physical-acceptance corrections — 2026-12-16
+
+The owner approved eight focused corrections after physical review of .23. They are implemented in a local .24 candidate and do not expand the feature roadmap: compact detergent/fabcon summaries; owner setting for Zero vs Exact initial Cash Received; best-effort pinch suppression outside images; owner-managed/offline merchant GCash QR with attendant display; normalized duplicate-name warning and explicit distinct-customer creation; non-wrapping receipt amount columns; transaction-details affordance; and a compact filterable Basic inventory stock list. Full inventory names and data, payment semantics, proof-image behavior, and Advanced mode remain preserved.
+
+Automated coverage retains the .23 96-test suite and adds 9 focused tests (105 total). The consolidated run completed successfully with 3 browser setup/auth flakes passing on retry; the initial four timeout cases independently passed 4/4. Physical retest is pending and is limited to changed behavior. DEV .24 is published at commit `33930a0aba165d612305d83265b8627b55e29a46`, Pages deployment `8581014721` succeeded; .23 remains the immediate rollback target. Stable v16.5.10 remains unchanged. “Check for Updates” and service-worker lifecycle improvements remain deferred.
+
 ## Proposed milestones
 
 ### P0 — Immediate post-production UX corrections
