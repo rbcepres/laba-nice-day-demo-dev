@@ -1,13 +1,15 @@
 # LND Acceptance Record
 
-## Gate 6 — Stable v16.5.10 published; owner smoke test pending
+## MVP closure — 2026-12-15
 
-- Stable commit: 1a4a28492fe1844cde81508b27884d87d8bc597f on main; remote main matches.
-- GitHub Pages deployment 8553823134 succeeded at the existing production URL.
-- Live app returned HTTP 200 and displays v16.5.10. Live service worker returned HTTP 200 with cache lnd-demo-v16.5.10.
-- Manifest returned HTTP 200 with standalone display and relative start_url/scope. An isolated headless context registered the live service worker and passed an offline reload.
-- Gate 6 stays open until the owner confirms the production smoke checks in OWNER_DEVICE_ACCEPTANCE.md.
+**MVP completion: 100%. All six gates are closed.** Accepted production baseline: Stable LND v16.5.10, source/Pages commit 1a4a28492fe1844cde81508b27884d87d8bc597f, GitHub Pages deployment 8553823134, existing production URL https://rbcepres.github.io/laba-nice-day-demo/.
 
+- Gates 1–3: core workflows, workflow improvements and owner monitoring complete.
+- Gate 4: owner-reported tablet and hardware acceptance complete, transport accepted. Physical cash-drawer-on-Cash and no-drawer-on-GCash tests remain explicit owner-approved exceptions: not tested and not passes. Any remediation is deferred; attendant has physical keys.
+- Gate 5: owner verified an off-device JSON backup and approved promotion; Stable app and service-worker cache versions match.
+- Gate 6: owner production smoke PASS for launch/version, existing records/payments/settings/reports, offline reload with records intact, and reconnect without loss or duplication.
+
+Stable app version is v16.5.10; service-worker cache is lnd-demo-v16.5.10. The Gate 6 owner evidence is recorded in this acceptance record and the project handover. The detailed release provenance and preserved rollback target are in RELEASE_READINESS.md.
 
 ## Gate 4 closure — owner physical acceptance and exceptions — 2026-12-15
 
@@ -21,7 +23,7 @@ Owner-approved exceptions — **deferred, not PASS**:
 - No-drawer behavior for GCash-only payment was not tested; deferred by owner. Attendant has physical drawer keys.
 - Any remediation resulting from these two unperformed tests is also deferred.
 
-Gate 4 is **CLOSED with the two owner-approved exceptions recorded above**. Do not infer that drawer behavior was physically tested. Do not repeat accepted checks. Gate 4 is closed. Gate 5 is closed after owner backup confirmation and approval; Gate 6 remains open pending production smoke results. See OWNER_DEVICE_ACCEPTANCE.md for captured diagnostic detail.
+Gate 4 is **CLOSED with the two owner-approved exceptions recorded above**. Do not infer that drawer behavior was physically tested. Do not repeat accepted checks. All six MVP gates are now closed.
 
 ## Current DEV release
 
@@ -65,16 +67,16 @@ Gate 4 is **CLOSED with the two owner-approved exceptions recorded above**. Do n
 | No cash drawer activation for GCash-only payment | Owner-approved exception: deferred, not tested/pass; attendant has physical drawer keys |
 | Negotiated MTU, effective job chunk, acknowledged write mode | PASS — MTU 240; 237-byte chunks; successful write callbacks |
 
-The owner-confirmed checks do not need to be repeated unless a later change or defect affects them. Because the tablet-only result was supplied as an aggregate, this record does not infer individual outcomes for Amend Order, mixed-payment reconciliation, keyboard, or other checklist substeps. The exact remaining physical checks are in `OWNER_DEVICE_ACCEPTANCE.md`.
+The owner-confirmed checks do not need to be repeated unless a later change or defect affects them. Because the tablet-only result was supplied as an aggregate, this record does not infer individual outcomes for Amend Order, mixed-payment reconciliation, keyboard, or other checklist substeps. The owner checklist preserves historical procedures and records the completed production smoke; no MVP acceptance action remains open.
 
 
 Prior automated financial, restore, backup, responsive emulation, and upgrade/rollback tests are not being repeated manually here. Hardware commands and mocked Printer Bridge endpoints do not constitute physical printing acceptance.
 
-Use `OWNER_DEVICE_ACCEPTANCE.md` for only the outstanding owner actions. It contains exact read-only transport diagnostics and separates drawer confirmation from checks already accepted.
+OWNER_DEVICE_ACCEPTANCE.md preserves the acceptance procedures and owner results. No further MVP smoke test is outstanding.
 
 ## Release disposition
 
-Gate 4 is closed with explicit owner-approved drawer-test exceptions, not passes. Stable v16.5.10 is now published; Gate 6 remains open until owner production smoke results are confirmed.
+All six MVP gates are closed. Stable v16.5.10 is the accepted production baseline. Gate 4 drawer tests remain owner-approved exceptions, not passes.
 
 
 ## .17 physical review findings and .18 retest

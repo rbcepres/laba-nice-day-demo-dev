@@ -81,13 +81,13 @@ Failures and evidence:
 ```
 
 
-## C. Stable production smoke check — owner confirmation required to close Gate 6
+## C. Stable production smoke check — owner-confirmed PASS; Gate 6 closed
 
-No drawer test or deferred feature test is required. Avoid creating or changing real transactions.
+Owner confirms all four checks below PASS. No drawer test or deferred feature test was performed or is implied. Avoid creating or changing real transactions.
 
-1. Open the existing installed LND icon at the current Stable URL. Confirm the app opens and visibly shows v16.5.10. Do not uninstall, clear data, or reinstall.
-2. Open a known existing customer and transaction in read-only view. Confirm the expected records, payment history, settings and locally available report remain accessible. Do not edit or save them.
-3. With the app already loaded, enable Airplane mode and reopen/reload LND. Confirm it opens offline and the same local records remain visible. Reconnect and confirm no records were lost or duplicated.
-4. Report Pass / Fail for launch/version, record access, offline reload and reconnect. Include only non-sensitive diagnostic details; do not send customer information or screenshots containing business data.
+1. Launch and version confirmation: PASS — existing installed LND opens and shows v16.5.10. No uninstall, data clear or reinstall was required.
+2. Existing records, payments, settings and reports: PASS — owner confirmed they remain accessible.
+3. Offline reload with records intact: PASS.
+4. Reconnect without lost or duplicated records: PASS. No customer data or screenshots were required.
 
-Gate 6 stays open until the owner reports these production smoke results. The headless offline check confirms service-worker behavior but does not substitute for this existing-device/data check.
+Gate 6 is CLOSED based on the owner’s physical-device and existing-record smoke confirmation. The separate headless check remains supplementary evidence.
