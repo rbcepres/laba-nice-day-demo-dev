@@ -29,4 +29,4 @@ The owner verified an off-device JSON backup before deployment. For future relea
 
 ## Post-MVP work
 
-No post-MVP implementation is authorized by acceptance of this baseline. The proposed milestones, dependencies, effort ranges and acceptance criteria are in ROADMAP.md. P0 next-iteration priorities are the approved landscape UX corrections and the custom-domain/data-migration/isolation plan. DNS or origin changes require separate approval.
+No post-MVP implementation or production deployment is authorized by acceptance of this baseline. The proposed milestones, dependencies, effort ranges and acceptance criteria are in ROADMAP.md. The customer tab improvements are prepared in a local .23 candidate awaiting DEV approval. The `lnd.rbcepres.com` custom-domain cutover is mandatory before actual shop operations but still requires separate approval. Its technical assessment, origin data/settings migration choice, Pages/DNS/HTTPS/PWA/Printer Bridge verification and rollback procedure are in `CUSTOM_DOMAIN_MIGRATION.md`. No DNS or origin change has been made.

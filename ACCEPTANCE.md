@@ -169,6 +169,16 @@ Owner actions: physical acceptance of published .20 and review of the inventory 
 - Pages source commit `99ed1fc84692561017e9deedf733df0118037311` was published by successful Pages workflow run `49482653773` (build, report-build-status and deploy jobs succeeded). The live DEV URL returned HTTP 200 and served application version `v16.5.10-dev.2.2.22` with cache `lnd-demo-dev-v16.5.10-dev.2.2.22`. The deployed commit is a fast-forward descendant of rollback commit .20 `0a0e97bc4a9a1efb355485d294b68c26e89a8c6e`.
 - Physical acceptance remains outstanding; automated tests do not infer device acceptance. No Stable source or deployment was changed.
 
+## .23 Customers and custom-domain readiness — 2026-12-15
+
+- Local candidate: v16.5.10-dev.2.2.23; app/package/backup version markers agree, and service-worker cache is `lnd-demo-dev-v16.5.10-dev.2.2.23`. Parent .22 remains the published DEV rollback target. Candidate is not published.
+- Customers tab now supports owner/manager Add Customer, required name/contact validation, normalized contact duplicate detection, optional address, and Customer Type only while Establishment Support is enabled. New records use existing customer shape (`visits: 0`, `spend: 0`), audit creation, save to existing browser state, appear in Customers immediately, and are selectable in New Order. Existing edit flow now uses an in-scope HTML escape helper; table fields are rendered escaped.
+- Customers layout uses available width at 1097×634 while preserving search, actions and a horizontally contained mobile table at 390×844.
+- Five new targeted customer tests passed 5/5, including attendant permission denial. Full suite passed **96/96** in about 1.3 minutes, one headless worker, synthetic data, isolated contexts and port 4174. Three pre-existing backup/service-worker/upgrade tests initially had stale .22 expectations; after changing expectations to .23, those three passed 3/3 and the final full suite passed 96/96. First-run failure evidence remains under the earlier `.23-final` artifact folder; final JSON, screenshots and output are under `artifacts/tablet-ux/v16.5.10-dev.2.2.23-final-consolidated/`.
+- Tablet and phone screenshots: `artifacts/tablet-ux/v16.5.10-dev.2.2.23-final-consolidated/customers/`.
+- Custom-domain assessment/runbook: `CUSTOM_DOMAIN_MIGRATION.md`. Stable Pages currently uses legacy `main`/root with no custom domain; `lnd.rbcepres.com` currently returns NXDOMAIN. No DNS, Pages custom-domain setting, Stable source, or deployment was changed. Custom domain is a mandatory pre-shop-operation gate, not yet approved for execution.
+- M1–M4 physical acceptance remains owner-pending; add the .23 Customers workflow/layout check in `OWNER_DEVICE_ACCEPTANCE.md`. Keep .22 as published DEV rollback target and Stable v16.5.10 unchanged.
+
 ### Candidate source reference
 
 Implementation commit: `53c5db40197436ca981840b54fdd44d08509c68a` on `feature/stable-v16.5.11-m1-m3`. Not pushed, published, or physically accepted.

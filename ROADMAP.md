@@ -6,7 +6,7 @@ MVP completion is **100%: all six gates are closed**. Accepted production baseli
 
 Gate 4 exceptions are retained explicitly: Cash drawer activation on Cash and non-activation on GCash-only were not physically tested and are not passes. The owner deferred both tests and any remediation; the attendant has physical keys. Transport acceptance passed at negotiated MTU 240, 237-byte acknowledged chunks, and successful write callbacks. Gate 6 owner smoke passed for launch/version, records/payments/settings/reports, offline reload and reconnect integrity.
 
-Roadmap entries distinguish owner-approved work from proposed items; this document does not itself authorize implementation. Estimates are planning ranges and are not commitments. The next Stable iteration should prioritize the already approved UX corrections and custom-domain migration after physical acceptance and separate release approval.
+Roadmap entries distinguish owner-approved work from proposed items; this document does not itself authorize implementation. Estimates are planning ranges and are not commitments. The next Stable iteration should prioritize the approved UX corrections; the custom-domain migration is a mandatory production-origin gate before actual shop operations and still requires separate cutover approval.
 
 ## Proposed milestones
 
@@ -22,13 +22,13 @@ Roadmap entries distinguish owner-approved work from proposed items; this docume
 
 ### P0 — Custom domain and browser-origin migration for the next Stable iteration
 
-**Scope:** Evaluate and, after a separately approved cutover, migrate Stable to lnd.rbcepres.com. Preserve the existing GitHub Pages URL until migration acceptance. Plan data export/import across origins and enforce DEV/Stable storage and service-worker isolation.
+**Scope:** After separate owner approval and physical acceptance, migrate Stable to lnd.rbcepres.com before actual shop operations. Preserve the existing GitHub Pages URL as the rollback route. Choose fresh production data versus full backup import or manual settings re-entry; browser origin changes do not migrate data. The new origin provides DEV/Stable browser storage and service-worker separation.
 
-**Estimate:** 5–10 engineer-days for migration tooling, rehearsal and cutover preparation, plus 1–2 days owner/device acceptance. DNS/hosting work and any additional effort depend on domain access and GitHub Pages feasibility.
+**Estimate:** 2–4 active engineering hours for the planned Pages/DNS/HTTPS cutover and deployment verification, plus 0.5–1 owner hour for DNS/PWA configuration and 1–2 physical hours for PWA/offline/Printer Bridge acceptance. DNS/certificate propagation may take up to 24 hours of non-active elapsed time. Migration tooling is not included or presently planned because no actual Stable business records exist; if a settings-only transfer is required, re-enter settings manually or use full-state import after accepting its test records.
 
-**Dependencies:** UX P0 baseline; owner confirms DNS access and approves the cutover. Rehearse with synthetic data first. Before live migration, provide a verified backup and a validated export/import and rollback procedure. Browser-local records do not follow a changed origin automatically. Include IndexedDB proof images in the migration plan even though they are excluded from the accepted MVP JSON backup.
+**Dependencies:** .23 candidate and physical acceptance; owner confirms DNS-zone access and explicitly approves Pages/DNS cutover. Stable Pages is currently `main`/root. Verify the domain at GitHub before associating it; Pages custom-domain setting creates a root `CNAME` commit and deployment. Browser-local records do not follow a changed origin automatically. Document a verified backup and settings/data choice. Include the existing IndexedDB proof-image backup limitation in any full-state transfer decision.
 
-**Acceptance:** Synthetic rehearsal preserves orders, payments, customers, settings, inventory, audit/history data, printing configuration and proof images; import is validated before replacement; rollback is demonstrated; Stable URL and PWA installation are verified; offline operation and Printer Bridge communication pass; DEV and Stable no longer share storage or service-worker cleanup effects. DNS/custom-hostname changes remain unauthorized until a separate release approval.
+**Acceptance:** DNS and HTTPS validate; Stable app/version, root-relative manifest and service-worker scope, PWA standalone install, offline operation, and Printer Bridge communication pass on the production origin; chosen data/settings state is verified; rollback to the existing URL is demonstrated without clearing either origin's data. DEV and Stable no longer share origin storage/service-worker effects. Actual shop use remains blocked until owner accepts the cutover. DNS/custom-hostname changes remain unauthorized until separate release approval.
 
 ### P1 — Counter workflow and receipt clarity
 
@@ -101,7 +101,7 @@ Customer history, sales export, expenses/profitability, broader inventory, notif
 - The browser-local MVP has no server-side authentication or cloud synchronization. DEV/Stable use separate browser profiles/devices as the temporary workaround.
 - JSON backup omits GCash proof images in IndexedDB; accepted for MVP, with full image backup/recovery required in future planning.
 - Native Android keyboard size/mode remains an owner-attributed device limitation. No custom keypad or Screen Wake Lock is approved.
-- Custom-domain, DNS, storage, service-worker and infrastructure changes are not approved for implementation by this roadmap.
+- Custom-domain migration assessment and runbook are prepared. DNS, Pages, PWA-origin, storage, or service-worker changes remain unexecuted and require separate approval. Backend infrastructure remains deferred.
 
 
 ## Approved post-MVP work — Stable v16.5.11 candidate scope
@@ -144,7 +144,7 @@ The following bullets document the historical .20 audit. The current approved im
 ### New approved/deferred items recorded during M4
 
 - **Contained v16.5.11 setting:** Establishment support is configurable and defaults OFF. Current DEV implementation only has an order customer-type control and stored customer `type`; there is no separate establishment-specific Customers-page field/filter. The toggle hides the order selector while retaining records and associations. Verify owner-only access and persistence in automated acceptance.
-- **Next counter-usability iteration (deferred):** Add Customer directly from Customers; use landscape horizontal space more effectively on Customers. These remain deferred beyond .22.
+- **Next counter-usability iteration (implemented in .23 candidate):** Add Customer directly from Customers; use landscape horizontal space more effectively on Customers. These changes are local, tested, and awaiting DEV publication approval.
 - **M4 trigger rule (approved):** Operations Tracking OFF → successful confirmation; ON → relevant consumption-stage start independent of machine assignment; automatic deduction OFF → manual movements only. No separate stage action was added when tracking is disabled.
 
 Stable promotion remains unapproved. After .22 publication, proceed through one consolidated physical acceptance session and then M5/M6; no Stable deployment is authorized by this roadmap entry.
@@ -164,3 +164,11 @@ The owner-approved .22 correction closes the Dot detergent-shortage recovery def
 ### .21 local checkpoint
 
 Final .21 application implementation commit `53c5db40197436ca981840b54fdd44d08509c68a` remains the pre-.22 history. The .22 inventory-stage correction is published to DEV as Pages source commit `99ed1fc84692561017e9deedf733df0118037311` (successful run `49482653773`); DEV serves .22. M4 remains open for consolidated physical acceptance. Stable remains v16.5.10 and was not deployed.
+
+## .23 customer workflow and custom-domain production gate — 2026-12-15
+
+Add Customer from the Customers tab and landscape space use are implemented in local .23. Automated create/validation/duplicate/establishment/New Order availability and 1097×634/390×844 layout checks pass; the consolidated suite passes 96/96 (zero skipped, flaky, or unexpected results). .22 stays the published rollback target while .23 awaits DEV publication approval.
+
+`lnd.rbcepres.com` is now mandatory before actual shop operations. This does not authorize cutover. Read-only checks found Stable Pages on legacy `main`/root with no custom domain; DNS currently returns NXDOMAIN for the target. The prepared cutover/data/HTTPS/PWA/Printer Bridge/rollback plan is `CUSTOM_DOMAIN_MIGRATION.md`. No DNS, Stable Pages, or Stable application change occurred. After the .23 DEV candidate and owner physical acceptance, the next release path must include approved custom-domain migration and acceptance before actual operations. Check for Updates and service-worker lifecycle improvements remain subsequent pipeline work.
+
+Remaining effort (active AI-assisted time, excluding owner wait): .23 DEV approval and publish verification 0.5–1 h; consolidated physical acceptance of affected M1–M4 and customer flows 1–2 h. Future custom-domain cutover is estimated at 2–4 engineering hours plus 0.5–1 owner hour for DNS/PWA setup, up to 24 h non-active DNS/certificate propagation, and 1–2 physical hours for new-origin PWA/offline/Printer Bridge acceptance. These estimates do not authorize either publication or cutover.
