@@ -62,6 +62,14 @@ The old-origin data remains on the old origin until separately removed. Keep the
 5. If app code also changed during the release, deploy the prior Stable source commit through the documented promotion/rollback process. Code rollback does not migrate or revert either origin's browser-local data.
 6. Keep both origins' local data/backups until the owner resolves which set is authoritative. Never clear browser storage as a rollback step.
 
-This migration remains a production release gate. DNS, Pages settings, custom-domain deployment, and Stable publication are not authorized by this plan.
+## Latest migration checkpoint — 2026-12-15
+
+- Owner confirmed GitHub ownership verification is complete. The verification TXT `_github-pages-challenge-rbcepres.lnd.rbcepres.com` is visible from both Cloudflare authoritative nameservers and Google DNS.
+- Stable Pages configuration remains `cname: null`, legacy `main`/root, HTTPS enforced. Stable `main` is still commit `1a4a28492fe1844cde81508b27884d87d8bc597f`; live application and service-worker cache remain v16.5.10.
+- Attempted the owner-authorized Pages custom-domain setting using the authenticated `rbcepres` GitHub CLI account. GitHub returned HTTP 403 `Resource not accessible by personal access token`. No Pages setting, Stable commit, or deployment changed. Do not refresh or replace authentication in this task.
+- The prepared Cloudflare CNAME is still absent from public DNS. It is **not yet safe to save** because Stable Pages has not claimed/configured the hostname. Owner action: in the Stable repository **Settings → Pages**, set custom domain `lnd.rbcepres.com` while retaining `main` and `/`; GitHub should create the root `CNAME` commit and start its Pages build. Once this is visible, recheck Pages state and notify the owner that the Cloudflare CNAME may be saved.
+- This owner-authorized domain configuration is not approval to change application source, migrate browser data, alter DEV, or promote a new Stable application version. Preserve the current Stable app/cache version while verifying the generated Pages commit/build.
+
+The custom-domain migration remains a pre-shop production release gate. The owner authorized the domain verification, Stable Pages association, and subsequent DNS verification sequence. Actual CNAME creation remains owner-controlled; application changes, data migration, and any other Stable release still require their applicable explicit approval.
 
 References: [GitHub Pages custom-domain setup](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site), [GitHub Pages HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https), [MDN localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage), [MDN service workers](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration), [Chrome Local Network Access](https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access).
