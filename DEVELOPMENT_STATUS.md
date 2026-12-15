@@ -75,6 +75,8 @@ GitHub Actions checks for the known .20 source and Pages-source commits returned
 - The owner-created CNAME `lnd -> rbcepres.github.io` is visible at Cloudflare authoritative nameservers and Google/Cloudflare public resolvers. Keep the verification TXT record.
 - Stable Pages still reports `https_enforced: false`. HTTPS requests to the custom host fail certificate hostname validation. Do not use the custom origin or resume migration until the certificate is provisioned and HTTPS is enabled. Further DNS/custom-domain changes are paused pending separate owner approval.
 - After HTTPS is ready, verify custom-origin assets, manifest, root service-worker scope, PWA launch, isolated browser storage, offline behavior, and Printer Bridge. Avoid counter use until custom-origin acceptance passes.
+- Static probes with TLS verification bypassed for diagnosis returned 200 for the app shell, manifest, service worker and two icons; the manifest has relative start/scope and standalone display. This is not trusted-origin acceptance. Isolated Chromium acceptance did not complete because the sandbox launch failed and an escalated bounded retry stalled. Offline runtime, service-worker registration, installability and automated browser origin-isolation remain unverified.
+- Certificate was checked twice about one minute apart and remains unready. No recurring watch automation is available in this session. The GitHub CLI token lacks Pages write permission; after GitHub provisions a valid certificate, the owner may need to enable **Enforce HTTPS** manually. Further domain/HTTPS changes remain paused pending separate owner approval.
 
 ### .21 final automated verification and candidate provenance
 
