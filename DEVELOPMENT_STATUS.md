@@ -1,6 +1,10 @@
 # LND Development Status
 
-## Current release — DEV .25 accepted; Stable .11 promotion preflight
+## Latest checkpoint — 2026-12-16
+
+Stable v16.5.11 remains unchanged; production physical acceptance is pending. DEV .25 is the latest owner-accepted physical candidate. Local, unpublished DEV candidate .27 has passed the consolidated 129/129 automated suite; owner physical acceptance remains pending. Earlier release-preflight entries below are historical.
+
+## Historical release record — DEV .25 accepted; Stable .11 promotion preflight (superseded by current checkpoint)
 
 - DEV v16.5.10-dev.2.2.25 is live at https://rbcepres.github.io/laba-nice-day-demo-dev/.
 - Published source commit: `2b4d244eda9079bf4ebc910f88bbb409a33f0f72`; Pages workflow `49691340726` completed successfully and latest Pages build is `built` for the same commit.
@@ -144,3 +148,59 @@ Final focused .25 acceptance passed **6/6**. Final consolidated Playwright passe
 Local candidate: .25 app/package/cache markers agree (`v16.5.10-dev.2.2.25`, `lnd-demo-dev-v16.5.10-dev.2.2.25`) and service-worker assets include v25.js/v25.css. .24 source commit `33930a0aba165d612305d83265b8627b55e29a46` remains rollback target. No deployment has occurred. Physical .25 retest is still required after owner-approved publication; Stable remains v16.5.10.
 
 Exact .25 implementation candidate commit: `fbdf7d29a2b839af65e6aba477826afc3b1edf63` on `feature/stable-v16.5.11-m1-m3`. It is local only; no push or Pages deployment. This is the commit to review for DEV publication approval. Published .24 remains rollback commit `33930a0aba165d612305d83265b8627b55e29a46`.
+
+## Stable v16.5.11 production baseline and v16.5.12 DEV checkpoint — 2026-12-16
+
+Stable v16.5.11 promotion is complete from approved commit `8495c3e58cd8fe8e9dd8bbb6cf05bf9386c723bd`. Pages deployment `49705848140` succeeded. The production custom origin `https://lnd.rbcepres.com/` serves application v16.5.11 and cache `lnd-demo-v16.5.11`; manifest/assets return successfully, the service worker controls the page, offline reload works, and an ephemeral browser check confirmed origin storage isolation from DEV. No Stable code or settings have been changed since this deployment. Production physical acceptance remains open; no physical pass is inferred.
+
+The v16.5.12 DEV branch is `feature/stable-v16.5.12-m1-m3`, rooted at `398047f` before these uncommitted changes, based on owner-accepted/published DEV .25 `2b4d244eda9079bf4ebc910f88bbb409a33f0f72`. Stable .11 remains the production baseline. Local candidate markers are v16.5.12-dev.2.2.26 and `lnd-demo-dev-v16.5.12-dev.2.2.26`; candidate is not committed or published.
+
+M1 modal background scroll locking, nested modal restoration, Settings navigation position, selected icon contrast and safe page restoration are implemented. Targeted modal and navigation restoration checks passed. M2 permission-aware Settings search is implemented; targeted search/navigation check passed. M3 inventory audit added persisted deduction-plan validation for missing, invalid and mismatched quantities and removed the 1,000 movement truncation in the manual movement path. Existing inventory regressions and malformed-plan validation passed. The persisted >1,000-record history check awaits a successful focused rerun. M4 role boundaries, per-product approaching-low thresholds and a New Order stock status indicator are implemented. M5 compact inventory status/search/category/sort controls and list layout are implemented; focused category/status/sort passed once. M6 separate filtered Stock History exposed a real panel-switch failure (stock list remained visible); a direct-tab handler correction is in place but unverified. Intermittent Chrome fixture stalls are separate from that app defect; latest memory sample showed 44% free. One worker only.
+
+Customer deletion is deliberately unimplemented pending owner policy approval. Packaged inventory mode is deliberately unimplemented pending approval of accounting, package-opening selection/default policy, migration and treatment of unclassified stock. Continue M1–M6 work and targeted checks; do not implement those gated actions. The retained 111-test .25 suite has not yet been rerun against .26. No DEV publication is authorized or performed. No Stable, DNS, Printer Bridge or GuestPix changes occurred. Existing uncommitted owner artifacts were preserved.
+# Current checkpoint — 2026-12-16
+
+## Active milestone
+
+v16.5.12 M1–M8 DEV continuation. Stable v16.5.11 remains the production baseline and has not been modified. Its separate physical production acceptance remains pending.
+
+## Approved work and local changes
+
+- Customer lifecycle policy and Packaged inventory accounting/reconciliation are now owner-approved; see DECISIONS.md.
+- The local unpublished candidate is v16.5.12-dev.2.2.27. It extends the existing .26 implementation and retains the .25 accepted baseline in history.
+- Added owner-only archive/delete/restore controls with archive filtering; archived records are filtered from v24 duplicate matching and general customer suggestion results. Attendants now receive `customers.edit` for create/edit, while lifecycle actions require owner or Sys Admin role.
+- Added a Packaged mode selector and owner package-opening policy. Default is automatic. Automatic selection is deterministic: opened stock first; smallest single sufficient package; otherwise the minimum package count, then least excess, with stable ID tie-breaking. Bounded-search fallback is deterministic.
+- Existing deduction transaction remains the atomic commit point. Package-opening transfers are written as zero-quantity movements after a successful deduction, with separate consumption movements. Owner packaging reconciliation records before/after, actor, timestamp and reason and rejects negative/fractional package counts and net-stock changes.
+- Existing non-package loose stock remains represented as a separate quantity. Package definitions are added at zero stock and owners use reconciliation to distribute existing total; replenishment adds integer package counts.
+- Customer deletion follows the owner's approved audit-only rule: audit references alone do not block permanent deletion. Existing audit entries remain intact; the deletion event stores customer identification, actor, timestamp and reason. Transactions (including canceled), payments, outstanding balances and linked business dependencies require archival. The .27 test verifies audit-history rendering after deletion.
+
+## Verification and blocker
+
+- `node --check` passed for v24.js, v26.js, v27.js, sw.js and the new .27 Playwright spec.
+- All 10 inline JavaScript blocks parsed. The actual package selector helper was exercised through Node VM: smallest sufficient single pack, deterministic two-pack minimum, and insufficient-stock null result behaved as expected. This is narrow helper evidence only.
+- `npx playwright test --list` discovered 129 tests across 18 files when its output was directed to `/private/tmp`.
+- A single focused browser test was attempted with one worker and isolated artifacts. Its trace shows roughly 67 seconds inside Playwright's `Launch browser` fixture and no navigation or application assertion. The run was interrupted to avoid resource waste. Earlier browser fixture startup timeouts are also documented. This is an infrastructure failure, not an app test result.
+- The full suite was not run. It remains unsafe to report regression acceptance until focused browser setup completes reliably. M6 Stock History switching, including the updated before/after history details, is also unverified.
+
+## Next tasks
+
+1. Diagnose the Chromium launch/setup stall with one bounded, focused run and existing logs; do not repeat the full suite yet.
+2. Complete focused browser coverage for customer permissions/archive/restore and Packaged selection, shortage atomicity, history movements and reconciliation across reload/mode changes.
+3. Verify M6 Stock History panel switching, then run the retained 111 tests plus focused additions and consolidated regression.
+4. Update the consolidated M1–M8 physical acceptance checklist and request DEV publication approval only after automated acceptance passes.
+
+No DEV deployment or Stable change has occurred.
+
+## Final .27 automated checkpoint — 2026-12-16
+
+- Local unpublished v16.5.12-dev.2.2.27: consolidated regression **129/129 PASS** (111 retained plus 18 targeted), one worker, synthetic data, port 4174. Focused rerun of the 13 initially failing scenarios: **13/13 PASS**. Result JSON: `/private/tmp/lnd-full-129-final/playwright-results.json`.
+- Playwright's standard browser launch was blocked by managed sandbox process restrictions. Isolated installed Chrome via CDP started and completed tests; its temporary profile/process were task-owned and cleaned up. The setup stall was not an application failure.
+- One actual issue was corrected: New Order inventory status was not refreshed because the existing cart renderer used a lexical function rather than the window wrapper. A narrow observer now updates it when the consumables summary changes.
+- Other initial failures were stale version/cache literals, signed-out test navigation, an expectation inconsistent with attendant customer-create permission, selector/test fixture mismatches, and package amounts that did not require the expected number of openings. Their corrections preserve or strengthen assertions.
+- Physical acceptance remains open for .27 and Stable .11. DEV .25 is still the latest owner-accepted physical candidate. No deployment or Stable change occurred. Next: candidate diff review and a consolidated M1–M8 physical acceptance session, then ask separately for DEV publication approval.
+
+## Publication request checkpoint — 2026-12-16
+
+Owner authorized DEV publication of v16.5.12-dev.2.2.27 and superseded the earlier request to publish `398047f`. That hash is a documentation checkpoint with .25 version/cache markers. The tested .27 app, service worker, tests and CDP fixtures are in the working tree; the consolidated run passed 129/129 with zero skipped/flaky/unexpected. A new release commit is being prepared from this tree and will be the source of the DEV Pages publication. Published .25 commit `2b4d244eda9079bf4ebc910f88bbb409a33f0f72` remains the rollback target. Deployment verification will be recorded after Pages completes.
+
+The repeatable browser workaround is documented in `AGENTS.md`: one worker, LND port 4174, synthetic isolated fixtures, task-owned installed Chrome via CDP with its own temporary profile/port, bounded readiness, and cleanup limited to the recorded process/profile. It must never attach to or terminate unrelated browser processes. Final evidence remains `/private/tmp/lnd-full-129-final/playwright-results.json`.

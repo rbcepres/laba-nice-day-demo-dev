@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './chrome-cdp-fixtures.mjs';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -13,6 +13,7 @@ async function signIn(page) {
     await page.locator('#authSignIn').click();
     await expect(overlay).toBeHidden();
   }
+  await page.locator('#nav [data-screen="pos"]').click();
   await expect(page.locator('#pos')).toBeVisible();
 }
 
@@ -193,6 +194,7 @@ test('cash tender, change and order persistence retain existing payment calculat
   expect(Number(order.payments[0].cashReceived ?? order.payments[0].tendered)).toBe(200);
   expect(Number(order.payments[0].change ?? order.payments[0].cashChange)).toBe(10);
 
+  await page.locator('#nav [data-screen="pos"]').click();
   await page.reload();
   await signIn(page);
   const afterReload = await page.evaluate(() => JSON.parse(localStorage.getItem('lndPublicDemo')));
@@ -281,6 +283,7 @@ test('service worker cache retains locally committed order through offline reloa
   await expect.poll(async () => page.evaluate(() =>
     JSON.parse(localStorage.getItem('lndPublicDemo') || 'null')?.transactions?.length || 0
   )).toBe(1);
+  await page.locator('#nav [data-screen="pos"]').click();
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#pos')).toBeVisible();

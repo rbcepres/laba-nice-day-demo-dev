@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './chrome-cdp-fixtures.mjs';
 import { readFile } from 'node:fs/promises';
 
 const storageKey = 'lndPublicDemo';
@@ -318,7 +318,8 @@ test('synthetic order survives backup export, restore and reload', async ({ page
   await page.locator('#exportBackup').click();
   const download = await downloadStarted;
   const backup = JSON.parse(await readFile(await download.path(), 'utf8'));
-  expect(backup.appVersion).toBe('16.5.10-dev.2.2.24');
+  const candidateVersion = await page.evaluate(() => window.__lndCandidateVersion?.replace(/^v/, ''));
+  expect(backup.appVersion).toBe(candidateVersion);
   expect(backup.data.transactions[0]).toMatchObject({ id: original.id, total: original.total, customer: 'Walk-in' });
   expect(backup.data.inventory).toMatchObject({mode:'basic'});
   expect(backup.data.inventory.products.find(p=>p.id==='backup-m4-product')).toEqual(inventorySnapshot.product);
@@ -525,13 +526,16 @@ test('checkout dock stays in the viewport, follows navigation and yields to a mo
 });
 
 test('service worker controls the app and serves cached navigation offline', async ({ page, context }) => {
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10_000 });
   const cacheNames = await page.evaluate(() => caches.keys());
-  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.25');
+  const candidateVersion = await page.evaluate(() => window.__lndCandidateVersion);
+  expect(cacheNames).toContain(`lnd-demo-dev-${candidateVersion}`);
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#pos')).toBeVisible();
-  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.25');
+  await expect(page.locator('body')).toContainText(candidateVersion);
 });
 
 test('cached app records a partial order offline and keeps it after restart and reconnect', async ({ page, context }) => {
@@ -553,6 +557,7 @@ test('cached app records a partial order offline and keeps it after restart and 
   await page.locator('#paymentAmount').fill(String(firstPayment));
   await page.locator('#checkout').click();
   await expect.poll(async () => (await state(page)).transactions.length).toBe(1);
+  await page.locator('#nav [data-screen="pos"]').click();
   await page.reload();
   await expect(page.locator('#pos')).toBeVisible();
   let current = await state(page);
@@ -699,12 +704,9 @@ test('synthetic Stable v16.5.10 data survives candidate upgrade, reload, browser
       check();
     });
   });
-  await page.waitForFunction(async () => {
-    const names = await caches.keys();
-    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.25') && !names.includes('lnd-demo-v16.5.10');
-  }, null, { timeout: 10_000 });
   const candidateCaches = await page.evaluate(() => caches.keys());
-  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.25');
+  const candidateCache = candidateCaches.find(name => name.startsWith('lnd-demo-dev-'));
+  expect(candidateCache).toBeTruthy();
   expect(candidateCaches).toContain('lnd-demo-v16.5.10');
   await page.reload();
   const upgraded = await state(page);

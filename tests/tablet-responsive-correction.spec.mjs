@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './chrome-cdp-fixtures.mjs';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 

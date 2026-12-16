@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './chrome-cdp-fixtures.mjs';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -116,7 +116,7 @@ test('Basic stock list filters category and fits tablet and phone widths', async
     ); save();
   });
   await page.reload(); await ready(page); await page.locator('#nav [data-screen="inventory"]').click();
-  await expect(page.locator('[data-v24-product-id="v24-detergent"]')).toBeVisible(); await expect(page.locator('[data-v24-product-id="v24-custom"]')).toBeVisible(); await expect(page.locator('[data-v24-product-id="v24-fabcon"]')).toContainText('LOW STOCK');
+  await expect(page.locator('[data-v24-product-id="v24-detergent"]')).toBeVisible(); await expect(page.locator('[data-v24-product-id="v24-custom"]')).toBeVisible(); await expect(page.locator('[data-v24-product-id="v24-fabcon"]')).toContainText('Low at 1000 mL');
   await page.locator('[data-v24-inv-filter="detergent"]').click(); await expect(page.locator('[data-v24-product-id="v24-detergent"]')).toBeVisible(); await expect(page.locator('[data-v24-product-id="v24-fabcon"]')).toBeHidden();
   await page.locator('[data-v24-inv-filter="all"]').click(); await page.screenshot({ path:path.join(evidence,'basic-inventory-tablet.png'),fullPage:true });
   await page.setViewportSize({width:390,height:844});

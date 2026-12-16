@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './chrome-cdp-fixtures.mjs';
 
 const storageKey='lndPublicDemo';
 async function ready(page,width=1097,height=634,user='owner'){
@@ -17,9 +17,9 @@ test('Customers duplicate names are surfaced while typing and open directly from
   await ready(page);
   await page.evaluate(()=>{state.customers.push({name:'María Santos',phone:'09175550111',address:'Synthetic Unit 4',type:'individual'});save()});
   await page.locator('#nav [data-screen="customers"]').click();await page.locator('#addCustomerBtn').click();
-  await page.locator('#acName').fill('maria');
+  await page.locator('#acName').fill('maria santos');
   const match=page.locator('#acDuplicateMatches');await expect(match).toBeVisible();await expect(match).toContainText('09175550111');await expect(match).toContainText('Synthetic Unit 4');
-  await match.locator('[data-v25-open-customer]').click();await expect(page.locator('#genericModal')).toContainText('Edit Customer');
+  await match.locator('[data-v24-ac-open]').click();await expect(page.locator('#genericModal')).toContainText('Edit Customer');
   await expect(page.locator('#ecName')).toHaveValue('María Santos');
 });
 

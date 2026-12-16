@@ -14,6 +14,7 @@ export default defineConfig({
   retries: 0,
   timeout: 30000,
   expect: { timeout: 5000 },
+  globalSetup: './tests/chrome-cdp-global.mjs',
   outputDir: `${artifactDir}/playwright-output`,
   reporter: [
     ['list'],
@@ -24,10 +25,6 @@ export default defineConfig({
     browserName: 'chromium',
     headless: true,
     viewport: { width: 1280, height: 800 },
-    launchOptions: {
-      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ||
-        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-    },
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     serviceWorkers: 'allow'

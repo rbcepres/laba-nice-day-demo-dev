@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './chrome-cdp-fixtures.mjs';
 
 const key = 'lndPublicDemo';
 async function signInOwner(page) {
@@ -95,6 +95,12 @@ test('Basic supports custom categories, supported units, opening stock, receive,
   expect(after.stockQty).toBe(550);
   expect((await state(page)).inventory.movements.filter(m=>m.productId===item.id).length).toBe(3);
   await expect(page.locator('#invStockPanel')).toContainText('LOW · restock at 600 g');
+  await page.reload();
+  await signInOwner(page);
+  await page.locator('#nav [data-screen="inventory"]').click();
+  await page.locator('#v26InventoryCategory').selectOption('Laundry Additives');
+  await expect(page.locator('#invStockPanel .m4-basic-row:visible').filter({ hasText: 'Synthetic Color Booster' })).toHaveCount(1);
+  expect((await state(page)).inventory.products.filter(p=>p.name==='Synthetic Color Booster')).toHaveLength(1);
 });
 
 test('deduction is atomic, idempotent across duplicate calls and reload, and records one movement per item', async ({ page }) => {

@@ -11,7 +11,16 @@
 
 - Preserve owner changes and avoid destructive Git operations. Do not force-reset, delete unverified lock files, or overwrite unfamiliar changes.
 - Treat browser-local records as business data. Use synthetic data for testing; obtain and verify an off-device backup before any data migration or destructive operation.
-- Stable v16.5.10 is the accepted production baseline. Never modify Stable application source or deploy Stable without explicit owner approval. DEV publishing also requires the applicable explicit approval.
+- Stable v16.5.11 is the current accepted software production baseline. Never modify Stable application source or deploy Stable without fresh explicit owner approval. DEV publishing also requires the applicable explicit approval.
 - Do not change financial/business rules, data structures, hosting, DNS, paid services, or architecture outside an approved scope. Preserve accepted offline and counter workflows.
 - Use existing implementation and test workflows. Keep browser tests deterministic, one worker locally, and preserve test artifacts. Automated emulation does not establish physical-device or printer acceptance.
 - Update `ACCEPTANCE.md`, `DEVELOPMENT_STATUS.md`, and `PROJECT_HANDOVER.md` at meaningful milestones. Never record credentials or personal business data.
+- Customer deletion/archive/restore and Packaged inventory accounting, migration, package selection and opening policy were approved by the owner on 2026-12-16 for the current DEV scope. Follow `DECISIONS.md` and `ACCEPTANCE.md`; preserve all safeguards. Further destructive-policy changes or DEV publication still require explicit approval.
+
+## Playwright browser fixture fallback
+
+- In this managed macOS environment, Playwright's bundled Chromium launch may stall before a page is created. Use installed Google Chrome through CDP only after a bounded launch check identifies the bundled browser fixture as the blocker.
+- Keep one worker, the LND-only test port 4174, isolated synthetic fixtures, and a task-specific temporary Chrome profile and CDP port. Never attach tests to an existing personal or unrelated browser session.
+- Start only the Chrome process owned by the current test invocation. Track its PID, temporary profile, and port. Use a bounded wait for CDP readiness; report fixture startup failures separately from application test failures.
+- On success or failure, close the CDP connection, gracefully stop only the recorded task-owned Chrome process, and remove only its temporary profile after the process exits. Do not kill by broad process-name matching, clear shared browser data, or touch unrelated projects/processes.
+- Keep test artifacts LND-specific and ignored. The verified .27 consolidated run passed 129/129; result JSON: `/private/tmp/lnd-full-129-final/playwright-results.json`. This browser workaround does not establish physical-device acceptance.

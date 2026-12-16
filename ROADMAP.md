@@ -1,5 +1,9 @@
 # LND Roadmap
 
+## Current development status — 2026-12-16
+
+Owner approved both v16.5.12 decision gates and authorized M1–M8 implementation. Local .27 remains unpublished. The isolated installed-Chrome CDP fixture completed the consolidated 129/129 one-worker regression on 2026-12-16. Stable v16.5.11 remains unchanged; DEV publication still requires owner approval.
+
 ## MVP release baseline
 
 MVP completion is **100%: all six gates are closed**. Accepted production baseline: Stable v16.5.10, commit 1a4a28492fe1844cde81508b27884d87d8bc597f, GitHub Pages deployment 8553823134, existing URL https://rbcepres.github.io/laba-nice-day-demo/.
@@ -190,3 +194,48 @@ Status: source changes are local and uncommitted at version .25; .24 is rollback
 ### .25 acceptance outcome — 2026-12-16
 
 The .25 candidate passed focused 6/6 and consolidated 111/111 Playwright checks; it is published at DEV source `2b4d244eda9079bf4ebc910f88bbb409a33f0f72`, Pages workflow `49691340726`. The owner confirms its focused physical acceptance passed. DEV .24 (`33930a0aba165d612305d83265b8627b55e29a46`) remains rollback. Stable .11 promotion is approved and prepared as fast-forward commit `8495c3e58cd8fe8e9dd8bbb6cf05bf9386c723bd`, parent `b7aef408cbc1e680aa85cef9e239a09225793a6b`, retaining `lnd.rbcepres.com`. The local bundle smoke passed SW control and offline reload. Publish remains held pending confirmation of a fresh current off-device backup under the documented procedure. After Stable deployment verification, proceed to approved v16.5.12 M1–M3; M4 requires separate owner approval of accounting/mode proposal first. No Printer Bridge changes.
+
+## v16.5.12 DEV roadmap checkpoint — 2026-12-16
+
+Stable v16.5.11 is the accepted software production baseline from `8495c3e58cd8fe8e9dd8bbb6cf05bf9386c723bd`; deployment `49705848140` and production browser/offline/storage-isolation checks passed. Production physical acceptance remains outstanding. DEV development starts from physical-accepted .25 `2b4d244eda9079bf4ebc910f88bbb409a33f0f72`; local work is .26 and unpublished.
+
+- **M1 General usability (automated checks pass):** modal scroll lock/nested restore, current-page restore, Settings navigation position/icon contrast, and owner/admin customer delete/archive/restore are implemented and covered. Audit-only references permit permanent deletion with retained customer identification in audit history; business dependencies require archival.
+- **M2 Settings search (targeted check complete):** permission/capability-aware search with direct navigation and focus. Include in consolidated suite.
+- **M3 Inventory accuracy audit (automated checks pass for the defined 129-case scope):** plan validation, multi-consumable atomicity, shortage/retry, amendments, cancellation returns, package transfer/consumption, mode switching and offline persistence covered. Physical acceptance remains separate.
+- **M4 Inventory role boundaries (automated checks pass):** owner/admin controls are enforced; attendant operation and visibility coverage passes.
+- **M5 Inventory layout/stock list (automated checks pass):** compact status/search/category/sort controls, custom items, responsive layout and order stock-status indicator pass.
+- **M6 Stock History (automated checks pass):** separate filtered movement view, owner/manager restriction and panel switching are covered by the final consolidated run.
+- **M7 Packaged mode (approved; automated checks pass):** uses the shared engine, deterministic package selection, zero-net opening transfers, atomic consumption, and owner packaging reconciliation. See `DECISIONS.md` and `INVENTORY_WORKFLOW_PROPOSAL.md` for approved behavior.
+- **Customer deletion (owner-approved and implemented):** audit-only references are preserved but do not block permanent deletion; historical business dependencies require archival.
+- **M8 regression:** retained 111 tests plus 18 targeted tests pass 129/129 in one worker. Physical verification remains separate from automation; prepare a consolidated M1–M8 owner session before any DEV acceptance claim.
+
+No .27 publication, Stable change, DNS change, Printer Bridge work, backend work or GuestPix access occurred. Existing owner-generated artifacts are preserved. Automated acceptance is complete for this candidate; next is candidate review and consolidated physical acceptance, followed by separate DEV publication approval.
+# v16.5.12 approved development continuation — checkpoint 2026-12-16
+
+The owner approved both pending gates and authorized M1–M8 DEV work. Stable v16.5.11 remains unchanged. The packaged accounting and customer lifecycle rules are recorded in DECISIONS.md.
+
+- M1 General usability: .26 local code covers modal background lock/scroll restoration, permission-safe page restore, Settings search and navigation refinements. .27 implements customer delete/archive/restore; owner-authorized audit-only deletion and audit rendering tests now pass.
+- M2 Settings search: local .26 implementation exists; retain as a regression requirement.
+- M3 Inventory engine accuracy: local .26 validation rejects malformed plans and retains movement history. The Dot shortage/replenishment/retry and existing 111-test inventory safeguards passed in the first full run.
+- M4 Roles and responsibilities: keep attendants out of replenishment, adjustment, packaging configuration/reconciliation and detailed history. Owner/admin operations must enforce role checks in handlers.
+- M5 Inventory layout: retain pinned controls, status filters, search, sorting and compact list from .26; verify generated custom products and order stock-status presentation after implementation changes.
+- M6 Stock History: separate from current-stock list, reuse existing movements, and verify tab switching. A focused browser test now passes after correcting the plural-selector handler defect.
+- M7 Packaged mode: .27 local implementation adds mode selection, package selection policy, deterministic package selection, zero-net opening movements, package receipt/configuration and owner reconciliation. Preserve loose/unclassified quantities and verify all unit/mode transitions before accepting this milestone.
+- M8 Verification: maintain one worker, port 4174, isolated synthetic data and all 111 prior regression tests. Current suite discovery sees 129 tests. The CDP-backed first full run passed 117/129; 12 failures remain classified for corrections or updated candidate-relative assertions.
+
+Remaining approval gate: owner approval is still required before publishing any new DEV candidate. No Stable deployment is authorized by this roadmap update.
+
+## LND Classic adoption, freeze, and LND Online sequencing — owner-directed
+
+- Keep LND Classic under active development until the shop successfully adopts it as its primary operational system. Do not treat v16.5.14 or any other planned version as the final Classic release; issue additional Classic versions as real operational needs require.
+- Prioritize shop readiness, reliability, usability, financial and inventory accuracy, local authentication, and complete backup and recovery.
+- After successful adoption, continue actual shop use and feedback-driven refinement for an additional 1–2 weeks. Freeze the Classic feature set, business workflows, and UI/UX only after this learning period and owner approval of the final Classic baseline.
+- Do not begin LND Online v17 implementation before the owner approves that baseline. Architecture planning and documentation may continue; do not provision online infrastructure or develop a parallel application before approval.
+- At the Classic freeze, preserve a verified reference baseline documenting accepted features and workflows; UI/UX and role permissions; financial and inventory rules; printing behavior; data schema and migration requirements; automated regression evidence; and owner physical acceptance evidence.
+- LND Online must preserve the accepted Classic experience while introducing the approved Supabase-based offline-first architecture and online capabilities. This is a future direction; it does not authorize infrastructure provisioning now.
+
+## v16.5.12 M1–M8 automation checkpoint — 2026-12-16
+
+The browser setup stall was environmental: sandboxed direct Chromium launch was unreliable; the isolated, task-owned Chrome CDP fixture worked. The first full run exposed test expectation/setup issues and one real New Order inventory-status update gap. That status now updates when the existing lexical cart renderer changes its consumables summary. The 13 previously failing scenarios passed focused checks; the final retained-plus-targeted suite passed **129/129** with one worker and synthetic data. Result JSON: `/private/tmp/lnd-full-129-final/playwright-results.json`.
+
+This does not establish physical acceptance. Stable v16.5.11 production physical acceptance remains pending. Local .27 remains unpublished and DEV .25 is the latest owner-accepted physical candidate. Next: inspect candidate diff and consolidate M1–M8 physical acceptance; request DEV publication approval only after review. No Stable change is authorized.

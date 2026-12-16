@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './chrome-cdp-fixtures.mjs';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -124,15 +124,18 @@ test('Customers Add respects establishment support and preserves existing associ
   expect(s.customers.find(c => c.name === 'Synthetic Existing Establishment').type).toBe('business');
 });
 
-test('Customers Add remains limited to users with customer-edit permission', async ({ page }) => {
+test('Attendants retain customer creation permission while lifecycle controls remain owner-only', async ({ page }) => {
   await ready(page, 1097, 634, 'staff');
   await page.locator('#nav [data-screen="customers"]').click();
   await expect(page.locator('#customerSearch')).toBeVisible();
-  await expect(page.locator('#addCustomerBtn')).toBeHidden();
+  await expect(page.locator('#addCustomerBtn')).toBeVisible();
   const before = await page.evaluate(k => JSON.parse(localStorage.getItem(k)).customers.length, key);
-  await page.evaluate(() => addCustomer());
-  await expect(page.locator('#genericModal')).toBeHidden();
-  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).customers.length, key)).toBe(before);
+  await page.locator('#addCustomerBtn').click();
+  await page.locator('#acName').fill('Synthetic Attendant Customer');
+  await page.locator('#acPhone').fill('09175550019');
+  await page.locator('#acSave').click();
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).customers.length, key)).toBe(before + 1);
+  await expect(page.locator('[data-v27-archive-customer],[data-v27-delete-customer],[data-v27-restore-customer]')).toHaveCount(0);
 });
 
 test('Customers tab uses tablet width efficiently and retains a contained phone layout', async ({ page }) => {

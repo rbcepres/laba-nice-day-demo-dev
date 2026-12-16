@@ -1,5 +1,9 @@
 # LND Acceptance Record
 
+## Latest status — 2026-12-16
+
+Stable v16.5.11 production physical acceptance remains pending. DEV .25 remains the latest owner-accepted physical candidate. Local v16.5.12-dev.2.2.27 is unpublished and has fresh consolidated automated evidence of 129/129. Physical acceptance of .26/.27 is still open; do not infer physical acceptance or publication from automated results.
+
 ## .23 physical acceptance and .24 DEV publication — 2026-12-16
 
 Owner reports physical acceptance of DEV .23 complete, with all checklist items passing except the eight items approved for correction in .24: compact consumables summaries; configurable initial cash received; pinch behavior; merchant GCash QR controls/attendant display; duplicate-name detection; receipt amount-column wrapping; transaction-details affordance; and Basic inventory stock-list presentation. This records the owner's .23 result; it does not imply the changes below have been physically accepted.
@@ -241,3 +245,36 @@ Fresh automated evidence is not complete. An initial focused run passed the Cust
 - Stable and DEV both report schema version 21. No schema-version migration is introduced. A temporary isolated-browser smoke on the normalized bundle passed HTTP 200, linked asset availability, active worker control, cache `lnd-demo-v16.5.11`, offline reload, and no page errors. This is bundle evidence, not production-origin acceptance.
 - The last owner-confirmed off-device JSON backup predates the current Stable release state. Release instructions require a fresh verified backup before publishing. Deployment is held until the owner confirms a current backup is saved off-device and accessible. No Stable files or remote refs have been changed; no Pages deployment has been triggered.
 - After deployment, verify production version/cache, manifest, worker control/offline reload, and browser storage isolation from DEV. Production physical acceptance remains a separate owner gate.
+
+## Stable v16.5.11 and v16.5.12 DEV checkpoint — 2026-12-16
+
+### Final .27 automated regression — 2026-12-16
+
+- Browser diagnostic: Playwright's normal browser launch was blocked in the managed sandbox, while a directly spawned installed Chrome connected over CDP worked. The workaround is isolated to LND, uses one worker, a temporary browser profile, port 4174 and synthetic data. This is an execution-environment limitation, not a product failure.
+- First full attempt passed 117/129 and identified stale candidate literals/cache expectations, a signed-out navigation setup in one offline test, an attendant-permission expectation inconsistent with the approved customer-create permission, mismatched inventory status text, a duplicate-name selector mismatch, and two package test fixtures that did not match the expected accounting. It also exposed a real missing refresh of order stock-status UI when the lexical cart renderer ran. The status refresh was corrected; the affected 13 scenarios passed focused 13/13.
+- Consolidated regression: **129/129 passed**, one worker, synthetic data, dedicated port 4174. This includes all 111 retained tests and 18 targeted tests. Result JSON: `/private/tmp/lnd-full-129-final/playwright-results.json`.
+- Coverage includes customer lifecycle and audit rendering, Stock History switching, package opening/reconciliation, Dot shortage recovery, inventory atomicity and retry, modal/background scroll behavior, page restoration, financial and payment behavior, offline persistence and upgrade/rollback. No APK, hardware, printer or physical-device acceptance is inferred.
+- Candidate .27 remains local/unpublished. DEV .25 remains the latest owner-accepted physical candidate. Stable .11 production physical acceptance remains open. Next owner action: review the consolidated M1–M8 physical acceptance session after candidate review; DEV publication still needs explicit approval.
+
+Stable .11 source `8495c3e58cd8fe8e9dd8bbb6cf05bf9386c723bd` deployed successfully in Pages run `49705848140`; app/cache, manifest/assets, service-worker control, offline reload and ephemeral DEV/Stable storage isolation were verified. Production physical acceptance is still **OPEN**, not passed.
+
+DEV v16.5.12 local candidate .26, based on owner-accepted .25 `2b4d244eda9079bf4ebc910f88bbb409a33f0f72`, is uncommitted/unpublished. Targeted results: M1 nested modal scroll/position restoration PASS; M1 selected-page restoration and unavailable-page fallback PASS; M1/M2 Settings navigation/search PASS; M3 malformed consumption plans produce no stock/movement mutation PASS; M3 movement history retains 1,005 added events PASS; existing inventory M4 regressions 23/23 PASS in the earlier focused run; M5 stock summary/category/search/status/sorting/list check PASS in one successful focused launch. M6 Stock History has **no result** yet: a recent run failed during Playwright browser fixture setup before the page/test body. This is browser infrastructure failure, not an application failure. A combined launch was interrupted after repeating the same stall. No broad regression was run for .26; retain .25's 111/111 evidence separately.
+
+Remaining M1–M6 automated work: test custom stock item creation/persistence/filter/count, role enforcement and owner-only history, reliable M6 navigation/filter rendering, complete the approved audit cases, then run retained 111 and consolidated suite once each after focused checks are stable. Physical acceptance remains later and distinct.
+
+Open owner decision gates before associated implementation: customer deletion policy (unused hard-delete vs archive/dependency behavior, roles, confirmation/reason and archive restoration/discovery); Packaged mode accounting/migration, deterministic package selection, automatic vs attendant-select opening policy and treatment of unclassified stock. No deletion or Packaged-mode implementation has been made.
+
+Follow-up: an M6 test did reach the app and exposed a real defect: clicking Stock History left the stock panel visible. A direct `onclick` panel-switch fix is now present but still needs a successful browser rerun. Separate runs also encountered Chrome setup stalls before test execution. Do not classify that setup event as an app defect, and do not call M6 passed until the panel, history content and filters all pass. The first movement-history test draft called a private closure helper and failed as a test-harness error; it was replaced by a persisted synthetic >1,000-movement check plus static guard against restoring the cap. Its rerun is pending.
+# DEV .27 verification checkpoint — 2026-12-16
+
+- Owner approved the customer lifecycle and Packaged inventory decision gates. No DEV publication is authorized yet.
+- Candidate identifier: v16.5.12-dev.2.2.27 (local only, unpublished). DEV .25 remains the latest owner-accepted physical candidate. Stable v16.5.11 is unchanged; production physical acceptance remains pending.
+- Retained regression test inventory is present. Playwright discovery reports 129 tests across 18 files, including the prior 111-test suite and 10 new .27 tests. Discovery succeeded only after redirecting result artifacts to `/private/tmp` because the DEV artifact directory is not writable from this execution context.
+- Static JavaScript checks passed for v27.js, v26.js, v24.js, the new .27 Playwright spec and sw.js.
+- All ten inline JavaScript blocks in index.html parsed. A Node VM harness executed the actual package-selection function and returned `small` for a 420-unit need (smallest sufficient single package), `small + large` for 1,250 (two-package minimum), and no selection for an insufficient 501-unit need. This verifies only the pure selector helper, not browser/UI or transaction behavior.
+- Browser verification is blocked by infrastructure reliability: the single focused Playwright run reached Chromium fixture setup but spent about 67 seconds in `Launch browser` without reaching page navigation. It was interrupted; no application assertion ran. Prior sessions also recorded fixture startup timeouts. This is not an application pass or failure.
+- M6 Stock History panel switching remains unverified after the .26 handler correction; retain it as a required regression gate.
+- The .27 focused browser tests cover deterministic package choice, zero-net opening versus consumption movements, atomic shortage behavior, owner reconciliation after package mismatch, and archived-customer filtering/restoration. Their execution remains pending reliable browser fixture startup.
+- Historical .27 pre-decision note superseded by the owner's explicit audit-only deletion approval and the passing 129-test regression: audit-only references do not block permanent deletion; audit snapshots remain renderable after the customer row is deleted. Transaction/payment/balance/linked business dependencies still require archival.
+- Owner's physical acceptance reporting convention: unmentioned checklist items count as passed. Assess each reported comment individually as a defect, usability concern, or enhancement request; do not mark every comment as a failed test or repeat unaffected accepted checks.
+- Production physical acceptance of Stable v16.5.11 remains an owner gate. Do not infer it from DEV or automated results.

@@ -1,5 +1,9 @@
 # LND Project Handover
 
+## Current workspace checkpoint — 2026-12-16
+
+Active DEV checkout: `/Users/rcepres/LND/laba-nice-day-demo-dev`, branch `feature/stable-v16.5.12-m1-m3`. Local unpublished .27 extends .26. DEV .25 remains the latest owner-accepted physical candidate; Stable v16.5.11 remains unchanged, with physical production acceptance pending. The owner-approved customer lifecycle and Packaged inventory gates are closed. The consolidated 129/129 browser regression passed using isolated installed Chrome over CDP because direct launches are blocked in the managed sandbox. The detailed latest checkpoint is near the end of this handover.
+
 ## Current checkpoint — DEV .25 accepted; Stable .11 promotion prepared — 2026-12-16
 
 Active DEV workspace: `/Users/rcepres/LND/laba-nice-day-demo-dev`, branch `feature/stable-v16.5.11-m1-m3`. Owner-approved DEV tree `2b4d244eda9079bf4ebc910f88bbb409a33f0f72` is published to DEV `main`; Pages workflow `49691340726` succeeded and live app/cache match .25. Owner confirms the consolidated focused .24/.25 physical acceptance passed.
@@ -157,3 +161,38 @@ CSV boundary coverage confirms the Dashboard metrics, sales export and collectio
 Candidate .25 is still local/unpublished, with markers and service-worker cache aligned. DEV .24 commit `33930a0aba165d612305d83265b8627b55e29a46` remains rollback. Request owner approval before DEV publication. Physical acceptance for the .24 customer/details findings is not passed; after publication, use the focused .25 retest checklist in `OWNER_DEVICE_ACCEPTANCE.md`. Stable v16.5.10 and the production domain are unchanged.
 
 Exact local .25 implementation commit for owner review: `fbdf7d29a2b839af65e6aba477826afc3b1edf63` (`feature/stable-v16.5.11-m1-m3`). It has not been pushed or deployed. Published .24 source `33930a0aba165d612305d83265b8627b55e29a46` remains rollback. Consolidated automated evidence is 111/111; physical .25 acceptance is pending owner approval/publication and later device retest.
+
+## Current handover — Stable .11 and DEV .12 — 2026-12-16
+
+Stable v16.5.11 is deployed from `8495c3e58cd8fe8e9dd8bbb6cf05bf9386c723bd` (Pages run `49705848140`). Live `lnd.rbcepres.com` app/cache version, manifest/assets, worker control, offline reload and DEV-origin storage isolation were verified. Owner confirmed fresh Stable backup before promotion. Production physical acceptance is not complete; do not claim it passed. Do not deploy a later Stable version without new explicit approval.
+
+Current development workspace is `/Users/rcepres/LND/laba-nice-day-demo-dev`, branch `feature/stable-v16.5.12-m1-m3`, based on owner-accepted .25 `2b4d244eda9079bf4ebc910f88bbb409a33f0f72`. Working tree contains implementation and owner-generated artifacts; preserve them. Candidate marker .26 is local, uncommitted and unpublished; .25 remains last accepted DEV baseline. Stable and GuestPix resources are out of scope.
+
+M1/M2 and scoped pieces of M3–M6 are in progress. See `DEVELOPMENT_STATUS.md`, `ACCEPTANCE.md`, `DECISIONS.md`, `ROADMAP.md` and `INVENTORY_WORKFLOW_PROPOSAL.md` for specific implementation and test evidence. Playwright remains one worker on port 4174 with synthetic data. Intermittent browser fixture startup timeout remains separate from application failures. Do not repeatedly launch the full suite; focused checks first.
+
+The customer lifecycle and Packaged inventory decision gates were closed by the owner on 2026-12-16; see the current checkpoint below. DEV publication still requires explicit approval. No Stable changes, Printer Bridge changes, backend/infra work or GuestPix inspection.
+# Handover checkpoint — 2026-12-16
+
+Stable v16.5.11 remains the accepted deployed application baseline. Production physical acceptance is still pending. Do not alter Stable or publish the current DEV work without owner approval.
+
+The active DEV worktree is `/Users/rcepres/LND/laba-nice-day-demo-dev`, branch `feature/stable-v16.5.12-m1-m3`. Its local unpublished candidate is v16.5.12-dev.2.2.27. It incorporates the previous .26 local work and the newly approved customer lifecycle and Packaged inventory decisions. DEV .25 remains the latest owner-accepted physical candidate; .26/.27 are not published or physically accepted.
+
+The Packaged mode implementation reuses the existing `lnd-m4-inventory` engine. Its in-memory helpers are exposed through `window.lndInventoryEngine` so the continuation script can coordinate the existing deduction path. Package openings use zero-net movement records, with consumption movements separate. Packaging reconciliation is owner/admin only and preserves product totals. Existing loose stock remains separately accounted for while package definitions are introduced; initial package definitions are zero stock until a zero-net reconciliation or explicit replenishment.
+
+Customer archive/delete/restore follows the owner's approved policy: audit-only references do not block permanent deletion. Existing audit entries remain readable after deletion, and the new deletion entry captures customer identification, actor, timestamp and reason. Transactions (including canceled), payments, balances and linked business dependencies require archival. Restoring a duplicate leaves records separate.
+
+Known verification blocker: browser fixture launch intermittently stalls before page navigation. The latest .27 focused attempt spent about 67 seconds in Playwright's Chromium launch fixture and was interrupted. Do not treat this as an application failure. Keep one worker, synthetic data, port 4174 and artifact output under a writable isolated temporary directory while diagnosing. Do not repeat the full suite until a focused launch succeeds.
+
+The current suite discovers 129 tests, including the retained 111-test regression and 18 targeted checks. Final .27 results are now recorded below; this earlier blocker note is superseded.
+
+## Final v16.5.12 local .27 checkpoint — 2026-12-16
+
+The current DEV workspace is `/Users/rcepres/LND/laba-nice-day-demo-dev`, branch `feature/stable-v16.5.12-m1-m3`, local unpublished candidate v16.5.12-dev.2.2.27. Preserve the existing working tree, owner-generated artifacts and .25 accepted baseline. Stable v16.5.11 is unchanged; production physical acceptance remains pending.
+
+The consolidated Playwright suite passed **129/129** with one worker, synthetic data and port 4174, including all 111 retained cases and 18 targeted cases. Result JSON: `/private/tmp/lnd-full-129-final/playwright-results.json`. Direct Chromium process launch is blocked in the managed sandbox; dedicated installed Chrome via CDP was used and cleaned up. The initial 117/129 result was triaged; 13 affected scenarios passed a focused rerun before the final suite.
+
+A real UI integration gap was corrected: stock status in New Order was not refreshed by the lexical cart-rendering path. The targeted observer now refreshes it on summary changes. Package multi-opening, consumption/amendment movements, Stock History switching, audit-only customer deletion and role enforcement pass synthetic browser checks.
+
+No physical device acceptance is inferred. DEV publication requires separate approval; no Stable modification/deployment, Printer Bridge work, online infrastructure work or GuestPix access occurred. LND Classic remains actively refined until shop adoption and the additional owner-approved 1–2-week feedback period; LND Online implementation is gated on final Classic baseline approval.
+
+The owner superseded the initial request to publish `398047f92e89f8c8a7d70327ff081b236a9b0075`, which is a documentation checkpoint with .25 markers. A new release commit is being created from the already-tested .27 source tree. The consolidated one-worker run passed 129/129 (zero skipped/flaky/unexpected); see `DEVELOPMENT_STATUS.md` for evidence. .25 remains the deployed rollback target until Pages verification succeeds. The installed-Chrome/CDP test fixture and safe task-owned cleanup procedure are documented in `AGENTS.md`.

@@ -184,6 +184,34 @@ The owner approved implementation of the inventory workflow described above. The
 
 The prior Basic Order Management trigger mismatch was resolved by the owner-approved confirmation trigger whenever Operations Tracking is disabled. No owner decision remains for M4 trigger behavior.
 
+## v16.5.12 accuracy/roles audit and Packaged-mode proposal — 2026-12-16
+
+### Current findings versus new work
+
+The existing engine uses one shared `state.inventory` model across Basic and Advanced presentation. It stores product balances, packages, containers, movement records, thresholds, consumption rules and per-order/load deduction plans. Automatic consumption has a whole-plan shortage preflight, synchronous product/movement updates, a persisted applied marker and event/movement identifiers; the approved Dot shortage/cancel/restock/retry regression remains in `tests/inventory-m4.spec.mjs`. The scoped .26 audit adds validation before preflight for missing products, non-finite/non-positive amounts, unit mismatch and invalid/negative stock. It also removes the movement-history truncation at 1,000 records. Synthetic focused checks pass for invalid plans producing no stock/movement mutation and retaining 1,005 additional movements.
+
+The owner has authorized M3 audit and correction. Full M3 still requires coverage across multi-product atomicity, interrupted/reload retry, amendments, cancellation returns, manual adjustment, package transfer/conversion, mode switch, offline persistence, and balance-versus-movement reconciliation. Do not imply that a targeted check establishes the whole audit.
+
+M4/M5/M6 currently add an approaching-low threshold, owner/manager-only detailed stock-history access, compact status summary/filter/search/sort controls and a separate Stock History presentation. The category/status/sort UI check passed once. A real focused M6 run found the stock list remains visible after selecting Stock History; a direct-tab handler correction is unverified. Other attempts stopped before page creation on intermittent Playwright browser fixture setup. No M6 pass is claimed. Custom item creation/persistence/filter checks remain in the retained Basic Inventory regression, with new v26 category persistence extension still to run.
+
+### Proposed Packaged mode — approved, implementation in progress (2026-12-16)
+
+Reuse the same products, package/container balances, movement ledger and deduction engine. A Packaged-mode view is a breakdown of existing quantity: unopened package counts multiplied by package size plus opened base-unit quantity. Package opening is a transfer (unopened count down; opened quantity up by exactly package size) with zero net quantity; later consumption is a separate negative movement. Persist an idempotency/event key and perform transfers and all product deductions atomically. On shortage, leave all products and package counts unchanged and leave the operation pending/cancellable.
+
+Mode-switching should be presentation/policy-only. Disabled stops new deductions; Basic keeps loose/base-unit stock without showing package/container details; Packaged displays configured package sizes and opened quantity; Advanced exposes current detailed controls. Preserve every existing product, package, container, movement, threshold, consumption rule and price. Existing quantity with no package breakdown remains loose/unclassified base-unit stock; never infer package counts or discard it. Switching back to an earlier mode must reconstruct its prior controls from retained data.
+
+Owner-approved deterministic selection: consume opened stock first; choose the smallest single package sufficient for the deficit; if no single package is sufficient, minimize package count, then excess, with stable package-ID tie-break. Automatic opening is the default. Attendant Select is owner-configurable and appears only when opened quantity is insufficient, with one prompt supporting multiple package selections. The attendant receives no general stock adjustment rights.
+
+The pre-.27 `take` path consumed containers and opened packages in array order without a separate transfer movement. Local .27 code now routes managed package stock through deterministic package selection and the existing deduction transaction, and records package transfers separately after successful consumption. This change has not passed browser regression yet. Non-mL items retain loose stock and only use package accounting once explicitly configured. Verify all package/mode combinations before treating this work as accepted.
+
+Physical/device acceptance remains distinct from automation. The v16.5.12 code is local and unpublished; Stable v16.5.11 remains untouched.
+
+### Owner-approved Packaging Reconciliation requirement — 2026-12-16
+
+Local .27 adds an owner-only **Reconcile Packaging** action. It reclassifies total quantity across loose stock, opened quantities and unopened package counts; it requires zero net change, rejects negative/fractional counts, applies changes atomically, and records a `packaging_reconciliation` movement with timestamp, actor, reason and full before/after quantities. Actual physical quantity discrepancies remain in Stock Adjustment. This implementation remains unverified.
+
+Acceptance must cover repeated automatic package openings and consumption, reload, mode switching, total preservation, full before/after snapshots, fractional/negative rejection, non-zero-net rejection, owner-only authorization, retry/idempotency, and unchanged historical transaction/payment entries.
+
 ### Candidate provenance
 
 The final .21 application implementation commit is `53c5db40197436ca981840b54fdd44d08509c68a` on `feature/stable-v16.5.11-m1-m3`, descending from .20 via the local M4 implementation commit. It remains unpublished. The final 90/90 results and screenshots are in `artifacts/tablet-ux/v16.5.10-dev.2.2.21-final-90/`; physical acceptance remains pending.
@@ -193,3 +221,25 @@ The final .21 application implementation commit is `53c5db40197436ca981840b54fdd
 The .21 washer-stage flow invoked deduction after changing the load to an active stage. A whole-plan shortage could therefore leave the load appearing started while the event remained pending, which constrained cancellation and recovery. The .22 correction preflights and applies the event before the washer-stage mutation. If stock is short, there are no stock or movement changes, the order remains queued/not started, and cancellation remains available. With stock available, the existing atomic/idempotent event is applied once before the stage begins. The correction covers both machine-assigned and no-machine starts; tracking-disabled confirmation semantics are unchanged.
 
 The Dot synthetic regression covers shortage with and without machine assignment, cancellation with reason/authorization, synthetic restock, retry with a replacement order, reload replay, no partial deductions, no premature stage progression, and no duplicate movements. The final consolidated suite passed 91/91 and the expanded Dot regression passed a focused rerun 1/1. Candidate .22 is local and unpublished; physical M1–M4 acceptance is pending.
+# Owner decision gates closed — implementation underway (2026-12-16)
+
+The owner approved Packaged mode, automatic package opening by default, attendant selection as an owner-configurable alternative, and owner packaging reconciliation. See DECISIONS.md for the exact selection rule and safeguards.
+
+## Approved accounting behavior
+
+- Continue using the existing inventory engine and product/movement records.
+- Opened containers and package stock are consumed before unopened packages.
+- Package opening is a zero-net transfer recorded separately from consumption.
+- Automatic selection chooses the smallest single package sufficient for the deficit. If multiple are required, minimize package count, then minimize excess; stable package IDs break ties. No automatic path asks attendants to choose.
+- When the owner selects attendant choice, one prompt allows selecting one or several available package counts only when opened stock is insufficient.
+- Shortage or cancellation leaves all stock unchanged and does not mark consumption complete. A retry applies once.
+- Owner/admin reconciliation corrects unopened/opened/loose stock distribution only; it must preserve total quantity. Actual discrepancies remain in Stock Adjustment. Reconciliation records all before/after quantities, actor, time and required reason.
+- Existing unclassified quantity is retained as loose stock. Package definitions start at zero quantity; owners can reconcile existing total stock into package distribution without changing the total. Switching inventory mode does not remove package or loose-stock data.
+
+## Initial implementation checkpoint (superseded by final evidence below)
+
+Local .27 code and targeted tests have been added, but no browser test has completed. The latest headless run stalled during Chromium fixture launch before any page navigation. Do not treat this as an application pass/failure. Verify zero-net transfers, multi-product atomicity, shortages, retry/reload, mode switching, attendants' permissions, package reconciliation, and the M6 Stock History tab after browser launch reliability is restored.
+
+### Final local .27 automated evidence — 2026-12-16
+
+The consolidated one-worker suite now passes **129/129**, including the prior 111 tests and targeted mode, transfer, shortage, retry, amendment, reconciliation, history, permissions and offline checks. The multiple-opening fixture independently verifies a 2,000 mL starting balance minus 30 mL and 700 mL consumption, requiring two package openings and leaving 1,270 mL across all mode switches/reload. Post-deduction amendment assertions distinguish base consumption (`-30`) from amendment consumption (`-520`). The owner-only packaging reconciliation and Stock History panel switch also pass. See `ACCEPTANCE.md` for the full verification result and browser environment note. These are synthetic automated results, not physical acceptance.
