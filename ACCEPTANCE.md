@@ -1,5 +1,17 @@
 # LND Acceptance Record
 
+## .30 inventory visual correction — automated status; physical retest pending — 2026-12-17
+
+Owner reports DEV .29 physical acceptance item #1 failed on the Infinix tablet. The corrected candidate is `v16.5.12-dev.2.2.30` and is prepared for DEV-only publication; .29 remains the rollback target. This correction does not change the inventory engine, accounting, migration, permissions, movement history, order integration, financial rules, or storage.
+
+Application candidate: `4c08e40a2bab18a85c112b56a78ae348eaa62632`; final immutable tree used for consolidated tests: `c1851b1ff8ee352f1c8652a8526b1af32cc994b2` (app files identical; test-only fixture corrections). Final evidence: 27/27 engine tests and 143/143 one-worker Playwright tests passed. This preserves the previous 141 Playwright cases and adds two targeted checks. Focused layout/product checks passed 2/2. Assertions measure shared header/row column geometry, no horizontal overflow, content/list scroll containment, bounded status pills, panel widths and responsive geometry. Synthetic stock only.
+
+Nine final screenshots were captured and visually inspected against the approved inventory mockup: `artifacts/tablet-ux/v16.5.12-dev.2.2.30/`. The exact actual tablet photograph was not available in the repository attachments; comparison used the approved mockup and the .29 implementation screenshot, plus the owner's written observed defects. This does not replace physical tablet acceptance.
+
+Final full-run fixture corrections: the restore quota injection now occurs immediately before restore commit (the earlier test injected it before navigating away and accidentally failed the navigation save); the category test now selects the capitalized display label; and the synthetic upgrade server is given the actual local Stable root. The focused rerun passed those 3 cases, and final full suite passed. These were test-fixture mismatches, not .30 application failures.
+
+Physical acceptance remains **pending**. .30 has not yet been tested on hardware. Do not infer the rest of .29 inventory acceptance or deferred non-inventory physical acceptance from this automation. DEV publication/live deployment verification will be recorded as a separate checkpoint.
+
 ## Latest status — 2026-12-16
 
 Stable v16.5.11 production physical acceptance remains pending. DEV .25 remains the latest owner-accepted physical candidate. Local v16.5.12-dev.2.2.27 is unpublished and has fresh consolidated automated evidence of 129/129. Physical acceptance of .26/.27 is still open; do not infer physical acceptance or publication from automated results.

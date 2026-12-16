@@ -1,5 +1,15 @@
 # LND Development Status
 
+## Current release checkpoint — DEV .30 inventory layout correction — 2026-12-17
+
+- Published DEV remains v16.5.12-dev.2.2.29 at https://rbcepres.github.io/laba-nice-day-demo-dev/. The .29 application commit `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5` is preserved as the immediate rollback baseline. Stable v16.5.11 is unchanged.
+- Owner physical acceptance found the .29 Inventory layout failed item #1. The .30 candidate is `v16.5.12-dev.2.2.30`, application commit `4c08e40a2bab18a85c112b56a78ae348eaa62632`, with final immutable tested tree `c1851b1ff8ee352f1c8652a8526b1af32cc994b2`. The latter adds only regression-fixture corrections; app files are identical to the visual candidate.
+- Root cause: broad inherited `#inventory>div:first-child` alignment plus legacy `.invpanel` grid rules were applying to the redesign/compatibility structure; `v24InventoryFilters` remained visible as a sibling below the new list; Packaged and Basic shared a mismatched column layout; row identity/status grid expanded pills; and the redesign controls lacked scoped browser-control styling. The .30 correction uses mode-specific shared grid tracks, places the sticky table header in the list's scroll width, hides the obsolete category filter/legacy panels, scopes compact control/modal styles, and keeps only the stock or Stock History list scrolling.
+- Visual comparison was made against the approved mockup at `.codex-attachments/.../35307.png`; the actual tablet photo was not present in the worktree attachments. Nine synthetic screenshots were visually inspected and are committed under `artifacts/tablet-ux/v16.5.12-dev.2.2.30/` (tablet Basic; Packaged Collapsed/Expanded/Compact; Stock History; Add Stock Item; overflow; 1097×450; and phone portrait).
+- Final tests on immutable `c1851b1`: 27/27 inventory-engine tests and 143/143 Playwright tests, one worker, synthetic data, port 4174; includes all 141 retained Playwright cases plus two targeted layout/product checks. Upgrade fixture used `LND_STABLE_ROOT=/Users/rcepres/LND/laba-nice-day-demo` to reference the local Stable baseline. The first consolidated attempt exposed three test setup mismatches (quota injection before navigation, outdated category-label expectation, and missing local Stable fixture root); focused checks confirmed each correction, then the consolidated run passed.
+- DEV publication is authorized and pending. Deployment commit, Pages build, live app/cache, offline reload, and origin-isolation verification will be recorded after publication. No Stable change or physical acceptance is claimed.
+- Remaining owner action: inventory-only physical retest of .30 against `OWNER_DEVICE_ACCEPTANCE.md`; other untested .29 inventory items and non-inventory physical acceptance deferred from .27 remain open. Inventory reset controls do not exist; the two reset options remain a separate proposed enhancement and were not implemented.
+
 ## Current release checkpoint — DEV inventory redesign .29 — 2026-12-16
 
 - Published DEV URL: https://rbcepres.github.io/laba-nice-day-demo-dev/

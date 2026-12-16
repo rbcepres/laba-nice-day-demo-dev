@@ -1,5 +1,11 @@
 # LND Roadmap
 
+## .30 inventory visual acceptance correction — 2026-12-17
+
+The owner found the .29 inventory screen did not meet the approved mockup on the actual tablet. A scoped layout correction is implemented as DEV v16.5.12-dev.2.2.30; the inventory engine and stock accounting are unchanged. The measured .29 root causes and the responsive/table/panel correction are recorded in `DEVELOPMENT_STATUS.md` and `ACCEPTANCE.md`. Nine synthetic screenshots cover Basic, all three Packaged presentations, Stock History, product creation, overflow, reduced-height landscape and phone portrait. Automated acceptance is 27/27 engine and 143/143 Playwright on immutable candidate tree `c1851b1`. DEV publication is authorized and pending; .29 remains immediate rollback. Physical tablet acceptance is still required after publication.
+
+Inventory-only reset assessment: no reset-stock or reset-configuration action exists. The full-app Reset Demo Data is unsafe for inventory preparation. Two possible owner/admin-only actions—zeroing active quantities while retaining product configuration/history, and archiving active configuration while preserving historical references—remain proposals requiring backup, explicit confirmation, reason/audit, safe consumable-mapping handling, and atomic movements. They are not part of .30 and were not implemented.
+
 ## v16.5.12 inventory redesign checkpoint — 2026-12-16
 
 Owner-approved current scope is I1–I8 in `INVENTORY_ARCHITECTURE.md`. Work is isolated on `feature/inventory-redesign-v16.5.12` in `/private/tmp/lnd-inventory-redesign`, based exactly on published DEV .27 commit `200bb252b9cd86af13fba30723550c5a97726d31`. No Stable or DEV publication has occurred. Stable v16.5.11 and the published DEV checkout remain unchanged. The old Advanced active mode and its container workflows are being retired; I1 audit is complete and I2 is in progress.

@@ -1,5 +1,9 @@
 # LND Classic inventory redesign
 
+## Visual implementation correction — .30 — 2026-12-17
+
+Physical review of .29 found the inventory UI did not match the approved mockup. Root contributors were inherited `#inventory>div:first-child` alignment and legacy grid rules affecting compatibility elements; the v24 category filter inserted as a sibling below the redesigned root; different Basic/Packaged column structures rendered through shared row rules; `.ir-name` grid placement stretched the status background; and insufficiently scoped styles left inputs/buttons with browser-default rendering. In .30, legacy filters/panels are explicitly suppressed, Basic and Packaged use mode-specific shared grid tracks with the sticky header inside the list scroll container, status and controls are compactly styled, and Add Stock Item modal inputs are constrained to the available modal width. The inventory engine, mode conversion, movement ledger, deductions, package selection, permissions, persistence and data are unchanged. See `artifacts/tablet-ux/v16.5.12-dev.2.2.30/` for visually inspected synthetic screenshots and `ACCEPTANCE.md` for automated evidence and open physical acceptance.
+
 ## Scope and baseline
 
 This workstream begins from published DEV `.27`, release commit `200bb252b9cd86af13fba30723550c5a97726d31`. Stable remains v16.5.11. The isolated branch is `feature/inventory-redesign-v16.5.12`. This document supersedes the earlier .27 proposal to keep Disabled/Basic/Packaged/Advanced modes: active inventory modes are now Disabled, Basic, and Packaged only. Packaged extends Basic; there is one engine.

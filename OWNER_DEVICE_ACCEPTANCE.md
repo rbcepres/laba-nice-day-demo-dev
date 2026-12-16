@@ -1,5 +1,19 @@
 # LND Physical Acceptance Checklist
 
+## Current DEV .30 inventory layout retest — physical acceptance pending — 2026-12-17
+
+Published DEV .29 item #1 failed on the tablet. DEV .30 is the authorized layout-correction candidate; verify its live version before testing. Preserve .29 as rollback. Device target: Infinix XPAD 30, landscape 1097×634 CSS pixels, DPR 1.75. Use a fresh JSON backup first and synthetic inventory only. Avoid replenishment, consumption, reconciliation, adjustment, mode conversion, or deleting products during layout-only checks; restore the original mode/presentation preference afterward if changed.
+
+1. **Basic layout.** Open Inventory in Basic mode. Confirm the heading is left aligned and + Stock Item right aligned; status filters, search/category/sort/presentation controls use the full workspace beside the navigation rail. Confirm no duplicate bottom category bar, no centered narrow panel, no clipped text, and product/quantity/status/action alignment. Open Add Stock Item and cancel; confirm labels and fields are styled and fit. Open a product overflow menu and close it without choosing a stock action.
+2. **Packaged Collapsed.** In the authorized synthetic test inventory, inspect the product table columns Product, Packaging (Unopened), Opened, Total Stock and actions. Confirm compact rows, small expanders, pill-sized status indicators, correct title-case categories, no overlap, and no package breakdown in the collapsed presentation.
+3. **Packaged Expanded.** Expand one product with multiple package definitions. Confirm breakdown appears directly beneath its own row with package size, unopened count and equivalent quantity aligned; shared opened stock appears once at product level.
+4. **Packaged Compact breakdown.** Confirm unopened package counts and opened quantity are concise in the product row, totals remain readable, and the per-user presentation control stays on Inventory.
+5. **Stock History.** Open Stock History. Confirm it replaces the stock list (not below it), has its own scroll area and filters, and does not change balances. Confirm package-opening, reconciliation and consumption movements remain distinguishable where present.
+6. **Scroll containment and viewport adaptation.** On the tablet, scroll the product/history list. Heading, toolbar, tabs and table headings must stay stationary; only the list content moves. Repeat at reduced landscape height (about 1097×450), then phone portrait. Check no page-level horizontal overflow, clipped headings, misaligned columns, duplicate summaries, oversized controls, or inaccessible actions.
+7. **Data safety.** Reload and reopen the installed PWA. Confirm current products, quantities, package breakdowns, history and presentation preference remain unchanged. Do not infer inventory-engine or non-inventory physical acceptance from these layout checks.
+
+Report only exceptions/additional comments; unmentioned items count as passed per the owner’s reporting rule. For a defect, include DEV version, mode/presentation, viewport and orientation, expected vs actual, and a screenshot/short recording. Browser screenshots are visual evidence but do not constitute physical acceptance.
+
 ## Candidate status
 
 - Published DEV: v16.5.10-dev.2.2.24, Pages source commit `33930a0aba165d612305d83265b8627b55e29a46`; deployment `8581014721` succeeded and live app/cache versions match.
