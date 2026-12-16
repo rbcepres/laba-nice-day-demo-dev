@@ -10,7 +10,13 @@ Nine final screenshots were captured and visually inspected against the approved
 
 Final full-run fixture corrections: the restore quota injection now occurs immediately before restore commit (the earlier test injected it before navigating away and accidentally failed the navigation save); the category test now selects the capitalized display label; and the synthetic upgrade server is given the actual local Stable root. The focused rerun passed those 3 cases, and final full suite passed. These were test-fixture mismatches, not .30 application failures.
 
-Physical acceptance remains **pending**. .30 has not yet been tested on hardware. Do not infer the rest of .29 inventory acceptance or deferred non-inventory physical acceptance from this automation. DEV publication/live deployment verification will be recorded as a separate checkpoint.
+Physical acceptance remains **pending**. .30 has not yet been tested on hardware. Do not infer the rest of .29 inventory acceptance or deferred non-inventory physical acceptance from this automation. The .30 publication and live deployment verification are recorded in the checkpoint below.
+
+### .30 DEV publication and runtime verification — 2026-12-17
+
+Published release commit: `802901037f3ba5e8349ca47fdf307b2bbd792c31`; it is a documentation-only descendant of final tested tree `c1851b1ff8ee352f1c8652a8526b1af32cc994b2`, with application files unchanged. GitHub Pages uses legacy `main`/root source and reports the build for `8029010` as `built` (updated 2026-12-16 21:14:27 UTC). Live DEV URL: https://rbcepres.github.io/laba-nice-day-demo-dev/; live HTML reports .30 and `sw.js` cache is `lnd-demo-dev-v16.5.12-dev.2.2.30`. Live index, worker, manifest, inventory redesign and v27 script SHA-256 values match local release files. Manifest remains relative-root scoped and `standalone`.
+
+An isolated installed-Chrome headless smoke passed: DEV worker controlled the page, .30 cache was active, offline reload served .30 with app data present, and a temporary same-key marker stayed separate between DEV and Stable `https://lnd.rbcepres.com/`. The browser context and synthetic markers were cleaned up. Stable remains v16.5.11. This is browser-emulated runtime evidence, not physical acceptance. Immediate rollback remains published .29 app commit `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`.
 
 ## Latest status — 2026-12-16
 

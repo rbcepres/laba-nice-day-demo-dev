@@ -16,9 +16,9 @@ Report only exceptions/additional comments; unmentioned items count as passed pe
 
 ## Candidate status
 
-- Published DEV: v16.5.10-dev.2.2.24, Pages source commit `33930a0aba165d612305d83265b8627b55e29a46`; deployment `8581014721` succeeded and live app/cache versions match.
-- Immediate DEV rollback target: published .23, commit `d470fd7bd550ef93b08d72c15466e0f7853dfcc6`. Published .22 remains a secondary recovery baseline.
-- Accepted production application baseline: Stable v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`; Pages CNAME-only custom-domain commit is recorded separately in `CUSTOM_DOMAIN_MIGRATION.md`.
+- Published DEV: v16.5.12-dev.2.2.30, Pages source/release commit `802901037f3ba5e8349ca47fdf307b2bbd792c31`; the legacy Pages build is `built`. Live app and service-worker cache match .30.
+- Immediate DEV rollback target: published .29 application commit `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`.
+- Accepted production baseline: Stable v16.5.11 at `https://lnd.rbcepres.com/`; custom-domain configuration is recorded in `CUSTOM_DOMAIN_MIGRATION.md`.
 - DEV: https://rbcepres.github.io/laba-nice-day-demo-dev/
 - Device: Infinix XPAD 30. Previously measured landscape CSS viewport 1097×634, DPR 1.75.
 
