@@ -1,5 +1,13 @@
 # LND Project Handover
 
+## Current checkpoint — DEV branding .32 prepared, unpublished — 2026-12-17
+
+Published DEV remains .31. The new DEV-only branding candidate is `v16.5.12-dev.2.2.32`, immutable application/test commit `5b61904b2653e7f0a1b1d25d3b18f0451eadbc2b`, on `feature/dev-branding-v16.5.12-dev.2.2.32`. Focused branding passed 2/2; the independent inventory engine passed 30/30; consolidated Playwright passed 150/150 with one worker, synthetic data, dedicated port 4174 and the installed-Chrome/CDP fixture. No deployment or physical Android acceptance has occurred for .32.
+
+The candidate sets the DEV manifest name/short name to `Laba Nice Day DEV` / `LND DEV`, supplies orange DEV-badged regular/maskable icons and favicon assets, and shows a small header badge only at the canonical DEV Pages path. Stable/production runtime paths suppress the badge and use the existing generic favicon/title. Manifest URL, absence of explicit `id`, `start_url`, `scope`, standalone mode, origin-local storage, and worker registration behavior remain unchanged; the worker cache only advances and precaches the new DEV assets. See `DEV_BRANDING.md` for the promotion exclusion guard and safe installed-PWA refresh instructions.
+
+Next action: owner approval is required before publishing .32 to DEV. Preserve .31 as live and .30 as the rollback target. Stable v16.5.11 and `lnd.rbcepres.com` are unchanged. Non-inventory physical acceptance deferred from .27 remains open. No Stable promotion or LND Online implementation is authorized.
+
 ## Owner-accepted .30 baseline and .31 inventory preparation actions — 2026-12-17
 
 Owner confirms all 15 physical inventory checks on DEV v16.5.12-dev.2.2.30 passed with no exceptions. I8 is closed; .30 is the owner-accepted inventory baseline. Non-inventory physical acceptance carried forward from .27 remains deferred/open. Stable v16.5.11 is unchanged.

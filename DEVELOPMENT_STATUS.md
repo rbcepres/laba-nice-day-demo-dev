@@ -1,5 +1,15 @@
 # LND Development Status
 
+## DEV .32 environment branding candidate — 2026-12-17
+
+- Candidate: `v16.5.12-dev.2.2.32`, immutable implementation/test commit `5b61904b2653e7f0a1b1d25d3b18f0451eadbc2b`, branched from the accepted/published .31 DEV baseline. DEV publication is not yet authorized by this request; .31 remains live and the .30 rollback target remains preserved.
+- DEV-only PWA name/short name are `Laba Nice Day DEV` / `LND DEV`. New orange-framed LND icons with a high-contrast DEV badge cover 192/512 any-purpose and maskable sizes; the DEV favicon and Apple touch icon are scoped at runtime to the canonical DEV Pages path. The header has a small orange DEV pill at that path only. Stable/production paths restore the existing generic favicon/title and suppress the badge.
+- PWA identity and storage are preserved: manifest filename unchanged; no explicit manifest `id` existed and none was added; relative `start_url`/`scope` remain `./`; display remains standalone. Service-worker registration logic and scope, local storage keys, and data are unchanged; only the cache version advanced and the new DEV icons were added to precache assets.
+- Verification on the immutable candidate: focused branding 2/2; inventory engine 30/30; full one-worker Playwright suite 150/150, synthetic data, port 4174, installed Chrome/CDP fixture. The full suite includes service-worker control/offline reload and synthetic upgrade/rollback regressions. Static JavaScript, manifest JSON, asset existence and whitespace checks passed. No live-origin storage-isolation check or physical Android metadata refresh was run for this unpublished candidate.
+- Playwright JSON result: `artifacts/tablet-ux/v16.5.12-dev.2.2.32/final/playwright-results.json`. Legacy screenshot specs overwrote 11 older tracked evidence files during the run; those exact files, confirmed clean before testing, were restored from HEAD. The .32 results remain in their dedicated artifact directory.
+- Owner acceptance remains pending for the visible header/launcher identity on the existing Android install. Use `OWNER_DEVICE_ACCEPTANCE.md`; do not uninstall, clear site storage or reset data. Chrome may surface the security-sensitive name/icon update separately from web content; see `DEV_BRANDING.md`.
+- Stable v16.5.11, its custom domain/DNS/HTTPS and source were not modified. Non-inventory physical acceptance deferred from .27 remains open.
+
 ## .30 physical acceptance closed; .31 inventory maintenance — 2026-12-17
 
 - Owner confirms all 15 consolidated physical inventory acceptance items on DEV .30 passed without exception. This closes redesign milestone I8 and establishes published .30 (tested app tree `c1851b1ff8ee352f1c8652a8526b1af32cc994b2`, release commit `802901037f3ba5e8349ca47fdf307b2bbd792c31`) as the owner-accepted inventory baseline. Non-inventory physical acceptance deferred from .27 remains open. Stable v16.5.11 is unchanged.

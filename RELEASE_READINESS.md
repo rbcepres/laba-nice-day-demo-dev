@@ -1,5 +1,9 @@
 # LND Stable v16.5.10 — Accepted Production Baseline
 
+## Future Stable promotion guard — DEV .32 branding
+
+The local v16.5.12-dev.2.2.32 candidate uses a DEV-only manifest and orange `dev-*` PWA assets. Stable is v16.5.11 and was not changed. For any future promotion, use Stable's own manifest and production icons; do not copy the DEV manifest or DEV icon assets. Verify at the production URL that manifest name/short name, start/scope/effective identity and Stable cache name are correct and the DEV header badge/favicon are absent. See `DEV_BRANDING.md`; .32 is unpublished pending owner approval.
+
 ## MVP closure
 
 MVP completion is 100%; all six gates are closed. Gate 6 owner production smoke passed: launch/version; existing records, payments, settings and reports; offline reload with records intact; reconnect without lost or duplicated records.

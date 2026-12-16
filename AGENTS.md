@@ -12,6 +12,7 @@
 - Preserve owner changes and avoid destructive Git operations. Do not force-reset, delete unverified lock files, or overwrite unfamiliar changes.
 - Treat browser-local records as business data. Use synthetic data for testing; obtain and verify an off-device backup before any data migration or destructive operation.
 - Stable v16.5.11 is the current accepted software production baseline. Never modify Stable application source or deploy Stable without fresh explicit owner approval. DEV publishing also requires the applicable explicit approval.
+- Keep environment branding isolated. DEV-only names, badges, favicons and `dev-` install icons must be guarded by the canonical DEV URL and excluded from Stable promotion bundles. Before any Stable promotion, inspect the exact manifest, icon references, header at the production URL, and worker cache name; preserve Stable's own PWA identity and assets.
 - Do not change financial/business rules, data structures, hosting, DNS, paid services, or architecture outside an approved scope. Preserve accepted offline and counter workflows.
 - Use existing implementation and test workflows. Keep browser tests deterministic, one worker locally, and preserve test artifacts. Automated emulation does not establish physical-device or printer acceptance.
 - Update `ACCEPTANCE.md`, `DEVELOPMENT_STATUS.md`, and `PROJECT_HANDOVER.md` at meaningful milestones. Never record credentials or personal business data.

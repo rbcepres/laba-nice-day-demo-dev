@@ -1,5 +1,19 @@
 # LND Acceptance Record
 
+## DEV .32 branding candidate — 2026-12-17
+
+Candidate commit `5b61904b2653e7f0a1b1d25d3b18f0451eadbc2b` adds a DEV-specific install name, orange DEV-badged install/favicon assets and a DEV-only header indicator. It preserves the manifest URL, implicit identity (no explicit `id` existed), `start_url`, scope, standalone display, service-worker registration/scope, storage and offline data behavior. DEV assets are separately named and are not part of a Stable bundle; the runtime header/favicon guard is false on the production URL and Stable Pages path.
+
+- Focused branding checks: **2/2 PASS** (manifest identity/name/icon metadata, icon PNG availability, worker precache listing, canonical DEV vs production path, header badge bounds at 1097×634 and 390×844).
+- Inventory engine: **30/30 PASS**.
+- Consolidated browser regression: **150/150 PASS**, one worker, synthetic data, port 4174, installed Chrome/CDP fixture. The full suite retains the previous .31 coverage and includes offline/service-worker, payment, inventory, backup and synthetic upgrade/rollback checks.
+- Static checks: JavaScript syntax, manifest JSON, new asset presence, and `git diff --check` passed.
+- Consolidated Playwright JSON: `artifacts/tablet-ux/v16.5.12-dev.2.2.32/final/playwright-results.json`; test-generated .32 outputs are separated from historical screenshot evidence.
+- No browser data was modified. No DEV or Stable deployment occurred. Stable v16.5.11 is unchanged. Existing DEV .31 remains the live candidate; .30 remains the preserved rollback target.
+- Physical Android launcher name/icon propagation and the header on the installed tablet remain pending. The owner checklist is in `OWNER_DEVICE_ACCEPTANCE.md`; safe no-data-loss refresh instructions are in `DEV_BRANDING.md`.
+
+This automated evidence applies to the exact application candidate commit above. Later project-documentation updates do not change application files. It is not physical device acceptance.
+
 ## .30 inventory physical acceptance — owner confirmed PASS — 2026-12-17
 
 The owner confirms all 15 consolidated inventory acceptance items for published DEV v16.5.12-dev.2.2.30 passed without exceptions. Close inventory redesign milestone I8 and use .30 as the owner-accepted inventory baseline. This acceptance applies only to inventory redesign; non-inventory physical acceptance deferred from .27 remains pending. Stable v16.5.11 is unchanged.

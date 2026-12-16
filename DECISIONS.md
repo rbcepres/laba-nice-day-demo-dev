@@ -4,6 +4,14 @@
 Owner conditionally authorized date presets/custom range if they reuse existing filtering without financial-rule or architecture changes. Inspection found a single Dashboard selector feeding `reportTotals` and both sales/collections CSV exports. The local .25 candidate extends that selector and the existing inclusive date predicate; it does not filter operational Transactions or change order-date sales, payment-date collections, current outstanding balances, or undated legacy inclusion. It preserves Single Date and uses Asia/Manila date-only boundaries with Monday–Sunday weeks. Candidate remains unpublished until automated regression completes.
 # Stable v16.5.11 release decision — 2026-12-16
 
+## DEV and Stable visual identity boundary — 2026-12-17
+
+- **Owner-directed:** give LND DEV a permanent visible distinction without changing Stable.
+- **Implemented in unpublished .32 candidate:** DEV manifest name `Laba Nice Day DEV`, short name `LND DEV`; orange LND install/maskable/favicon icon variants with a visible `DEV` badge; small header indicator gated to the canonical DEV Pages path.
+- **Identity preservation:** keep the existing manifest file URL, relative start URL and scope, standalone display, effective identity (no explicit manifest `id` existed), local storage, service-worker scope/registration and origin isolation. New DEV-only filenames are referenced only by DEV manifest/runtime paths and DEV cache.
+- **Stable guard:** do not copy DEV manifest or `dev-*` icons into Stable promotion bundles; verify production manifest/icon references and confirm the header indicator is absent at the Stable URL. See `DEV_BRANDING.md`.
+- **Acceptance:** local automation is complete (2 targeted, 30 inventory engine, 150 Playwright); existing Android launcher metadata may update separately through Chrome's manifest update flow. Keep the existing app and data; no uninstall/site-data clearing. Physical .32 identity check remains pending publication and owner acceptance.
+
 - **Owner-approved:** promote the physically accepted DEV v16.5.10-dev.2.2.25 candidate as Stable v16.5.11. Keep the production custom domain, DNS, HTTPS and Pages settings unchanged.
 - **Prepared implementation:** fast-forward commit `8495c3e58cd8fe8e9dd8bbb6cf05bf9386c723bd`, based on Stable custom-domain commit `b7aef408cbc1e680aa85cef9e239a09225793a6b`. Normalize app/export metadata to 16.5.11 and SW cache to `lnd-demo-v16.5.11`; retain CNAME, manifest and icons; add linked v24/v25 assets and the viewport diagnostic.
 - **Safety finding:** existing Stable and candidate both use schema version 21; no schema version migration or storage clearing is introduced. Rollback target is `b7aef40`, which preserves the custom domain but cannot roll back browser-local data changes.
