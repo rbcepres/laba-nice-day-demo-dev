@@ -311,3 +311,12 @@ This section supersedes the .28 pending status above. Candidate .29 is in isolat
 - The .27 129/129 result remains historical baseline evidence, not evidence for .29. Obsolete Advanced/container test assertions were replaced by current Disabled/Basic/Packaged coverage. Customer deletion, permissions, Settings, transaction and other unrelated tests remain.
 
 Next acceptance gate: immutable .29 candidate commit followed by the complete consolidated regression against that exact commit. Device acceptance and DEV publication remain open. No physical acceptance is inferred.
+
+### Candidate .29 consolidated result — 2026-12-16
+
+- Immutable application commit: `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`; version/cache `v16.5.12-dev.2.2.29`.
+- Exact tested source: the application and service worker at this commit. No app-source change followed the run.
+- `npm run test:all`: **27/27 Node + 141/141 Playwright PASS**; zero skipped, flaky or unexpected. Playwright used one worker, installed Chrome through isolated CDP, synthetic records, and port 4174. Full results: `artifacts/tablet-ux/playwright-results.json`.
+- Legacy-suite reconciliation: 9 Advanced/container-specific UI cases were retired and their applicable intent is covered by current engine/M4/redesign tests. The other prior baseline tests remain; current browser suite contains 141 cases. Historical .27 129/129 remains separate.
+- Screenshots: `artifacts/tablet-ux/inventory-redesign/basic-1097x634.png`, `reduced-height-1097x450.png`, `phone-390x844.png`; broader suite images remain under `artifacts/tablet-ux/`.
+- Physical acceptance remains untested for the redesigned inventory. Do not publish or infer physical acceptance. I8 remains open.

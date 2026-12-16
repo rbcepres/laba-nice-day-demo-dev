@@ -84,3 +84,7 @@ The implementation is in isolated branch `feature/inventory-redesign-v16.5.12`, 
 - Consumption plans now reject explicit units incompatible with the configured product base unit before any engine call or mutation. Missing unit fields remain accepted for historical stored plans; documented aliases for the same base unit remain compatible.
 
 The engine's minimum-package selection has an independently calculated exhaustive oracle. It prioritizes minimum package count, then minimum sufficient total, then stable deterministic IDs. Product balance, movement ledger, operation IDs, and order/load markers are committed as one logical persistence envelope; a failed write leaves the previous model and order state intact.
+
+### Candidate .29 validation result
+
+The immutable .29 app/service-worker source commit is `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`. `npm run test:all` passed **27/27 independent engine tests and 141/141 Playwright tests** with one worker. The explicit incompatible-unit integration check is covered. Previous suite failures that exposed stale retired-UI selectors were reconciled; the full current suite passes. This is automated evidence only, not physical device acceptance. Test trace/evidence is recorded in `ACCEPTANCE.md`.

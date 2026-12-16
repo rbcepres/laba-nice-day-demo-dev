@@ -220,3 +220,7 @@ Do not test this local candidate yet. After a separate DEV publication approval 
 7. **Migration and offline:** Use a synthetic .27-only profile/backup, verify migration totals/report and Advanced container quantity accounting. Test Disabled → Basic → Packaged conversions, reload offline, and reconnect; verify no retroactive deductions or duplicate movements.
 
 Record application and service-worker cache version, candidate commit, device/Android version, PWA mode, viewport/DPR, role, inventory mode, step result, and screenshot/evidence paths. Never use actual business transactions for acceptance.
+
+### .29 automation handoff
+
+Candidate `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`, version/cache `.29`, is automated-test complete (27/27 engine, 141/141 browser) but not deployed or physically accepted. The numbered list above is the consolidated inventory acceptance plan; use it only after a separately approved DEV publication and verify the live commit/version before testing. All records must be synthetic.

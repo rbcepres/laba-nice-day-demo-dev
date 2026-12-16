@@ -54,3 +54,7 @@ These decisions supersede earlier project documents that described active Advanc
 
 - Decision: explicit consumption units must match the configured product base unit (recognized same-unit aliases are accepted); unsupported/incompatible units fail before engine execution and leave stock, movement history and completion markers unchanged. Stored historical plans without a unit field remain supported for compatibility.
 - Evidence: retained malformed-plan regression initially exposed that the adapter discarded the supplied `unit` while mapping order plans, allowing a `pieces` quantity to reach a liquid product. The adapter now validates before mutation; the focused regression group passes. This is an implementation correction under the owner-approved unit-integrity requirements, not a change to business quantities or financial rules.
+
+### Candidate .29 validation checkpoint — 2026-12-16
+
+The first immutable redesign candidate .28 was not release-ready. Candidate .29 (`d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`) is the current automated candidate. It passed 27/27 engine and 141/141 browser regressions, with no skipped/flaky/unexpected results. Nine obsolete Advanced/container UI cases were replaced by redesigned engine/UI coverage. No publication or physical acceptance follows from this evidence; owner approval is required for DEV deployment.
