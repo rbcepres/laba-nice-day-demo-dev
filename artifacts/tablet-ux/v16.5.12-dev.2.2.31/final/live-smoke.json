@@ -1,0 +1,37 @@
+{
+  "verifiedAt": "2026-12-16T22:42:22.716Z",
+  "devUrl": "https://rbcepres.github.io/laba-nice-day-demo-dev/",
+  "stableUrl": "https://lnd.rbcepres.com/",
+  "expectedVersion": "v16.5.12-dev.2.2.31",
+  "devRuntime": {
+    "controlled": true,
+    "activeScript": "https://rbcepres.github.io/laba-nice-day-demo-dev/sw.js",
+    "cache": "lnd-demo-dev-v16.5.12-dev.2.2.31",
+    "manifestUrl": "https://rbcepres.github.io/laba-nice-day-demo-dev/manifest.webmanifest",
+    "appVersion": "v16.5.12-dev.2.2.31",
+    "hasLocalAppData": true,
+    "origin": "https://rbcepres.github.io"
+  },
+  "manifest": { "display": "standalone", "scope": "./", "start_url": "./" },
+  "liveAssetsMatchLocalCandidate": {
+    "index.html": "027785dbaea6eda33ad9592805092064510075d77e394132eb2c836c1c30ad9d",
+    "sw.js": "b89f08c83284ac6f51c141bd714f2e89f4854cee966d67653458cad2b8ca0a10",
+    "manifest.webmanifest": "4c5e153165628dcd8476a81995075474a76785963a0bd912ec44949b54f7a9d7",
+    "inventory-engine.js": "35cc952c2c0511cc174f60afa25770ea9c8e49e5cf8585274adab4667aad14c2",
+    "inventory-redesign.js": "12f4011d08bafb6636975bd10f3e5a32372b80ae394e9c55e0b2042b8975b312",
+    "v27.js": "98d787bdc0867bd267f1cd0d3bf41bbdb93659741d2d5a7dd32a72506a10b9bc"
+  },
+  "stableIsolation": {
+    "origin": "https://lnd.rbcepres.com",
+    "devProbePresent": false,
+    "appVersion": "v16.5.11",
+    "serviceWorkerCache": "lnd-demo-v16.5.11"
+  },
+  "offlineReload": {
+    "controlled": true,
+    "version": "v16.5.12-dev.2.2.31",
+    "appData": true,
+    "syntheticMarkerSurvived": true
+  },
+  "notes": "Fresh isolated Chrome profile; assets returned HTTP 200 and hashes matched local candidate. Synthetic marker and task-owned profile were removed after verification."
+}

@@ -64,3 +64,9 @@ The first immutable redesign candidate .28 was not release-ready. Candidate .29 
 - **Owner-approved:** proceed with inventory-only Reset Stock Quantities and Reset Inventory Configuration in the next DEV revision, no additional publication approval required within scope.
 - **Implementation guardrails:** require owner/System Administrator authorization, full backup download and off-device acknowledgement, explicit typed confirmation and reason; preserve historical movements and business records; archive instead of delete referenced product/package IDs; use the existing engine and atomic persistence; clear affected active defaults and pause deductions until setup is restored; block configuration reset when an active order still references a product being archived.
 - Stable remains v16.5.11; do not change Stable, Printer Bridge, or GuestPix.
+
+# Release record — DEV .31 published; Stable untouched
+
+- DEV .31 was published to the existing Pages `main`/root source. Release commit `412c7ca`; build `1472967597` reports built. App candidate `470043c` corresponds to final 30/30 engine + 148/148 Playwright test tree `5e51829` at the application-file level.
+- Live version/cache, offline reload and DEV/Stable origin isolation checks passed. Published .30 is the immediate rollback target. Stable v16.5.11 and production domain are unchanged.
+- No physical acceptance is claimed for .31 reset controls; this does not alter the owner-passed .30 inventory acceptance or deferred non-inventory acceptance.

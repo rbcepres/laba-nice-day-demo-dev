@@ -10,7 +10,13 @@ Authorized scope: Settings → Inventory owner/System Administrator-only **Reset
 
 Immutable application candidate `470043cfc86afdf607ad41a4fd0e01ac5ecf70f5`; final test tree `5e5182969d231435560e8f53992484538d66e272` contains only test-fixture/evidence path changes after the app candidate. Final consolidated run: **30/30 inventory-engine tests and 148/148 Playwright tests passed**, one worker, synthetic records, port 4174 and installed-Chrome CDP. This retains the full 143-test .30 browser coverage and adds five reset tests. The separate focused rerun for previously affected settings/mode flows and reset tests passed **14/14**. Earlier initial full-run failures came from stale test selectors/counts after moving mode settings into Settings → Inventory, and an omitted local Stable fixture environment variable; after correcting those test setup issues, the consolidated run passed. No physical acceptance is claimed for .31 solely from browser automation. .30 remains the rollback release. Do not use reset against actual business records as a test; production data has separate backup and release safeguards.
 
-DEV publication and runtime verification are pending at this checkpoint; append the Pages build and live version/cache, manifest, offline and DEV/Stable isolation evidence after publication.
+### .31 DEV publication/runtime — 2026-12-17
+
+- DEV Pages source remains legacy `main`/root. Release commit `412c7ca4c51ed78d14bb32e0e6094b951086f923` is at remote `main`; Pages build `1472967597` reports `built` for that commit.
+- Live app version: `v16.5.12-dev.2.2.31`; active service-worker cache: `lnd-demo-dev-v16.5.12-dev.2.2.31`. Live index, worker, manifest, inventory engine, inventory adapter and v27 script matched local tested candidate SHA-256. Manifest start URL and scope are `./`, display is `standalone`.
+- Fresh isolated Chrome smoke passed: DEV worker controls the app, offline reload serves .31 with local app data intact, and a synthetic DEV marker is absent from Stable origin `https://lnd.rbcepres.com/`. Temporary Chrome profile and marker were removed. Stable still serves v16.5.11 and `lnd-demo-v16.5.11`.
+- Test/application lineage: app commit `470043cfc86afdf607ad41a4fd0e01ac5ecf70f5`; final tested tree `5e5182969d231435560e8f53992484538d66e272`; release commit `412c7ca4c51ed78d14bb32e0e6094b951086f923`. Final evidence is 30/30 engine and 148/148 Playwright, one worker. The release commit changed documentation only relative to the final tested tree.
+- Immediate rollback is published DEV .30 at `802901037f3ba5e8349ca47fdf307b2bbd792c31`. No .31 physical acceptance is implied; non-inventory physical acceptance deferred from .27 remains open.
 
 ## .30 inventory visual correction — owner physical acceptance PASS — 2026-12-17
 

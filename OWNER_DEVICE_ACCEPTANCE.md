@@ -33,6 +33,7 @@ Report only exceptions/additional comments; unmentioned items count as passed pe
 
 - Owner later confirmed all 15 .30 inventory acceptance items passed without exceptions, closing I8 and making .30 the accepted inventory baseline. Non-inventory physical acceptance from .27 remains deferred.
 - Current reset-flow follow-up candidate: v16.5.12-dev.2.2.31; automated checks passed, physical review has not been claimed. Use the new owner-only maintenance steps above only with synthetic stock and an off-device backup.
+- DEV .31 is published at https://rbcepres.github.io/laba-nice-day-demo-dev/; live version and worker cache match. .30 remains the rollback release. Optional physical review of the new reset controls is separate from the completed .30 I8 acceptance.
 
 - Published DEV: v16.5.12-dev.2.2.30, Pages source/release commit `802901037f3ba5e8349ca47fdf307b2bbd792c31`; the legacy Pages build is `built`. Live app and service-worker cache match .30.
 - Immediate DEV rollback target: published .29 application commit `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`.
