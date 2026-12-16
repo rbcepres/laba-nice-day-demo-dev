@@ -1,5 +1,16 @@
 # LND Physical Acceptance Checklist
 
+## DEV .32 branding check — after authorized DEV publication
+
+No data reset or reinstall is needed. Use the existing installed DEV PWA and retain its data:
+
+1. Connect the tablet to Wi-Fi and launch the existing DEV app. Confirm the page identifies the DEV environment with a small orange `DEV` header badge.
+2. If Chrome offers **Review app update** from the app's three-dot menu, review and accept the new launcher name/icon. Otherwise close the app and allow Chrome to refresh its manifest metadata through its normal update cycle.
+3. Reopen the existing launcher icon. Confirm its label is `LND DEV` or `Laba Nice Day DEV` and its orange LND icon visibly includes a `DEV` badge. Confirm the app still launches standalone.
+4. Confirm existing local records and settings remain available. Do not uninstall the PWA, clear Chrome/site data, or reset the application to refresh branding.
+
+Chrome may apply the service-worker/app-shell update before presenting the security-sensitive launcher name/icon update. A missing immediate launcher change is not an application-data failure; report the Chrome version and whether **Review app update** is present. Browser/OEM launchers may shorten the displayed label.
+
 ## .30 inventory acceptance — owner confirmed PASS — 2026-12-17
 
 Owner confirms all 15 consolidated inventory acceptance items on DEV v16.5.12-dev.2.2.30 passed without exception. Inventory redesign milestone I8 is closed; .30 is the owner-accepted inventory baseline. Non-inventory physical acceptance deferred from .27 remains open. Stable v16.5.11 is unchanged.
@@ -32,7 +43,7 @@ Report only exceptions/additional comments; unmentioned items count as passed pe
 ## Candidate status
 
 - Owner later confirmed all 15 .30 inventory acceptance items passed without exceptions, closing I8 and making .30 the accepted inventory baseline. Non-inventory physical acceptance from .27 remains deferred.
-- Current reset-flow follow-up candidate: v16.5.12-dev.2.2.31; automated checks passed, physical review has not been claimed. Use the new owner-only maintenance steps above only with synthetic stock and an off-device backup.
+- Current reset-flow follow-up candidate: v16.5.12-dev.2.2.32; automated checks passed, physical review has not been claimed. Use the new owner-only maintenance steps above only with synthetic stock and an off-device backup.
 - DEV .31 is published at https://rbcepres.github.io/laba-nice-day-demo-dev/; live version and worker cache match. .30 remains the rollback release. Optional physical review of the new reset controls is separate from the completed .30 I8 acceptance.
 
 - Published DEV: v16.5.12-dev.2.2.30, Pages source/release commit `802901037f3ba5e8349ca47fdf307b2bbd792c31`; the legacy Pages build is `built`. Live app and service-worker cache match .30.

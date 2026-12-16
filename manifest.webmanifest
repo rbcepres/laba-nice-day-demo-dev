@@ -1,6 +1,6 @@
 {
-  "name": "Laba Nice Day Demo",
-  "short_name": "LND Demo",
+  "name": "Laba Nice Day DEV",
+  "short_name": "LND DEV",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -8,19 +8,25 @@
   "theme_color": "#0d78b5",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "dev-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "dev-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-maskable-512.png",
+      "src": "dev-icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "dev-icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

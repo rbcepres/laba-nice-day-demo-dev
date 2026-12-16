@@ -279,7 +279,7 @@
     const stamp=new Date().toISOString();
     window.audit?.('INVENTORY_RESET_BACKUP_EXPORTED','inventory','inventory',`Full application backup exported before inventory reset · ${stamp}`);
     if(typeof save==='function')save();else localStorage.setItem('lndPublicDemo',JSON.stringify(state));
-    const payload={app:'Laba Nice Day Demo',appVersion:'16.5.12-dev.2.2.31',schemaVersion:state.schemaVersion||1,exportedAt:stamp,data:structuredClone(state)};
+    const payload={app:'Laba Nice Day Demo',appVersion:'16.5.12-dev.2.2.32',schemaVersion:state.schemaVersion||1,exportedAt:stamp,data:structuredClone(state)};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;link.download=`laba-nice-day-pre-inventory-reset-${stamp.replace(/[:.]/g,'-')}.json`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
