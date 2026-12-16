@@ -7,7 +7,7 @@
 - Tested immutable application commit: `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`. The release commit adds documentation only; `index.html`, `sw.js`, `manifest.webmanifest`, and inventory engine/adapter files are identical to the tested commit.
 - Live HTML reports `v16.5.12-dev.2.2.29`; live `sw.js` reports cache `lnd-demo-dev-v16.5.12-dev.2.2.29`; manifest and worker assets return HTTP 200. Stable remains v16.5.11 and was not modified.
 - Automated acceptance attached to the exact application candidate: 27/27 independent inventory-engine tests and 141/141 Playwright tests. This is not physical acceptance.
-- Service-worker-controlled offline reload and same-browser DEV/Stable storage isolation remain runtime-unverified: the one bounded isolated Chrome CDP startup attempt exceeded 12 seconds before a browser launched. Static delivery and origin separation were confirmed; do not mark runtime checks passed.
+- A later isolated installed-Chrome/CDP smoke passed: DEV service worker controlled the page, offline reload returned the .29 app with synthetic DEV storage intact, and a unique same-key marker remained isolated between DEV and Stable origins. The first sandboxed Chrome launch timed out before page execution; the bounded outside-sandbox retry completed successfully. Temporary Chrome profile and synthetic markers were removed.
 - DEV rollback target: published .27, source commit `200bb252b9cd86af13fba30723550c5a97726d31`.
 - Physical inventory acceptance is now the owner action. Non-inventory physical acceptance deferred from .27 remains unaccepted.
 

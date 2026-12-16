@@ -2,7 +2,7 @@
 
 ## Current workspace checkpoint — 2026-12-16
 
-Active inventory-redesign checkout: `/private/tmp/lnd-inventory-redesign`, branch `feature/inventory-redesign-v16.5.12`. DEV .29 is published at `https://rbcepres.github.io/laba-nice-day-demo-dev/`; Stable v16.5.11 is unchanged and is not authorized for promotion. The exact .29 app candidate `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5` passed 27/27 engine and 141/141 Playwright tests. Owner physical inventory acceptance is pending; non-inventory physical acceptance deferred from .27 remains unaccepted. Latest deployment and runtime verification limits are recorded in `ACCEPTANCE.md` and `DEVELOPMENT_STATUS.md`.
+Active inventory-redesign checkout: `/private/tmp/lnd-inventory-redesign`, branch `feature/inventory-redesign-v16.5.12`. DEV .29 is published at `https://rbcepres.github.io/laba-nice-day-demo-dev/`; Stable v16.5.11 is unchanged and is not authorized for promotion. The exact .29 app candidate `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5` passed 27/27 engine and 141/141 Playwright tests. Postpublication Chrome/CDP smoke confirmed service-worker control, offline reload with synthetic data intact, and DEV/Stable origin storage isolation. Owner physical inventory acceptance is pending; non-inventory physical acceptance deferred from .27 remains unaccepted. Detailed deployment evidence is recorded in `ACCEPTANCE.md` and `DEVELOPMENT_STATUS.md`.
 
 ## Isolated inventory redesign workspace — 2026-12-16
 
