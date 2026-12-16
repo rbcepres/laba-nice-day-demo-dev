@@ -155,10 +155,13 @@
   }
   function packageSummary(product, balance, definitions, expanded) {
     const packages=definitions.filter(d=>d.productId===product.id && d.active!==false);
-    if (!packages.length) return '';
-    if (presentation()==='compact') return packages.map(d=>`${esc(d.label)} × ${balance.unopenedCounts[d.id]||0}`).join(' · ');
-    if (!expanded) return packages.map(d=>`${esc(d.label)} × ${balance.unopenedCounts[d.id]||0}`).join(' · ');
-    return packages.map(d=>`<div class="ir-breakdown-row"><span>${esc(d.label)}</span><span>${balance.unopenedCounts[d.id]||0} pcs</span><b>${fmt(d.sizeTicks*(balance.unopenedCounts[d.id]||0),product.baseUnit)}</b></div>`).join('');
+    if (!packages.length || presentation()!=='compact') return '';
+    return packages.map(d=>`${esc(d.label)} × ${balance.unopenedCounts[d.id]||0}`).join(' · ');
+  }
+  function categoryDisplay(value) {
+    const text=String(value||'Other').trim();
+    const known={detergent:'Detergent',fabcon:'Fabcon',packaging:'Packaging',other:'Other'};
+    return known[text.toLocaleLowerCase()]||text.replace(/\b\p{L}/gu,letter=>letter.toLocaleUpperCase());
   }
   function prefKey() { const u=window.currentUser?.(); return `${u?.id||u?.username||u?.name||u?.role||'local'}`; }
   function presentation() { const all=state.inventoryPresentationByUser||{}; return ['collapsed','expanded','compact'].includes(all[prefKey()])?all[prefKey()]:'collapsed'; }
@@ -179,11 +182,25 @@
     const sort=state.inventorySort||'name-asc';
     filtered.sort((a,b)=>sort==='name-desc'?b.name.localeCompare(a.name):sort==='category'?a.category.localeCompare(b.category)||a.name.localeCompare(b.name):sort==='status'?engine.status(a.id).localeCompare(engine.status(b.id))||a.name.localeCompare(b.name):a.name.localeCompare(b.name));
     const canManage=permission('inventory.receive')||permission('inventory.adjust')||permission('inventory.configure');
-    root.innerHTML=`<header class="ir-heading"><h2>Inventory</h2>${permission('inventory.configure')?'<button class="primary" data-ir-add>+ Stock Item</button>':''}</header>
-      <div class="ir-counts">${[['all','All',counts.all],['approaching-low','Approaching Low',counts['approaching-low']],['low','Low',counts.low],['out-of-stock','Out of Stock',counts['out-of-stock']]].map(([key,label,n])=>`<button class="${filter===key?'selected':''}" data-ir-filter="${key}">${label} <b>${n}</b></button>`).join('')}</div>
-      <div class="ir-toolbar"><input id="irSearch" type="search" aria-label="Search products" placeholder="Search product or category" value="${esc(query)}"><select id="irCategory" aria-label="Filter category"><option value="">All categories</option>${categories.map(c=>`<option ${category===c?'selected':''}>${esc(c)}</option>`).join('')}</select><button class="secondary" data-ir-sort aria-label="Sort inventory">${esc(sortLabel())}</button>${mode==='packaged'?`<div class="ir-presentation-wrap"><button class="secondary" data-ir-presentation aria-label="Inventory presentation" aria-expanded="false">☷</button><div class="ir-presentation-menu" data-ir-presentation-menu hidden role="menu"><b>Packaging display</b>${[['collapsed','Collapsed'],['expanded','Expanded'],['compact','Compact breakdown']].map(([value,label])=>`<button role="menuitemradio" aria-checked="${presentation()===value}" data-ir-presentation-choice="${value}">${label}${presentation()===value?' ✓':''}</button>`).join('')}</div></div>`:''}</div>
-      <nav class="ir-tabs"><button class="${(state.inventoryPage||'stock')==='stock'?'active':''}" data-ir-page="stock">Inventory</button>${owner()?`<button class="${state.inventoryPage==='history'?'active':''}" data-ir-page="history">Stock History</button>`:''}</nav>
-      <div class="ir-list-scroll">${state.inventoryPage==='history'?renderHistory(snap):`<div class="ir-table-head"><span>Product</span>${mode==='packaged'?'<span>Packaging</span><span>Shared opened</span>':''}<span>Total stock</span><span></span></div>${filtered.map(p=>{const b=snap.balances[p.id],q=engine.totalTicks(p.id),status=engine.status(p.id),hasDefs=mode==='packaged'&&defs.some(d=>d.productId===p.id&&d.active!==false),isExpanded=expanded.includes(p.id)||presentation()==='expanded';const compact=mode==='packaged'&&presentation()==='compact';return `<article class="ir-product"><div class="ir-row">${hasDefs?`<button class="ir-expand" data-ir-expand="${esc(p.id)}" aria-expanded="${isExpanded}">${isExpanded?'⌄':'›'}</button>`:'<span class="ir-expand" aria-hidden="true"></span>'}<div class="ir-name"><b>${esc(p.name)}</b><small>${esc(p.category)}</small><span class="ir-status ${status}">${status.replaceAll('-',' ')}</span></div><div class="ir-packages">${compact?packageSummary(p,b,defs,false):''}</div><div class="ir-opened">${compact||mode==='basic'? (b.looseTicks?fmt(b.looseTicks,p.baseUnit):'—'):''}</div><b class="ir-total">${fmt(q,p.baseUnit)}</b>${canManage?`<button class="ir-overflow" data-ir-actions="${esc(p.id)}" aria-label="${esc(p.name)} actions">⋮</button>`:''}</div>${hasDefs&&isExpanded?`<div class="ir-breakdown">${defs.filter(d=>d.productId===p.id&&d.active!==false).map(d=>`<div class="ir-breakdown-row"><span>${esc(d.label)}</span><span>${b.unopenedCounts[d.id]||0} pcs</span><b>${fmt(d.sizeTicks*(b.unopenedCounts[d.id]||0),p.baseUnit)}</b></div>`).join('')}<small>Shared opened stock: ${fmt(b.looseTicks,p.baseUnit)}</small></div>`:''}</article>`}).join('')||'<p class="ir-empty">No stock items match these filters.</p>'}`}</div>`;
+    root.className=`ir-root ir-mode-${mode}`;
+    const history=state.inventoryPage==='history';
+    const packaged=mode==='packaged';
+    const rows=filtered.map(p=>{
+      const b=snap.balances[p.id],q=engine.totalTicks(p.id),status=engine.status(p.id);
+      const hasDefs=packaged&&defs.some(d=>d.productId===p.id&&d.active!==false);
+      const isExpanded=expanded.includes(p.id)||presentation()==='expanded';
+      const compact=packaged&&presentation()==='compact';
+      const identity=`<div class="ir-name"><b title="${esc(p.name)}">${esc(p.name)}</b><small>${esc(categoryDisplay(p.category))}</small><span class="ir-status ${status}">${status.replaceAll('-',' ')}</span></div>`;
+      if(!packaged)return `<article class="ir-product" data-product-id="${esc(p.id)}"><div class="ir-row">${identity}<b class="ir-total">${fmt(q,p.baseUnit)}</b>${canManage?`<button type="button" class="ir-overflow" data-ir-actions="${esc(p.id)}" aria-label="${esc(p.name)} actions">⋮</button>`:''}</div></article>`;
+      const breakdown=hasDefs&&isExpanded?`<div class="ir-breakdown"><div class="ir-breakdown-head"><span>Package size</span><span>Unopened</span><span>Quantity</span></div>${defs.filter(d=>d.productId===p.id&&d.active!==false).map(d=>`<div class="ir-breakdown-row"><span>${esc(d.label)}</span><span>${b.unopenedCounts[d.id]||0} pcs</span><b>${fmt(d.sizeTicks*(b.unopenedCounts[d.id]||0),p.baseUnit)}</b></div>`).join('')}<small>Shared opened stock: ${fmt(b.looseTicks,p.baseUnit)}</small></div>`:'';
+      return `<article class="ir-product" data-product-id="${esc(p.id)}"><div class="ir-row"><button type="button" class="ir-expand" data-ir-expand="${esc(p.id)}" aria-expanded="${isExpanded}" ${hasDefs?'':'disabled aria-hidden="true"'}>${isExpanded?'⌄':'›'}</button>${identity}<div class="ir-packages">${packageSummary(p,b,defs,false)||'—'}</div><div class="ir-opened">${b.looseTicks?fmt(b.looseTicks,p.baseUnit):'—'}</div><b class="ir-total">${fmt(q,p.baseUnit)}</b>${canManage?`<button type="button" class="ir-overflow" data-ir-actions="${esc(p.id)}" aria-label="${esc(p.name)} actions">⋮</button>`:''}</div>${breakdown}</article>`;
+    }).join('');
+    const heading=packaged?'<div class="ir-table-head"><span class="ir-expander-space"></span><span>Product</span><span>Packaging (Unopened)</span><span>Opened</span><span class="ir-numeric">Total Stock</span><span aria-hidden="true"></span></div>':'<div class="ir-table-head"><span>Product</span><span class="ir-numeric">Total Stock</span><span aria-hidden="true"></span></div>';
+    root.innerHTML=`<header class="ir-heading"><h2>Inventory</h2>${permission('inventory.configure')?'<button type="button" class="primary ir-add" data-ir-add>+ Stock Item</button>':''}</header>
+      <div class="ir-counts" role="group" aria-label="Filter inventory by stock status">${[['all','All',counts.all],['approaching-low','Approaching Low',counts['approaching-low']],['low','Low',counts.low],['out-of-stock','Out of Stock',counts['out-of-stock']]].map(([key,label,n])=>`<button type="button" class="ir-filter ${filter===key?'selected':''}" aria-pressed="${filter===key}" data-ir-filter="${key}">${label} <b>${n}</b></button>`).join('')}</div>
+      <div class="ir-toolbar"><input id="irSearch" type="search" aria-label="Search products" placeholder="Search product or category" value="${esc(query)}"><select id="irCategory" aria-label="Filter category"><option value="">All categories</option>${categories.map(c=>`<option value="${esc(c)}" ${category===c?'selected':''}>${esc(categoryDisplay(c))}</option>`).join('')}</select><button type="button" class="ir-tool-button" data-ir-sort aria-label="Sort inventory">${esc(sortLabel())}</button>${packaged?`<div class="ir-presentation-wrap"><button type="button" class="ir-tool-button ir-presentation-button" data-ir-presentation aria-label="Inventory presentation: ${esc(presentation())}" aria-expanded="false" title="Inventory presentation">☷</button><div class="ir-presentation-menu" data-ir-presentation-menu hidden role="menu"><b>Packaging display</b>${[['collapsed','Collapsed'],['expanded','Expanded'],['compact','Compact breakdown']].map(([value,label])=>`<button type="button" role="menuitemradio" aria-checked="${presentation()===value}" data-ir-presentation-choice="${value}">${label}${presentation()===value?' ✓':''}</button>`).join('')}</div></div>`:''}</div>
+      <nav class="ir-tabs" aria-label="Inventory pages"><button type="button" class="${!history?'active':''}" aria-current="${!history?'page':'false'}" data-ir-page="stock">Stock</button>${owner()?`<button type="button" class="${history?'active':''}" aria-current="${history?'page':'false'}" data-ir-page="history">Stock History</button>`:''}</nav>
+      <section class="ir-list-panel" aria-label="${history?'Stock History':'Inventory stock'}">${history?`<div class="ir-list-scroll ir-history-scroll">${renderHistory(snap)}</div>`:`<div class="ir-list-scroll">${heading}${rows||'<p class="ir-empty">No stock items match these filters.</p>'}</div>`}</section>`;
     bindInventoryControls();
   }
   function sortLabel(){const s=state.inventorySort||'name-asc';return ({'name-asc':'Name ↑','name-desc':'Name ↓','category':'Category ↑','status':'Stock status'}[s]||'Name ↑');}
@@ -209,7 +226,7 @@
     root.querySelector('#irMovementProduct')?.addEventListener('change',filterHistory);
   }
   function filterHistory(){const kind=document.querySelector('#irMovementFilter')?.value,date=document.querySelector('#irMovementDate')?.value,product=document.querySelector('#irMovementProduct')?.value;document.querySelectorAll('.ir-movement').forEach(row=>{row.hidden=!!kind&&row.dataset.kind!==kind||!!date&&row.dataset.date!==date||!!product&&row.dataset.product!==product;});}
-  function addProductDialog(){if(!permission('inventory.configure'))return;const html=`<h2>Add stock item</h2><label>Name<input id="irNewName" maxlength="100"></label><label>Category<select id="irNewCategory"><option>Detergent</option><option>Fabcon</option><option>Packaging</option><option>Other</option><option value="custom">Custom category…</option></select></label><label id="irCustomCategoryWrap" hidden>Custom category name<input id="irCustomCategory" maxlength="60"></label><label>Base unit<select id="irNewUnit"><option value="mL">mL</option><option value="g">g</option><option value="pc">pieces</option><option value="serving">servings</option></select></label><label>Current stock / opening balance<input id="irOpeningStock" type="number" min="0" step="0.001" value="0"></label><div class="ir-form-grid"><label>Approaching Low threshold<input id="irApproach" type="number" min="0" step="0.001" value="0"></label><label>Low threshold<input id="irLow" type="number" min="0" step="0.001" value="0"></label><label>Usage per load (0 = none)<input id="irUsage" type="number" min="0" step="0.001" value="0"></label></div><label><input id="irAutoUsage" type="checkbox"> Automatically deduct usage per load</label><div class="actions"><button class="primary" id="irCreate">Create product</button><button class="secondary" id="irCancel">Cancel</button></div>`;window.openModal(html);setTimeout(()=>{const category=document.querySelector('#irNewCategory');category.onchange=()=>{document.querySelector('#irCustomCategoryWrap').hidden=category.value!=='custom'};document.querySelector('#irCreate').onclick=()=>{const name=document.querySelector('#irNewName')?.value.trim(),chosen=category.value,categoryName=chosen==='custom'?document.querySelector('#irCustomCategory')?.value.trim():chosen,baseUnit=document.querySelector('#irNewUnit')?.value,approaching=E.toTicks(document.querySelector('#irApproach')?.value||0),low=E.toTicks(document.querySelector('#irLow')?.value||0),openingStock=E.toTicks(document.querySelector('#irOpeningStock')?.value||0),usage=Number(document.querySelector('#irUsage')?.value||0);if(!name||!categoryName)return window.toast?.('Product name and category are required');if(approaching===null||low===null||openingStock===null||!Number.isFinite(usage)||usage<0)return window.toast?.('Enter valid non-negative quantities');const productId=`product-${crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`}`;const result=engine.addProduct(op('product-create','Initial physical stock counted'),{id:productId,name,category:categoryName,baseUnit,openingStockTicks:openingStock,approachingLowTicks:approaching,lowStockTicks:low,consumption:{usagePerLoad:usage,automaticDeduction:document.querySelector('#irAutoUsage')?.checked}});if(resultToast(result,'Stock item added')){window.audit?.('INVENTORY_PRODUCT_CREATED','inventory',productId,name);state.inventoryStatusFilter='all';localStorage.setItem('lndPublicDemo',JSON.stringify(state));window.closeModal(true);renderInventory();}};document.querySelector('#irCancel').onclick=()=>window.closeModal(false);},0);}
+  function addProductDialog(){if(!permission('inventory.configure'))return;const html=`<div class="ir-product-form"><h2>Add stock item</h2><label>Name<input id="irNewName" maxlength="100"></label><label>Category<select id="irNewCategory"><option>Detergent</option><option>Fabcon</option><option>Packaging</option><option>Other</option><option value="custom">Custom category…</option></select></label><label id="irCustomCategoryWrap" hidden>Custom category name<input id="irCustomCategory" maxlength="60"></label><label>Base unit<select id="irNewUnit"><option value="mL">mL</option><option value="g">g</option><option value="pc">pieces</option><option value="serving">servings</option></select></label><label>Current stock / opening balance<input id="irOpeningStock" type="number" min="0" step="0.001" value="0"></label><div class="ir-form-grid"><label>Approaching Low threshold<input id="irApproach" type="number" min="0" step="0.001" value="0"></label><label>Low threshold<input id="irLow" type="number" min="0" step="0.001" value="0"></label><label>Usage per load (0 = none)<input id="irUsage" type="number" min="0" step="0.001" value="0"></label></div><label><input id="irAutoUsage" type="checkbox"> Automatically deduct usage per load</label><div class="actions"><button class="primary" id="irCreate">Create product</button><button class="secondary" id="irCancel">Cancel</button></div></div>`;window.openModal(html);setTimeout(()=>{const category=document.querySelector('#irNewCategory');category.onchange=()=>{document.querySelector('#irCustomCategoryWrap').hidden=category.value!=='custom'};document.querySelector('#irCreate').onclick=()=>{const name=document.querySelector('#irNewName')?.value.trim(),chosen=category.value,categoryName=chosen==='custom'?document.querySelector('#irCustomCategory')?.value.trim():chosen,baseUnit=document.querySelector('#irNewUnit')?.value,approaching=E.toTicks(document.querySelector('#irApproach')?.value||0),low=E.toTicks(document.querySelector('#irLow')?.value||0),openingStock=E.toTicks(document.querySelector('#irOpeningStock')?.value||0),usage=Number(document.querySelector('#irUsage')?.value||0);if(!name||!categoryName)return window.toast?.('Product name and category are required');if(approaching===null||low===null||openingStock===null||!Number.isFinite(usage)||usage<0)return window.toast?.('Enter valid non-negative quantities');const productId=`product-${crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`}`;const result=engine.addProduct(op('product-create','Initial physical stock counted'),{id:productId,name,category:categoryName,baseUnit,openingStockTicks:openingStock,approachingLowTicks:approaching,lowStockTicks:low,consumption:{usagePerLoad:usage,automaticDeduction:document.querySelector('#irAutoUsage')?.checked}});if(resultToast(result,'Stock item added')){window.audit?.('INVENTORY_PRODUCT_CREATED','inventory',productId,name);state.inventoryStatusFilter='all';localStorage.setItem('lndPublicDemo',JSON.stringify(state));window.closeModal(true);renderInventory();}};document.querySelector('#irCancel').onclick=()=>window.closeModal(false);},0);}
   async function productMenu(productId){const product=engine.snapshot().products.find(p=>p.id===productId);if(!product)return;const actions=[];if(permission('inventory.receive'))actions.push(['Replenish',()=>replenishDialog(product)]);if(permission('inventory.adjust'))actions.push(['Stock adjustment',()=>adjustDialog(product)]);if(permission('inventory.configure')){actions.push(['Configure product',()=>configureDialog(product)]);if(engine.snapshot().mode==='packaged'){actions.push(['Package definitions',()=>packageDialog(product)]);if(engine.snapshot().packageDefinitions.some(d=>d.productId===product.id&&d.active!==false))actions.push(['Open package',()=>openPackageDialog(product)]);if(engine.snapshot().packageDefinitions.some(d=>d.productId===product.id))actions.push(['Reconcile packaging',()=>reconcileDialog(product)]);}actions.push(['Archive product',()=>{if(engine.totalTicks(product.id)!==0)return window.toast?.('Reconcile stock to zero before archiving');if(window.confirm(`Archive ${product.name}? Product history is retained.`)){const r=engine.archiveProduct(op('archive'),product.id);if(resultToast(r,'Product archived'))renderInventory();}}]);}
     const prompt=window.openModal(`<div class="instruction-kicker">STOCK ITEM</div><h2>${esc(product.name)}</h2><div class="ir-action-menu">${actions.map((action,index)=>`<button class="secondary" data-ir-action-choice="${index}">${esc(action[0])}</button>`).join('')}</div><div class="actions"><button class="secondary" id="irActionClose">Close</button></div>`);setTimeout(()=>{document.querySelectorAll('[data-ir-action-choice]').forEach(button=>button.onclick=()=>window.closeModal(Number(button.dataset.irActionChoice)));document.querySelector('#irActionClose').onclick=()=>window.closeModal(null);},0);const selected=await prompt;if(Number.isInteger(selected))actions[selected]?.[1]();}
   function simpleDialog(title,fields,submit){window.openModal(`<h2>${esc(title)}</h2>${fields}<div class="actions"><button class="primary" id="irSubmit">Save</button><button class="secondary" id="irCancel">Cancel</button></div>`);setTimeout(()=>{document.querySelector('#irSubmit').onclick=()=>{if(submit()===false)return;window.closeModal(true);};document.querySelector('#irCancel').onclick=()=>window.closeModal(false);},0);}
@@ -322,24 +339,137 @@
     }catch(error){cancellationContext=null;state=before;window.renderAll?.();window.toast?.(`Cancellation was not saved; no stock was returned. ${error.message}`);}
   };
   window.renderInventory=renderInventory;
-  const style=document.createElement('style');style.textContent=`
-    #inventory{height:calc(100dvh - 72px);min-height:0;overflow:hidden;display:flex;flex-direction:column}
-    #inventory:not(.active){display:none!important}#inventory.active{display:flex!important}
-    #inventoryRedesignRoot{display:flex;flex-direction:column;min-height:0;flex:1;gap:6px}
-    .ir-heading{display:flex;align-items:center;justify-content:space-between;min-height:34px}.ir-heading h2{margin:0;font-size:21px}
-    .ir-heading button{min-height:38px;padding:6px 10px}
-    .ir-counts,.ir-toolbar,.ir-tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-    .ir-counts button,.ir-toolbar button,.ir-tabs button{min-height:34px;padding:5px 9px}.ir-presentation-wrap{position:relative}.ir-presentation-menu{position:absolute;z-index:5;right:0;top:calc(100% + 4px);min-width:185px;padding:6px;background:#fff;border:1px solid #ccd9e1;border-radius:8px;box-shadow:0 5px 18px #173c5426}.ir-presentation-menu[hidden]{display:none}.ir-presentation-menu>b{display:block;padding:5px 8px;font-size:11px;color:#60727f}.ir-presentation-menu button{display:block;width:100%;text-align:left;background:#fff;border:0;border-radius:5px;min-height:36px}.ir-presentation-menu button:hover,.ir-presentation-menu button[aria-checked=true]{background:#e9f5fc}
-    .ir-counts button.selected,.ir-tabs button.active{background:#e8f5ff;border-color:#82bee2;color:#075b89}
-    .ir-toolbar input{min-width:160px;flex:1;min-height:36px}.ir-toolbar select{max-width:175px;min-height:36px}
-    .ir-list-scroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;border:1px solid #d4dfe6;border-radius:8px;background:white}
-    .ir-table-head,.ir-row{display:grid;grid-template-columns:22px minmax(170px,1.5fr) minmax(160px,1.3fr) minmax(110px,.8fr) minmax(110px,.8fr) 38px;gap:8px;align-items:center}
-    .ir-table-head{position:sticky;top:0;z-index:1;padding:6px 8px;background:#f3f7fa;font-size:11px;font-weight:750;color:#425563}
-    .ir-product{border-top:1px solid #e6edf1}.ir-row{min-height:50px;padding:5px 8px}.ir-expand,.ir-overflow{width:34px;height:34px;min-width:34px;padding:0}.ir-name{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px;min-width:0}.ir-name>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir-name small{font-size:11px;color:#627482}.ir-status{font-size:10px;text-transform:capitalize;border-radius:12px;padding:3px 6px;background:#e8f6ed;color:#236642;white-space:nowrap}.ir-status.approaching-low{background:#fff4d9;color:#765300}.ir-status.low,.ir-status.out-of-stock{background:#fde9e9;color:#92262b}.ir-packages,.ir-opened{font-size:12px;color:#435563}.ir-total{font-size:14px;white-space:nowrap}.ir-breakdown{margin:0 45px 6px 38px;padding:5px 9px;background:#f7fafc;border-left:2px solid #9dc8df}.ir-breakdown-row{display:grid;grid-template-columns:1fr 100px 100px;gap:8px;padding:3px 0;font-size:12px}.ir-breakdown-row>*:last-child{text-align:right}.ir-breakdown>small{color:#657784}.ir-empty{padding:15px}
-    .ir-history-tools{position:sticky;top:0;background:#f5f8fa;padding:7px;display:flex;gap:6px}.ir-history-list{padding:0 8px}.ir-movement{display:grid;grid-template-columns:160px minmax(120px,1fr) 150px 100px minmax(120px,1fr) 120px;gap:7px;padding:7px 0;border-bottom:1px solid #e6edf1;font-size:12px;align-items:center}.ir-movement[hidden]{display:none}.ir-action-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ir-action-menu button{min-height:42px}.ir-package-definitions{max-height:150px;overflow:auto;background:#f6f9fb;padding:6px 9px;border-radius:7px}.ir-package-definitions>div{padding:4px 0;border-bottom:1px solid #e4ebef}
-    @media(max-width:760px){#inventory{height:auto;min-height:calc(100dvh - 72px);overflow:visible}.ir-table-head{display:none}.ir-row{grid-template-columns:30px minmax(0,1fr) auto 34px;gap:5px}.ir-name{grid-column:2;grid-row:1}.ir-packages{grid-column:2;grid-row:2}.ir-opened{grid-column:3;grid-row:1}.ir-total{grid-column:3;grid-row:2}.ir-overflow{grid-column:4;grid-row:1/3}.ir-movement{grid-template-columns:1fr auto}.ir-movement>*:nth-child(n+3){grid-column:1/-1}.ir-toolbar select{max-width:100%}}
-    @media(max-height:520px) and (orientation:landscape){.ir-counts button,.ir-toolbar button,.ir-tabs button{min-height:30px}.ir-row{min-height:42px}.ir-heading h2{font-size:18px}}
+  const style=document.createElement('style');style.id='lndInventoryRedesignStyles';style.textContent=`
+    #inventory.ir-layout-active{box-sizing:border-box;width:100%;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+    #inventory.ir-layout-active:not(.active){display:none!important}#inventory.ir-layout-active.active{display:flex!important}
+    #inventory.ir-layout-active>#inventoryRedesignRoot{box-sizing:border-box;align-items:stretch!important;justify-content:flex-start;width:100%;max-width:none;min-width:0;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+    #inventory.ir-layout-active>#legacyInventoryCompatibility,#inventory.ir-layout-active>#invStockPanel,#inventory.ir-layout-active>#invContainersPanel,#inventory.ir-layout-active>#invMovementsPanel,#inventory.ir-layout-active>#v24InventoryFilters,#inventory.ir-layout-active>#v26InventoryControls{display:none!important}
+    #inventoryRedesignRoot.ir-root{--ir-gap:8px;--ir-packaged-columns:30px minmax(230px,1.35fr) minmax(220px,1.3fr) minmax(115px,.65fr) minmax(125px,.7fr) 36px;--ir-basic-columns:minmax(0,1fr) minmax(145px,.32fr) 36px;box-sizing:border-box;width:100%;max-width:none;min-width:0;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch!important;gap:6px;text-align:left}
+    #inventoryRedesignRoot .ir-heading{box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;margin:0;padding:0 1px}
+    #inventoryRedesignRoot .ir-heading h2{margin:0!important;font-size:20px;line-height:1.2;font-weight:750;color:var(--ink)}
+    #inventoryRedesignRoot .ir-add{width:auto;min-height:36px;padding:7px 12px;border-radius:8px;font-size:13px;white-space:nowrap}
+    #inventoryRedesignRoot .ir-counts{width:100%;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;margin:0}
+    #inventoryRedesignRoot .ir-filter{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:31px;padding:4px 10px;border:1px solid #cbd9e2;border-radius:8px;background:#fff;color:#314b5b;font-size:12px;font-weight:650;white-space:nowrap;box-shadow:none}
+    #inventoryRedesignRoot .ir-filter b{font-size:11px;font-weight:750;color:#526a78}
+    #inventoryRedesignRoot .ir-filter.selected{border-color:#1684c2;background:#eaf5fc;color:#075b89}
+    #inventoryRedesignRoot .ir-toolbar{position:relative;width:100%;min-width:0;display:grid;grid-template-columns:minmax(220px,1fr) minmax(150px,220px) auto auto;align-items:center;gap:6px;margin:0}
+    #inventoryRedesignRoot .ir-toolbar input,#inventoryRedesignRoot .ir-toolbar select,#inventoryRedesignRoot .ir-history-tools input,#inventoryRedesignRoot .ir-history-tools select{box-sizing:border-box;width:100%;min-width:0;height:35px;min-height:35px;padding:5px 9px;border:1px solid #c8d6df;border-radius:7px;background:#fff;color:#263f50;font-size:12px}
+    #inventoryRedesignRoot .ir-tool-button{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:35px;min-height:35px;padding:5px 9px;border:1px solid #c8d6df;border-radius:7px;background:#fff;color:#263f50;font-size:12px;font-weight:650;white-space:nowrap;box-shadow:none}
+    #inventoryRedesignRoot .ir-tool-button:hover,#inventoryRedesignRoot .ir-filter:hover,#inventoryRedesignRoot .ir-tabs button:hover{border-color:#7eabc3;background:#f5fafc}
+    #inventoryRedesignRoot .ir-presentation-wrap{position:relative;justify-self:end}
+    #inventoryRedesignRoot .ir-presentation-button{width:38px;font-size:18px}
+    #inventoryRedesignRoot .ir-presentation-menu{position:absolute;z-index:30;right:0;top:calc(100% + 4px);min-width:190px;padding:6px;background:#fff;border:1px solid #ccd9e1;border-radius:8px;box-shadow:0 5px 18px #173c5426}
+    #inventoryRedesignRoot .ir-presentation-menu[hidden]{display:none!important}
+    #inventoryRedesignRoot .ir-presentation-menu>b{display:block;padding:5px 8px;font-size:11px;color:#60727f}
+    #inventoryRedesignRoot .ir-presentation-menu button{display:block;width:100%;min-height:36px;padding:6px 8px;border:0;border-radius:5px;background:#fff;color:#273f50;text-align:left;font-size:12px}
+    #inventoryRedesignRoot .ir-presentation-menu button:hover,#inventoryRedesignRoot .ir-presentation-menu button[aria-checked=true]{background:#e9f5fc}
+    #inventoryRedesignRoot .ir-tabs{display:flex;align-items:center;justify-content:flex-start;gap:3px;width:100%;min-height:31px;margin:0;border-bottom:1px solid #d8e2e8}
+    #inventoryRedesignRoot .ir-tabs button{min-height:31px;padding:5px 12px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#526877;font-size:12px;font-weight:650}
+    #inventoryRedesignRoot .ir-tabs button.active{border-bottom-color:#0878c9;color:#075b89;background:transparent}
+    #inventoryRedesignRoot .ir-list-panel{box-sizing:border-box;width:100%;min-width:0;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden;border:1px solid #d4dfe6;border-radius:8px;background:#fff}
+    #inventoryRedesignRoot .ir-table-head,#inventoryRedesignRoot .ir-row{box-sizing:border-box;width:100%;min-width:0;display:grid;gap:var(--ir-gap);align-items:center}
+    #inventoryRedesignRoot.ir-mode-packaged .ir-table-head,#inventoryRedesignRoot.ir-mode-packaged .ir-row{grid-template-columns:var(--ir-packaged-columns)}
+    #inventoryRedesignRoot.ir-mode-basic .ir-table-head,#inventoryRedesignRoot.ir-mode-basic .ir-row{grid-template-columns:var(--ir-basic-columns)}
+    #inventoryRedesignRoot .ir-table-head{position:sticky;top:0;z-index:2;flex:0 0 auto;min-height:34px;padding:5px 9px;background:#f2f6f9;color:#415766;font-size:11px;font-weight:750;line-height:1.2}
+    #inventoryRedesignRoot .ir-table-head .ir-numeric{text-align:right}
+    #inventoryRedesignRoot .ir-list-scroll{box-sizing:border-box;width:100%;min-width:0;min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:#fff}
+    #inventoryRedesignRoot .ir-product{box-sizing:border-box;width:100%;min-width:0;border-top:1px solid #e5ecef}
+    #inventoryRedesignRoot .ir-row{min-height:52px;padding:6px 9px}
+    #inventoryRedesignRoot .ir-name{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.2}
+    #inventoryRedesignRoot .ir-name>b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700;color:#173042}
+    #inventoryRedesignRoot .ir-name small{display:block;font-size:10px;color:#607482;line-height:1.2}
+    #inventoryRedesignRoot .ir-status{display:inline-flex;align-items:center;width:max-content;max-width:100%;min-height:18px;margin-top:2px;padding:2px 7px;border-radius:10px;background:#e8f6ed;color:#236642;font-size:9px;font-weight:700;line-height:1.1;white-space:nowrap}
+    #inventoryRedesignRoot .ir-status.approaching-low{background:#fff4d9;color:#765300}
+    #inventoryRedesignRoot .ir-status.low,#inventoryRedesignRoot .ir-status.out-of-stock{background:#fde9e9;color:#92262b}
+    #inventoryRedesignRoot .ir-packages,#inventoryRedesignRoot .ir-opened{min-width:0;color:#435563;font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+    #inventoryRedesignRoot .ir-total{display:block;min-width:0;text-align:right;font-size:13px;font-weight:750;white-space:nowrap;color:#173042}
+    #inventoryRedesignRoot .ir-expand{box-sizing:border-box;justify-self:center;display:inline-flex;align-items:center;justify-content:center;width:26px;height:28px;min-width:26px;min-height:28px;padding:0;border:0!important;border-radius:4px;background:transparent!important;color:#314e60;font-size:21px;font-weight:500;line-height:1;box-shadow:none!important}
+    #inventoryRedesignRoot .ir-expand:disabled{visibility:hidden}
+    #inventoryRedesignRoot .ir-expand:hover{background:#edf5f9!important;color:#075b89}
+    #inventoryRedesignRoot .ir-overflow{box-sizing:border-box;justify-self:center;display:inline-flex;align-items:center;justify-content:center;width:30px;height:32px;min-width:30px;min-height:32px;padding:0;border:1px solid #d4dfe6;border-radius:6px;background:#fff;color:#314b5b;font-size:18px;line-height:1;box-shadow:none}
+    #inventoryRedesignRoot .ir-breakdown{margin:0 44px 6px 38px;padding:5px 9px 6px;border-left:2px solid #9dc8df;background:#f7fafc}
+    #inventoryRedesignRoot .ir-breakdown-head,#inventoryRedesignRoot .ir-breakdown-row{display:grid;grid-template-columns:minmax(130px,1fr) minmax(80px,.45fr) minmax(100px,.55fr);gap:8px;align-items:center}
+    #inventoryRedesignRoot .ir-breakdown-head{padding:1px 0 3px;color:#627581;font-size:10px;font-weight:700}
+    #inventoryRedesignRoot .ir-breakdown-row{padding:3px 0;border-top:1px solid #e4ebef;color:#334c5d;font-size:11px}
+    #inventoryRedesignRoot .ir-breakdown-row>*:nth-child(2){text-align:center}
+    #inventoryRedesignRoot .ir-breakdown-row>*:last-child{text-align:right}
+    #inventoryRedesignRoot .ir-breakdown>small{display:block;padding-top:4px;color:#657784;font-size:10px}
+    #inventoryRedesignRoot .ir-empty{margin:0;padding:15px;color:#627581;font-size:12px}
+    #inventoryRedesignRoot .ir-history-tools{position:sticky;top:0;z-index:1;background:#f5f8fa;padding:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    #inventoryRedesignRoot .ir-history-list{padding:0 8px}
+    #inventoryRedesignRoot .ir-movement{display:grid;grid-template-columns:minmax(135px,.85fr) minmax(160px,1fr) minmax(130px,.8fr) minmax(95px,.55fr) minmax(130px,1fr) minmax(105px,.7fr);gap:7px;padding:7px 0;border-bottom:1px solid #e6edf1;color:#334b5b;font-size:11px;align-items:center}
+    #inventoryRedesignRoot .ir-movement[hidden]{display:none}
+    #inventoryRedesignRoot .ir-action-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    #inventoryRedesignRoot .ir-action-menu button{min-height:42px}
+    #inventoryRedesignRoot .ir-package-definitions{max-height:150px;overflow:auto;background:#f6f9fb;padding:6px 9px;border-radius:7px}
+    #inventoryRedesignRoot .ir-package-definitions>div{padding:4px 0;border-bottom:1px solid #e4ebef}
+    #genericModal .ir-product-form{box-sizing:border-box;width:100%;max-width:100%;max-height:calc(100dvh - 56px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:10px 12px}
+    #genericModal .ir-product-form [hidden]{display:none!important}
+    #genericModal .ir-product-form h2,#genericModal .ir-product-form>.ir-form-grid,#genericModal .ir-product-form>.ir-checkbox,#genericModal .ir-product-form>.actions{grid-column:1/-1}
+    #genericModal .ir-product-form h2{margin:0 0 2px;font-size:20px;line-height:1.2}
+    #genericModal .ir-product-form>label{display:grid;gap:4px;min-width:0;color:#526979;font-size:12px;font-weight:650}
+    #genericModal .ir-product-form input:not([type=checkbox]),#genericModal .ir-product-form select{box-sizing:border-box;width:100%;min-width:0;height:36px;padding:6px 9px;border:1px solid #c7d5df;border-radius:7px;background:#fff;color:#233d4e;font:inherit;font-weight:450}
+    #genericModal .ir-product-form .ir-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    #genericModal .ir-product-form .ir-form-grid label{display:grid;gap:4px;min-width:0;color:#526979;font-size:11px;font-weight:650}
+    #genericModal .ir-product-form .ir-checkbox{display:flex;align-items:center;gap:8px;font-size:12px;color:#526979}
+    #genericModal .ir-product-form .actions{display:flex;justify-content:flex-end;gap:8px;margin:0}
+    #genericModal .ir-product-form .actions button{width:auto;min-width:112px;min-height:38px}
+    @media (min-width:761px) and (orientation:landscape){
+      body.lnd-inventory-active{overflow:hidden}
+      body.lnd-inventory-active main.wrap{box-sizing:border-box;width:calc(100% - 76px);max-width:none;height:calc(100dvh - 52px);min-height:0;margin:0 0 0 76px;padding:6px 12px 10px 8px;overflow:hidden}
+      #inventory.ir-layout-active.active{height:100%;max-height:100%;margin:0;padding:0}
+    }
+    @media (max-width:900px) and (orientation:landscape){
+      #inventoryRedesignRoot{--ir-packaged-columns:28px minmax(175px,1.15fr) minmax(165px,1.1fr) minmax(90px,.6fr) minmax(100px,.7fr) 32px;--ir-basic-columns:minmax(0,1fr) minmax(120px,.35fr) 32px}
+      #inventoryRedesignRoot .ir-toolbar{grid-template-columns:minmax(170px,1fr) minmax(130px,190px) auto auto}
+      #inventoryRedesignRoot .ir-filter{padding-inline:7px;font-size:11px}
+    }
+    @media (max-width:760px),(orientation:portrait){
+      #inventory.ir-layout-active.active{height:auto;max-height:none;min-height:calc(100dvh - 115px);overflow:visible}
+      #inventoryRedesignRoot.ir-root{min-height:calc(100dvh - 145px);overflow:visible}
+      #inventoryRedesignRoot .ir-heading h2{font-size:19px}
+      #inventoryRedesignRoot .ir-toolbar{grid-template-columns:minmax(0,1fr) auto auto}
+      #inventoryRedesignRoot .ir-toolbar input{grid-column:1/-1}
+      #inventoryRedesignRoot .ir-toolbar select{max-width:none}
+      #inventoryRedesignRoot .ir-tabs{margin-top:0}
+      #inventoryRedesignRoot .ir-table-head{display:none}
+      #inventoryRedesignRoot.ir-mode-packaged .ir-row{grid-template-columns:26px minmax(0,1fr) minmax(80px,auto) 32px;gap:5px}
+      #inventoryRedesignRoot.ir-mode-packaged .ir-name{grid-column:2;grid-row:1}
+      #inventoryRedesignRoot.ir-mode-packaged .ir-packages{grid-column:2;grid-row:2}
+      #inventoryRedesignRoot.ir-mode-packaged .ir-opened{grid-column:3;grid-row:1}
+      #inventoryRedesignRoot.ir-mode-packaged .ir-total{grid-column:3;grid-row:2}
+      #inventoryRedesignRoot.ir-mode-packaged .ir-overflow{grid-column:4;grid-row:1/3}
+      #inventoryRedesignRoot.ir-mode-basic .ir-row{grid-template-columns:minmax(0,1fr) minmax(90px,auto) 32px;gap:6px}
+      #inventoryRedesignRoot .ir-breakdown{margin:0 38px 6px 31px}
+      #inventoryRedesignRoot .ir-movement{grid-template-columns:minmax(0,1fr) auto}
+      #inventoryRedesignRoot .ir-movement>*:nth-child(n+3){grid-column:1/-1}
+      #inventoryRedesignRoot .ir-history-tools{grid-template-columns:1fr 1fr}
+      #inventoryRedesignRoot .ir-history-tools input{grid-column:1/-1}
+      body.lnd-inventory-active main.wrap{height:auto;min-height:calc(100dvh - 108px);overflow:visible}
+    }
+    @media (max-height:520px) and (orientation:landscape){
+      #inventoryRedesignRoot.ir-root{gap:4px}
+      #inventoryRedesignRoot .ir-heading{min-height:30px}
+      #inventoryRedesignRoot .ir-heading h2{font-size:18px}
+      #inventoryRedesignRoot .ir-filter,#inventoryRedesignRoot .ir-tool-button{min-height:30px;height:30px}
+      #inventoryRedesignRoot .ir-toolbar input,#inventoryRedesignRoot .ir-toolbar select{height:30px;min-height:30px}
+      #inventoryRedesignRoot .ir-tabs,#inventoryRedesignRoot .ir-tabs button{min-height:28px;height:28px}
+      #inventoryRedesignRoot .ir-row{min-height:44px}
+      #genericModal .ir-product-form{max-height:calc(100dvh - 28px);gap:6px 10px}
+      #genericModal .ir-product-form input:not([type=checkbox]),#genericModal .ir-product-form select{height:30px}
+    }
+    @media (max-width:600px),(orientation:portrait){#genericModal .ir-product-form{width:calc(100vw - 36px);grid-template-columns:1fr}#genericModal .ir-product-form h2,#genericModal .ir-product-form>.ir-form-grid,#genericModal .ir-product-form>.ir-checkbox,#genericModal .ir-product-form>.actions{grid-column:auto}#genericModal .ir-product-form .ir-form-grid{grid-template-columns:1fr}}
   `;document.head.append(style);
+  const inventoryScreen=document.getElementById('inventory');
+  inventoryScreen?.classList.add('ir-layout-active');
+  const syncInventoryViewport=()=>document.body.classList.toggle('lnd-inventory-active',Boolean(inventoryScreen?.classList.contains('active')));
+  if(inventoryScreen)new MutationObserver(syncInventoryViewport).observe(inventoryScreen,{attributes:true,attributeFilter:['class']});
+  const originalShowScreen=window.showScreen;
+  if(typeof originalShowScreen==='function'&&!originalShowScreen.__irViewportBound){
+    const wrapped=function(...args){const result=originalShowScreen.apply(this,args);syncInventoryViewport();return result};
+    wrapped.__irViewportBound=true;window.showScreen=wrapped;
+  }
+  syncInventoryViewport();
   const select=document.getElementById('inventoryModeSelect');if(select)select.onchange=null;
   settingsRender();applyInventoryModeVisibility();
   document.addEventListener('click',event=>{const target=event.target.closest('[data-screen="inventory"]');if(target)queueMicrotask(renderInventory);});
