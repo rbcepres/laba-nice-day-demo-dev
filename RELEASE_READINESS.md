@@ -22,7 +22,17 @@ MVP completion is 100%; all six gates are closed. Gate 6 owner production smoke 
 - Live application `v16.5.10-dev.2.2.25` and service-worker cache `lnd-demo-dev-v16.5.10-dev.2.2.25` match; root, worker and manifest returned HTTP 200.
 - DEV rollback target: .24 source `33930a0aba165d612305d83265b8627b55e29a46`.
 - Stable production was read-only verified at v16.5.10 / `lnd-demo-v16.5.10`; no Stable or production-domain changes were made.
-- Promotion readiness must be reassessed only after the owner completes the focused physical retest in `OWNER_DEVICE_ACCEPTANCE.md`, and requires separate explicit Stable approval. Current physical gate remains open.
+- At the time of this .25 deployment checkpoint, focused physical retest was pending. It is now owner-confirmed PASS per the preflight below. Production-origin physical acceptance remains open and Stable promotion still requires explicit owner authorization.
+
+## Stable v16.5.11 promotion preflight — owner-authorized, not yet deployed
+
+- DEV .25 physical acceptance is owner-confirmed PASS. Approved DEV source tree: `2b4d244eda9079bf4ebc910f88bbb409a33f0f72`.
+- Current Stable main/CNAME baseline: `b7aef408cbc1e680aa85cef9e239a09225793a6b`; keep as rollback target. Prepared fast-forward promotion commit: `8495c3e58cd8fe8e9dd8bbb6cf05bf9386c723bd`.
+- The bundle copies the accepted .25 `index.html`, `.25` assets and supporting `.24` assets/diagnostic. App and backup metadata normalize to v16.5.11; service-worker cache normalizes to `lnd-demo-v16.5.11`. The manifest, icons and `CNAME` (`lnd.rbcepres.com`) are retained. Pages source remains `main`/root, HTTPS enforcement remains enabled. No DNS or Pages setting changes are part of this release.
+- DEV and Stable source both carry `schemaVersion: 21`; this release does not increment schema version or introduce a new data migration. It retains browser-local storage and does not clear origin data.
+- Local package smoke passed version, assets, SW control and offline reload. Production-origin browser checks remain to be performed after publishing; production physical acceptance remains separately open.
+- **Pre-push safeguard:** the last owner-confirmed off-device backup is from the previous Stable release. The established procedure requires a fresh backup of current Stable state, saved off-device and verified accessible. The promotion commit is prepared but not pushed until that is confirmed.
+- After confirmation: fast-forward push only; verify Pages deployment; check app/cache/manifest/CNAME, worker control and offline reload; test DEV/Stable origin storage separation in ephemeral contexts; preserve `b7aef40` for rollback. Rollback is a new Pages deployment of that parent; it cannot reverse local data changes.
 
 The release came from accepted DEV .19 app source commit e96d0acdd9c521beba5e5078a33851707afbced4. Only index.html and sw.js were changed in Stable. The app/cache version identifiers match. Existing untracked owner documents in the Stable checkout were preserved.
 

@@ -1,12 +1,12 @@
 # LND Project Handover
 
-## Current checkpoint — DEV .25 published, focused physical retest pending — 2026-12-16
+## Current checkpoint — DEV .25 accepted; Stable .11 promotion prepared — 2026-12-16
 
-Active DEV workspace: `/Users/rcepres/LND/laba-nice-day-demo-dev`, branch `feature/stable-v16.5.11-m1-m3`. Owner-approved DEV source tree `2b4d244eda9079bf4ebc910f88bbb409a33f0f72` is published to DEV `main`. GitHub Pages workflow `49691340726` completed successfully; build, deploy and report jobs succeeded and the latest Pages build is `built` for that commit. Live URL `https://rbcepres.github.io/laba-nice-day-demo-dev/` returns HTTP 200 and app version .25; worker returns HTTP 200 and cache `lnd-demo-dev-v16.5.10-dev.2.2.25`; manifest returns HTTP 200. App/cache versions match.
+Active DEV workspace: `/Users/rcepres/LND/laba-nice-day-demo-dev`, branch `feature/stable-v16.5.11-m1-m3`. Owner-approved DEV tree `2b4d244eda9079bf4ebc910f88bbb409a33f0f72` is published to DEV `main`; Pages workflow `49691340726` succeeded and live app/cache match .25. Owner confirms the consolidated focused .24/.25 physical acceptance passed.
 
 Immediate DEV rollback source: .24 `33930a0aba165d612305d83265b8627b55e29a46`. Stable remains v16.5.10 at `1a4a28492fe1844cde81508b27884d87d8bc597f`; public production app and worker still report v16.5.10 / `lnd-demo-v16.5.10`. Stable, production domain, Printer Bridge, and GuestPix were not changed or accessed.
 
-Automated verification: retained full suite 111/111 and focused .25 suite 6/6, one worker with synthetic data. Browser fixture setup stalls happened before application execution, are recorded separately, and resolved; later browser runs passed. Owner physical acceptance remains pending for the consolidated nine-step checklist in `OWNER_DEVICE_ACCEPTANCE.md`. Do not repeat unrelated previously accepted workflows. Once focused physical results pass, prepare Stable promotion readiness for separate owner approval; no further feature expansion or Stable deployment is authorized now.
+Stable .11 promotion is approved. An isolated Stable checkout in `/private/tmp/lnd-stable-promote-16.5.11` contains prepared fast-forward commit `8495c3e58cd8fe8e9dd8bbb6cf05bf9386c723bd`, parent `b7aef408cbc1e680aa85cef9e239a09225793a6b`, preserving the custom-domain CNAME. App/backup metadata and SW cache are normalized; all required .25 runtime assets are included. Stable schema remains 21. Local bundle browser smoke passed worker control and offline reload. The release procedure's fresh verified off-device backup is not yet confirmed for the current production state, so the commit has not been pushed and no Pages deployment has been triggered. After backup confirmation, publish and verify production runtime/storage isolation; keep production-origin physical acceptance explicitly open. Begin .12 only after Stable deployment verification succeeds.
 
 ## Active DEV correction checkpoint — 2026-12-16
 

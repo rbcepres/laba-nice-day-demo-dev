@@ -1,13 +1,17 @@
 # LND Development Status
 
-## Current DEV candidate — published .25; focused physical retest pending
+## Current release — DEV .25 accepted; Stable .11 promotion preflight
 
 - DEV v16.5.10-dev.2.2.25 is live at https://rbcepres.github.io/laba-nice-day-demo-dev/.
 - Published source commit: `2b4d244eda9079bf4ebc910f88bbb409a33f0f72`; Pages workflow `49691340726` completed successfully and latest Pages build is `built` for the same commit.
 - Live application version and worker cache match: `v16.5.10-dev.2.2.25` / `lnd-demo-dev-v16.5.10-dev.2.2.25`.
 - Automated evidence retained: focused .25 6/6 and consolidated 111/111, one worker, synthetic data, port 4174. Browser fixture setup timeouts are documented separately and occurred before app execution.
 - Immediate DEV rollback: .24 commit `33930a0aba165d612305d83265b8627b55e29a46`. Stable remains accepted v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`, with matching live app/cache. Stable was not changed.
-- Next: owner completes the consolidated nine-step .24/.25 focused physical retest in `OWNER_DEVICE_ACCEPTANCE.md`. After successful owner results, prepare promotion readiness for separate approval. No more feature expansion or Stable deployment is authorized.
+- Owner confirms all focused DEV .25 physical acceptance checks passed. Production promotion is authorized, but the documented fresh-backup safeguard remains to be confirmed before pushing.
+- Prepared Stable promotion commit: `8495c3e58cd8fe8e9dd8bbb6cf05bf9386c723bd`, parent current custom-domain commit `b7aef408cbc1e680aa85cef9e239a09225793a6b`; rollback target is that parent, which retains CNAME.
+- Promotion bundle uses the accepted .25 application with app/backup metadata normalized to 16.5.11 and worker cache normalized to `lnd-demo-v16.5.11`. Manifest, icons, CNAME and hosting/DNS settings are preserved. Schema remains version 21.
+- Local isolated browser smoke passed: candidate version, worker control, expected asset fetches, and offline reload. Production-origin service-worker/offline/storage-isolation checks remain post-deployment; physical production acceptance remains owner-pending.
+- Next: owner confirms a fresh off-device Stable JSON backup is verified accessible. Then fast-forward Stable main, verify Pages and production runtime, and only after successful deployment begin the approved DEV .12 scope. No other Stable deployment is authorized.
 
 ## MVP closure — complete
 
