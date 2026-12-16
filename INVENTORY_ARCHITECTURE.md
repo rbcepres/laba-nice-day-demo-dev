@@ -1,5 +1,11 @@
 # LND Classic inventory redesign
 
+## Owner acceptance and inventory-only maintenance — 2026-12-17
+
+The owner reports all 15 physical inventory acceptance items on published .30 passed. This closes I8 and makes .30 the owner-accepted inventory baseline. Non-inventory physical acceptance deferred from .27 remains open. Stable v16.5.11 is unchanged.
+
+The approved next inventory-only enhancement is implemented in candidate .31: stock reset preserves the catalogue/configuration/history and zeros all stock balances and unopened counts; configuration reset archives rather than deletes existing product/package identities, zeros balances, clears current defaults referring to those products, and pauses automatic deductions until active consumable configuration is restored. Both are engine-authorized owner/admin operations with required reason, explicit backup/off-device acknowledgement, typed confirmation, append-only movements/audit, and atomic local-state commit. Active orders that still refer to products block configuration reset. Orders, payments, customers, service prices and unrelated settings are retained.
+
 ## Visual implementation correction — .30 — 2026-12-17
 
 Physical review of .29 found the inventory UI did not match the approved mockup. Root contributors were inherited `#inventory>div:first-child` alignment and legacy grid rules affecting compatibility elements; the v24 category filter inserted as a sibling below the redesigned root; different Basic/Packaged column structures rendered through shared row rules; `.ir-name` grid placement stretched the status background; and insufficiently scoped styles left inputs/buttons with browser-default rendering. In .30, legacy filters/panels are explicitly suppressed, Basic and Packaged use mode-specific shared grid tracks with the sticky header inside the list scroll container, status and controls are compactly styled, and Add Stock Item modal inputs are constrained to the available modal width. The inventory engine, mode conversion, movement ledger, deductions, package selection, permissions, persistence and data are unchanged. See `artifacts/tablet-ux/v16.5.12-dev.2.2.30/` for visually inspected synthetic screenshots and `ACCEPTANCE.md` for automated evidence and open physical acceptance.

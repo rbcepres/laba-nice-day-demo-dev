@@ -1,6 +1,18 @@
 # LND Acceptance Record
 
-## .30 inventory visual correction — automated status; physical retest pending — 2026-12-17
+## .30 inventory physical acceptance — owner confirmed PASS — 2026-12-17
+
+The owner confirms all 15 consolidated inventory acceptance items for published DEV v16.5.12-dev.2.2.30 passed without exceptions. Close inventory redesign milestone I8 and use .30 as the owner-accepted inventory baseline. This acceptance applies only to inventory redesign; non-inventory physical acceptance deferred from .27 remains pending. Stable v16.5.11 is unchanged.
+
+## .31 inventory-only reset — verification status
+
+Authorized scope: Settings → Inventory owner/System Administrator-only **Reset Stock Quantities** and **Reset Inventory Configuration**. Both require a full JSON backup download and explicit off-device verification, a required reason, and exact typed confirmation. Synthetic browser tests verify backup contents, stock/package zeroing, archival instead of deletion, cleared active consumable defaults, automatic-deduction setup gate, audit/movement history, preservation of orders/payments/customers/services and reload persistence. Cancel leaves state unchanged; attendant reset is rejected. Reset configuration is guarded against active transactions that still reference affected products.
+
+Immutable application candidate `470043cfc86afdf607ad41a4fd0e01ac5ecf70f5`; final test tree `5e5182969d231435560e8f53992484538d66e272` contains only test-fixture/evidence path changes after the app candidate. Final consolidated run: **30/30 inventory-engine tests and 148/148 Playwright tests passed**, one worker, synthetic records, port 4174 and installed-Chrome CDP. This retains the full 143-test .30 browser coverage and adds five reset tests. The separate focused rerun for previously affected settings/mode flows and reset tests passed **14/14**. Earlier initial full-run failures came from stale test selectors/counts after moving mode settings into Settings → Inventory, and an omitted local Stable fixture environment variable; after correcting those test setup issues, the consolidated run passed. No physical acceptance is claimed for .31 solely from browser automation. .30 remains the rollback release. Do not use reset against actual business records as a test; production data has separate backup and release safeguards.
+
+DEV publication and runtime verification are pending at this checkpoint; append the Pages build and live version/cache, manifest, offline and DEV/Stable isolation evidence after publication.
+
+## .30 inventory visual correction — owner physical acceptance PASS — 2026-12-17
 
 Owner reports DEV .29 physical acceptance item #1 failed on the Infinix tablet. The corrected candidate is `v16.5.12-dev.2.2.30` and is prepared for DEV-only publication; .29 remains the rollback target. This correction does not change the inventory engine, accounting, migration, permissions, movement history, order integration, financial rules, or storage.
 
@@ -10,7 +22,7 @@ Nine final screenshots were captured and visually inspected against the approved
 
 Final full-run fixture corrections: the restore quota injection now occurs immediately before restore commit (the earlier test injected it before navigating away and accidentally failed the navigation save); the category test now selects the capitalized display label; and the synthetic upgrade server is given the actual local Stable root. The focused rerun passed those 3 cases, and final full suite passed. These were test-fixture mismatches, not .30 application failures.
 
-Physical acceptance remains **pending**. .30 has not yet been tested on hardware. Do not infer the rest of .29 inventory acceptance or deferred non-inventory physical acceptance from this automation. The .30 publication and live deployment verification are recorded in the checkpoint below.
+At this checkpoint, physical acceptance was pending; the owner subsequently confirmed all 15 inventory acceptance items passed without exception. I8 is closed. This does not infer non-inventory acceptance deferred from .27. The .30 publication and live deployment verification are recorded below.
 
 ### .30 DEV publication and runtime verification — 2026-12-17
 

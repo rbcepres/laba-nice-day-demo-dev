@@ -1,6 +1,21 @@
 # LND Physical Acceptance Checklist
 
-## Current DEV .30 inventory layout retest — physical acceptance pending — 2026-12-17
+## .30 inventory acceptance — owner confirmed PASS — 2026-12-17
+
+Owner confirms all 15 consolidated inventory acceptance items on DEV v16.5.12-dev.2.2.30 passed without exception. Inventory redesign milestone I8 is closed; .30 is the owner-accepted inventory baseline. Non-inventory physical acceptance deferred from .27 remains open. Stable v16.5.11 is unchanged.
+
+## .31 inventory maintenance — post-publication review
+
+The following are new controls; they were validated with synthetic Playwright data and have not yet been reported as physical checks. Do not test with actual business inventory. If reviewing on the tablet, first use a fresh synthetic test setup and verify a downloaded full backup is saved off-device:
+
+1. As Owner, open Settings → Inventory. Confirm both reset actions are visible. Sign in as Attendant and confirm neither control nor Inventory settings are available.
+2. For **Reset Stock Quantities**, enter the reason, download the JSON backup, verify it is accessible off-device, acknowledge that step, enter the exact confirmation phrase, and confirm. Verify product/package setup remains while balances become zero and history/audit records the reset.
+3. For **Reset Inventory Configuration**, use only synthetic products. Confirm the same backup and phrase safeguards; verify products/package definitions are archived rather than erased, prior history and business records remain, defaults referring to archived products are cleared, and automatic deduction stays paused until an active consumable product is selected in Settings → Services and re-enabled.
+4. Cancel either confirmation once and verify no state changes. Do not initiate configuration reset while any active order depends on inventory products.
+
+Report exceptions only; unmentioned checks count as passed under the owner’s reporting rule. These checks do not reopen I8 or alter the .30 physical acceptance record.
+
+## Historical DEV .30 inventory layout retest — physical acceptance pending at checkpoint — 2026-12-17
 
 Published DEV .29 item #1 failed on the tablet. DEV .30 is the authorized layout-correction candidate; verify its live version before testing. Preserve .29 as rollback. Device target: Infinix XPAD 30, landscape 1097×634 CSS pixels, DPR 1.75. Use a fresh JSON backup first and synthetic inventory only. Avoid replenishment, consumption, reconciliation, adjustment, mode conversion, or deleting products during layout-only checks; restore the original mode/presentation preference afterward if changed.
 
@@ -15,6 +30,9 @@ Published DEV .29 item #1 failed on the tablet. DEV .30 is the authorized layout
 Report only exceptions/additional comments; unmentioned items count as passed per the owner’s reporting rule. For a defect, include DEV version, mode/presentation, viewport and orientation, expected vs actual, and a screenshot/short recording. Browser screenshots are visual evidence but do not constitute physical acceptance.
 
 ## Candidate status
+
+- Owner later confirmed all 15 .30 inventory acceptance items passed without exceptions, closing I8 and making .30 the accepted inventory baseline. Non-inventory physical acceptance from .27 remains deferred.
+- Current reset-flow follow-up candidate: v16.5.12-dev.2.2.31; automated checks passed, physical review has not been claimed. Use the new owner-only maintenance steps above only with synthetic stock and an off-device backup.
 
 - Published DEV: v16.5.12-dev.2.2.30, Pages source/release commit `802901037f3ba5e8349ca47fdf307b2bbd792c31`; the legacy Pages build is `built`. Live app and service-worker cache match .30.
 - Immediate DEV rollback target: published .29 application commit `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`.

@@ -58,3 +58,9 @@ These decisions supersede earlier project documents that described active Advanc
 ### Candidate .29 validation checkpoint — 2026-12-16
 
 The first immutable redesign candidate .28 was not release-ready. Candidate .29 (`d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`) is the current automated candidate. It passed 27/27 engine and 141/141 browser regressions, with no skipped/flaky/unexpected results. Nine obsolete Advanced/container UI cases were replaced by redesigned engine/UI coverage. No publication or physical acceptance follows from this evidence; owner approval is required for DEV deployment.
+# Decision — .30 physical acceptance closes inventory I8; inventory resets proceed in .31
+
+- **Owner-approved:** all 15 physical inventory acceptance items on DEV .30 passed without exception. .30 is the accepted inventory baseline; close I8. This does not close non-inventory physical acceptance deferred from .27.
+- **Owner-approved:** proceed with inventory-only Reset Stock Quantities and Reset Inventory Configuration in the next DEV revision, no additional publication approval required within scope.
+- **Implementation guardrails:** require owner/System Administrator authorization, full backup download and off-device acknowledgement, explicit typed confirmation and reason; preserve historical movements and business records; archive instead of delete referenced product/package IDs; use the existing engine and atomic persistence; clear affected active defaults and pause deductions until setup is restored; block configuration reset when an active order still references a product being archived.
+- Stable remains v16.5.11; do not change Stable, Printer Bridge, or GuestPix.
