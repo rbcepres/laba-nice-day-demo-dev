@@ -527,11 +527,11 @@ test('checkout dock stays in the viewport, follows navigation and yields to a mo
 test('service worker controls the app and serves cached navigation offline', async ({ page, context }) => {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10_000 });
   const cacheNames = await page.evaluate(() => caches.keys());
-  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.24');
+  expect(cacheNames).toContain('lnd-demo-dev-v16.5.10-dev.2.2.25');
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#pos')).toBeVisible();
-  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.24');
+  await expect(page.locator('body')).toContainText('v16.5.10-dev.2.2.25');
 });
 
 test('cached app records a partial order offline and keeps it after restart and reconnect', async ({ page, context }) => {
@@ -701,10 +701,10 @@ test('synthetic Stable v16.5.10 data survives candidate upgrade, reload, browser
   });
   await page.waitForFunction(async () => {
     const names = await caches.keys();
-    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.24') && !names.includes('lnd-demo-v16.5.10');
+    return names.includes('lnd-demo-dev-v16.5.10-dev.2.2.25') && !names.includes('lnd-demo-v16.5.10');
   }, null, { timeout: 10_000 });
   const candidateCaches = await page.evaluate(() => caches.keys());
-  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.24');
+  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.10-dev.2.2.25');
   expect(candidateCaches).toContain('lnd-demo-v16.5.10');
   await page.reload();
   const upgraded = await state(page);

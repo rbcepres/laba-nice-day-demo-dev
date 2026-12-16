@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const key = 'lndPublicDemo';
-const evidence = path.resolve(process.env.LND_UX_RELEASE_EVIDENCE_DIR || 'artifacts/tablet-ux/v16.5.10-dev.2.2.24/owner-refinements');
+const evidence = path.resolve(process.env.LND_UX_RELEASE_EVIDENCE_DIR || 'artifacts/tablet-ux/v16.5.10-dev.2.2.25/owner-refinements');
 await mkdir(evidence, { recursive: true });
 async function ready(page, width = 1097, height = 634, user = 'owner') {
   await page.setViewportSize({ width, height }); await page.goto('/');

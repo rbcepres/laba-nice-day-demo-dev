@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "v16.5.10-dev.2.2.24";
+  const VERSION = "v16.5.10-dev.2.2.25";
   window.__lndCandidateVersion = VERSION;
   const esc = value => String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const normalizeName = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLocaleLowerCase();

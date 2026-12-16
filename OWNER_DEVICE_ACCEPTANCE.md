@@ -148,3 +148,24 @@ Establishment setting:
 Original mode and auto-deduction setting restored: Yes/No
 Failures, expected vs actual, and evidence path:
 ```
+
+## Focused .25 physical retest (after DEV publication approval)
+
+Prerequisite: install/update from the approved .25 DEV URL; retain browser data. Use synthetic customer details only. The older .24 failures remain recorded as partial/not accepted until these checks pass.
+
+1. **Customers duplicate discovery:** Open Customers → Add Customer. Type an existing customer's name gradually. Confirm matching normalized names appear before Save with enough contact/address detail to distinguish records. Open one directly from the match row and confirm its existing record appears without manual search. Then repeat with a distinct same-name person and confirm Save requires explicit confirmation before creating a separate record.
+2. **New Order duplicate discovery:** Open New Order and type the same existing customer's name. Confirm same-name matches and contact/address are visible in the suggestion list. Select the intended record and confirm its existing contact/address are filled; existing save-time duplicate safeguard still applies if an unselected duplicate is submitted.
+3. **Transaction details:** In both Cards and List, verify the subtitle reads “Tap any transaction to view details and more actions.” Confirm each transaction has a clearly visible `Details ›` cue and tapping the card/row opens details. Confirm quick Collect Payment/Release Order controls remain directly usable and do not open details accidentally.
+4. **Reporting periods:** On Owner Dashboard, check Today, Yesterday, This Week, Last Week, This Month, Last Month, This Year, Last Year, All Time, Single Date and Custom Range. Confirm presets change immediately, Monday–Sunday week boundaries, inclusive start/end, and invalid/reversed ranges show validation. Use test records only; verify Dashboard selections do not hide or disable older actionable transactions.
+
+Automation covers date boundary/legacy behavior and basic customer/details interactions when its clean regression run is available. This physical checklist is still owner-pending; do not infer a pass from automated tests.
+
+## .25 focused physical retest (after DEV publication)
+
+Use the dedicated tablet and synthetic customer/report data; retain browser data. The prior .24 customer result remains partial and the Details affordance remains unaccepted until these checks pass.
+
+1. In Customers → Add Customer, type an existing name gradually; verify match rows appear before Save and show contact/address. Open an existing row directly. Try a distinct same-name person and verify save-time validation requires explicit confirmation.
+2. In New Order, type the same existing name and select the visible match; verify contact/address fill without closing the order workflow. Confirm the transaction details cue is readable in both Cards and List on tablet and phone, and tapping the card/row opens details while quick actions still work.
+3. On Owner Dashboard, verify each preset, Single Date and Custom Range. Confirm Monday–Sunday week boundaries, inclusive custom dates and reversed-range validation. Verify report totals and exported Sales/Collections CSV include the same date boundaries. Use synthetic records to confirm sales follow order date, collections follow payment date, and undated payments are only in All Time. Confirm old unpaid/unreleased transactions remain actionable because the range affects reports only.
+
+Automated coverage passed 111/111 on 2026-12-16; physical results remain owner-pending and must be recorded separately.

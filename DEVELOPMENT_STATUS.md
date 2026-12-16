@@ -109,3 +109,23 @@ Application implementation commit: `53c5db40197436ca981840b54fdd44d08509c68a`; p
 - Owner reports .23 physical acceptance complete apart from the eight refinements now addressed. Focused .24 retest of changed behavior is still required; the numbered checklist is in `OWNER_DEVICE_ACCEPTANCE.md`.
 - Gate 4 physical M1–M4 acceptance was previously closed on .23. This .24 correction acceptance is a new DEV acceptance check, not a reopening of MVP Gate 4 or authorization to promote Stable.
 - Next: owner completes the eight-item .24 physical retest, including one actual synthetic receipt print. Stable promotion remains a separate approval gate.
+
+## .25 local correction candidate — 2026-12-16
+
+Starting point: published DEV .24 source `33930a0aba165d612305d83265b8627b55e29a46`; it remains the rollback target. Stable remains v16.5.10 and production-domain configuration is untouched.
+
+Owner's .24 physical follow-up is recorded: live duplicate-customer discovery was partial; transaction Details affordance was not accepted. Implemented locally: live normalized-name matches with contact/address and direct record selection/opening in Customers; visible same-name marking and direct selection in New Order while typing; save-time duplicate safeguard and intentional distinct-customer confirmation retained. Transactions now has the approved subtitle and larger `Details ›` cue in Cards/List.
+
+The conditional date selector was contained in existing Dashboard date filtering and CSV exports. Presets are PHT calendar dates; weeks are Monday–Sunday; custom date ranges are inclusive and validated. Single Date remains. Date ranges do not filter Transactions. Sales, Collections, outstanding balance, canceled-payment, and undated legacy rules were not changed.
+
+Candidate version/cache: `v16.5.10-dev.2.2.25` / `lnd-demo-dev-v16.5.10-dev.2.2.25`. The new service-worker cache includes `v25.js` and `v25.css`. No publication occurred. Focused tests are in `tests/v25-followup.spec.mjs`; initial exploratory run found two issues which were corrected. Later Chrome setup attempts stalled before yielding a fresh result. Therefore **no final .25 regression result exists yet**; a focused rerun and full retained suite remain required. Port 4174 and the LND-owned test server were verified stopped after interrupted runs. System memory reported 41% free with approximately 5.2 GB swap in use; avoid repeated browser launches until resources/setup permit. Historical .24/earlier acceptance remains separate from current .25 evidence.
+
+Next: complete deterministic local verification, obtain a successful focused run and one consolidated one-worker regression, preserve evidence, update this checkpoint with exact counts and commit, then request DEV publication approval. No Stable deployment or owner action is currently required; physical acceptance of .25 follows only after approved DEV publication.
+
+## .25 browser diagnosis and final regression — 2026-12-16
+
+Headless stalls were traced to Playwright's browser fixture before page creation (`Launch browser`, setup timeout 0ms), not application startup. No orphaned LND Chrome/Playwright server remained and port 4174 was free. Sampled system memory ranged 34–40% available; swap ranged ~5.0–5.5 GB, with no continued swap-out growth in the sampled period. A bounded direct Playwright launch using installed Google Chrome 158.0.8127.108 succeeded in about 1.4 seconds. Its macOS CVDisplayLink (-6670) and allocator warnings were non-fatal. With `DEBUG=pw:browser*`, focused tests then launched normally.
+
+Final focused .25 acceptance passed **6/6**. Final consolidated Playwright passed **111/111**, zero unexpected/flaky/skipped, one worker, synthetic data, port 4174, 1.4 minutes. JSON evidence: `artifacts/tablet-ux/playwright-results.json`. Dashboard totals and both CSV exports are explicitly verified at identical inclusive boundaries with PHT dates, order-date sales, payment-date collections, and undated payments only in All Time. The first consolidated run had one actual phone List-row geometry failure due to the new Details label height; a phone-only inline cue layout corrected it without weakening the existing <220px assertion. Focused geometry and final full suite passed. Preliminary timestamp error was only a test fixture timezone mistake, corrected before final acceptance.
+
+Local candidate: .25 app/package/cache markers agree (`v16.5.10-dev.2.2.25`, `lnd-demo-dev-v16.5.10-dev.2.2.25`) and service-worker assets include v25.js/v25.css. .24 source commit `33930a0aba165d612305d83265b8627b55e29a46` remains rollback target. No deployment has occurred. Physical .25 retest is still required after owner-approved publication; Stable remains v16.5.10.
