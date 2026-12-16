@@ -3,7 +3,7 @@ import path from 'node:path';
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 
 const key='lndPublicDemo';
-const evidence='artifacts/tablet-ux/v16.5.12-dev.2.2.30';
+const evidence=process.env.LND_UX_RELEASE_EVIDENCE_DIR||'artifacts/tablet-ux/v16.5.12-dev.2.2.31';
 
 async function owner(page,width=1097,height=634){
   await page.setViewportSize({width,height});
