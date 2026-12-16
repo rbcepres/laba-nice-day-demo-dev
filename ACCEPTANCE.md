@@ -299,9 +299,9 @@ Status: implementation/acceptance in progress; not published. Starting reference
 
 Not yet verified: full retained 129-test regression; complete stage-start operations and physical-machine paths after the newest fixes; shortage/restock/retry via app UI; return/cancellation integration; amendment integration; every role permission; packaging reconciliation UI; full history filters; all offline/restore/browser migration edge cases; screenshots; physical acceptance. No physical or release acceptance is inferred.
 
-## Inventory redesign candidate .29 — focused verification checkpoint — 2026-12-16
+## Inventory redesign candidate .29 — prepublication verification checkpoint — 2026-12-16
 
-This section supersedes the .28 pending status above. Candidate .29 is in isolated worktree `/private/tmp/lnd-inventory-redesign`, branch `feature/inventory-redesign-v16.5.12`, based on published .27 commit `200bb252b9cd86af13fba30723550c5a97726d31`. It remains unpublished and is not physically accepted.
+This section supersedes the .28 pending status above and is followed by the publication record below. Candidate .29 is in isolated worktree `/private/tmp/lnd-inventory-redesign`, branch `feature/inventory-redesign-v16.5.12`, based on published .27 commit `200bb252b9cd86af13fba30723550c5a97726d31`.
 
 - Pure accounting engine: 27/27 PASS.
 - Affected focused browser group: 67/67 PASS, one worker, installed Chrome/CDP, synthetic state, dedicated port 4174. It includes 29 inventory-M4 checks, 15 redesigned inventory UI checks, responsive layouts, customer lifecycle and retained Settings/modal checks.
@@ -310,7 +310,7 @@ This section supersedes the .28 pending status above. Candidate .29 is in isolat
 - Application regressions found/fixed: Inventory screen CSS previously overrode inactive screen visibility; machine assignment could call legacy inventory mutation before the new engine; retry/amendment recovery did not consistently route through the new engine; incompatible unit input could reach consumption. Corresponding regression checks pass in the focused group.
 - The .27 129/129 result remains historical baseline evidence, not evidence for .29. Obsolete Advanced/container test assertions were replaced by current Disabled/Basic/Packaged coverage. Customer deletion, permissions, Settings, transaction and other unrelated tests remain.
 
-Next acceptance gate: immutable .29 candidate commit followed by the complete consolidated regression against that exact commit. Device acceptance and DEV publication remain open. No physical acceptance is inferred.
+At this checkpoint the immutable candidate and consolidated regression were complete; DEV publication and physical acceptance were still open. No physical acceptance is inferred.
 
 ### Candidate .29 consolidated result — 2026-12-16
 
@@ -319,4 +319,19 @@ Next acceptance gate: immutable .29 candidate commit followed by the complete co
 - `npm run test:all`: **27/27 Node + 141/141 Playwright PASS**; zero skipped, flaky or unexpected. Playwright used one worker, installed Chrome through isolated CDP, synthetic records, and port 4174. Full results: `artifacts/tablet-ux/playwright-results.json`.
 - Legacy-suite reconciliation: 9 Advanced/container-specific UI cases were retired and their applicable intent is covered by current engine/M4/redesign tests. The other prior baseline tests remain; current browser suite contains 141 cases. Historical .27 129/129 remains separate.
 - Screenshots: `artifacts/tablet-ux/inventory-redesign/basic-1097x634.png`, `reduced-height-1097x450.png`, `phone-390x844.png`; broader suite images remain under `artifacts/tablet-ux/`.
-- Physical acceptance remains untested for the redesigned inventory. Do not publish or infer physical acceptance. I8 remains open.
+- Physical acceptance was pending at the time of this checkpoint; see the publication/current acceptance status below.
+
+### DEV publication and postpublication verification — 2026-12-16
+
+- DEV publication was authorized and completed. GitHub Pages deployment `8603500045` is `success`, targeting `main` at `d3e7d29daaabab9ff2de43154d82bb7b898a5743`.
+- Application equivalence: tested app commit `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`; the deployment commit adds documentation only. `index.html`, `sw.js`, `manifest.webmanifest`, `inventory-engine.js`, and `inventory-redesign.js` match the tested commit exactly.
+- Live DEV HTML version: `v16.5.12-dev.2.2.29`. Live worker cache: `lnd-demo-dev-v16.5.12-dev.2.2.29`. `manifest.webmanifest` and `sw.js` return HTTP 200; the manifest retains `start_url: ./`, `scope: ./`, and `display: standalone`.
+- Assets listed in the worker cache manifest were statically present in the published candidate. Stable v16.5.11 remains unchanged. Published .27 source commit `200bb252b9cd86af13fba30723550c5a97726d31` is the rollback target.
+- Browser-runtime postpublication checks were not completed. The single isolated Chrome CDP startup attempt exceeded its 12-second setup bound before the browser launched; no application test body ran. Therefore service-worker control, offline reload, and DEV/Stable localStorage isolation remain unverified after deployment. The 27/27 engine and 141/141 Playwright results are prepublication automated evidence against the exact app tree, not production-origin runtime evidence.
+- Owner physical inventory acceptance is pending; non-inventory .27 physical checks remain deferred. I8 stays open until owner reports physical results.
+
+### Inventory-only reset capability assessment
+
+No inventory-only reset action exists in the candidate. The existing `Reset Demo Data` control is a whole-application reset and also removes the payment-proof IndexedDB database; it must not be used to prepare inventory. The engine has archival and conversion operations but no inventory reset.
+
+Recommended, not implemented: add owner/admin-only **Reset Stock Quantities** and **Reset Inventory Configuration** actions under Settings → Inventory. Both should require a current JSON backup, explicit confirmation of affected item counts, a reason, and engine-enforced authorization; commit stock/movements atomically and append audit entries. Stock reset zeroes loose quantities and unopened package counts while retaining product/package configuration and all prior movements. Configuration reset should archive products and deactivate package definitions rather than delete referenced IDs, retain historical order/movement references and pricing, and clear only live consumable mappings tied to archived products so no stale mapping can trigger deductions. Require reconfiguration before automatic deductions resume. Preserve orders, payments, customers, service pricing, and unrelated settings. No reset was executed.

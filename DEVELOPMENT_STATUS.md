@@ -1,8 +1,25 @@
 # LND Development Status
 
+## Current release checkpoint — DEV inventory redesign .29 — 2026-12-16
+
+- Published DEV URL: https://rbcepres.github.io/laba-nice-day-demo-dev/
+- GitHub Pages deployment `8603500045` completed successfully for `main` at docs/release commit `d3e7d29daaabab9ff2de43154d82bb7b898a5743`.
+- Tested immutable application commit: `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`. The release commit adds documentation only; `index.html`, `sw.js`, `manifest.webmanifest`, and inventory engine/adapter files are identical to the tested commit.
+- Live HTML reports `v16.5.12-dev.2.2.29`; live `sw.js` reports cache `lnd-demo-dev-v16.5.12-dev.2.2.29`; manifest and worker assets return HTTP 200. Stable remains v16.5.11 and was not modified.
+- Automated acceptance attached to the exact application candidate: 27/27 independent inventory-engine tests and 141/141 Playwright tests. This is not physical acceptance.
+- Service-worker-controlled offline reload and same-browser DEV/Stable storage isolation remain runtime-unverified: the one bounded isolated Chrome CDP startup attempt exceeded 12 seconds before a browser launched. Static delivery and origin separation were confirmed; do not mark runtime checks passed.
+- DEV rollback target: published .27, source commit `200bb252b9cd86af13fba30723550c5a97726d31`.
+- Physical inventory acceptance is now the owner action. Non-inventory physical acceptance deferred from .27 remains unaccepted.
+
+### Inventory-only reset assessment
+
+No owner-authorized inventory-only reset was found. The existing `Reset Demo Data` control recreates the full app state, removes `lndPublicDemo`, and deletes the GCash proof-image IndexedDB database; it is unsuitable and must not be used to prepare inventory for operations. The inventory engine exposes product archival and mode conversion, but no reset operation.
+
+Recommended future implementation: (1) **Reset Stock Quantities** as one owner/admin-authorized atomic operation, setting each active product's shared loose balance and unopened package counts to zero while retaining products, thresholds, consumption settings, package definitions, and prior movements; append per-product reset movements with before/after package breakdown, actor, timestamp, reason, and unique operation ID. (2) **Reset Inventory Configuration** after an explicit inventory backup and confirmation: first record zero-balance movements, then archive active products and deactivate active package definitions instead of deleting referenced IDs; preserve all movements, historical package sizes, order/load plans, payments, customers, service prices, and unrelated settings. Clear only current consumable mappings that point to archived products, and require the owner to reconfigure active mappings before automatic deductions resume. Both actions need an exportable full JSON backup, a second explicit confirmation naming affected item counts, required reason, authorization enforced in the engine, and an audit entry. No reset was executed or implemented.
+
 ## Latest checkpoint — 2026-12-16
 
-Stable v16.5.11 remains unchanged; production physical acceptance is pending. DEV .25 is the latest owner-accepted physical candidate. Local, unpublished DEV candidate .27 has passed the consolidated 129/129 automated suite; owner physical acceptance remains pending. Earlier release-preflight entries below are historical.
+Stable v16.5.11 remains unchanged; production physical acceptance is pending. DEV inventory redesign .29 is published and awaiting owner physical acceptance. The .27 source remains the rollback target. Earlier release-preflight entries below are historical.
 
 ## Historical release record — DEV .25 accepted; Stable .11 promotion preflight (superseded by current checkpoint)
 
