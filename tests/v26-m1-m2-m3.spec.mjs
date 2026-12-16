@@ -51,6 +51,7 @@ test('M1: selected page restores after reload and unavailable inventory safely f
   await expect(page.locator('#customers')).toHaveClass(/active/);
   await page.evaluate(k => {
     const value = JSON.parse(localStorage.getItem(k));
+    value.inventoryCore.mode = 'disabled';
     value.inventory.mode = 'disabled';
     localStorage.setItem(k, JSON.stringify(value));
     localStorage.setItem('lndCurrentScreen', 'inventory');
@@ -78,31 +79,35 @@ test('M1/M2: navigation order and Settings search respect visible settings and n
 test('M3: malformed persisted consumption plans cannot mutate stock or create movements', async ({ page }) => {
   await owner(page);
   const result = await page.evaluate(() => {
-    const product = state.inventory.products.find(item => item.id === 'det-default');
-    const before = window.totalStock ? window.totalStock(product) : (product.packages || []).reduce((n, pkg) => n + pkg.sizeMl * pkg.unopenedCount + pkg.openedRemainingMl, 0);
-    const load = { id: 'v26-invalid-plan', inventoryAutomaticAtOrder: true, inventoryTrigger: 'confirm_order', inventoryPlan: [{ productId: product.id, qty: -25, unit: product.unit }] };
+    const product = window.lndInventoryEngineV2.model().products.find(item => item.id === 'det-default');
+    const engine = window.lndInventoryEngineV2.engine();
+    const before = engine.totalTicks(product.id);
+    const load = { id: 'v26-invalid-plan', inventoryAutomaticAtOrder: true, inventoryTrigger: 'confirm_order', inventoryPlan: [{ productId: product.id, qty: -25, unit: product.baseUnit }] };
     state.transactions.push({ id: 992601, loads: [load] });
     const negative = window.applyInventoryDeduction(load, 'confirm_order');
-    const afterNegative = window.totalStock ? window.totalStock(product) : (product.packages || []).reduce((n, pkg) => n + pkg.sizeMl * pkg.unopenedCount + pkg.openedRemainingMl, 0);
+    const afterNegative = engine.totalTicks(product.id);
     const wrongUnitLoad = { id: 'v26-wrong-unit', inventoryAutomaticAtOrder: true, inventoryTrigger: 'confirm_order', inventoryPlan: [{ productId: product.id, qty: 25, unit: 'pieces' }] };
     state.transactions.push({ id: 992602, loads: [wrongUnitLoad] });
     const wrongUnit = window.applyInventoryDeduction(wrongUnitLoad, 'confirm_order');
-    return { before, afterNegative, negative, wrongUnit, moves: state.inventory.movements.filter(m => ['v26-invalid-plan', 'v26-wrong-unit'].includes(m.loadId)).length };
+    return { before, afterNegative, negative, wrongUnit, moves: engine.snapshot().movements.filter(m => ['v26-invalid-plan', 'v26-wrong-unit'].includes(m.related?.loadId)).length };
   });
   expect(result.before).toBe(result.afterNegative);
-  expect(result.negative).toMatchObject({ status: 'pending', invalid: true });
-  expect(result.wrongUnit).toMatchObject({ status: 'pending', invalid: true });
+  expect(result.negative.status).toBe('pending');
+  expect(result.wrongUnit.status).toBe('pending');
+  expect(result.negative.error || result.negative.code).toBeTruthy();
+  expect(result.wrongUnit.error || result.wrongUnit.code).toBeTruthy();
   expect(result.moves).toBe(0);
 });
 
 test('M3/M6: inventory movement history is not truncated at 1,000 records', async ({ page }) => {
   await owner(page);
   const result = await page.evaluate(() => {
-    const inv = state.inventory;
+    const saved = JSON.parse(localStorage.getItem('lndPublicDemo'));
+    const inv = saved.inventoryCore;
     const startingCount = inv.movements.length;
-    inv.movements.push(...Array.from({ length: 1005 }, (_, i) => ({ id: `v26-history-${i}`, ts: Date.now() + i, productId: 'det-default', qty: -1, kind: 'adjustment', eventId: `v26-history-event-${i}` })));
-    localStorage.setItem('lndPublicDemo', JSON.stringify(state));
-    return { startingCount, resultingCount: inv.movements.length, retained: inv.movements.filter(m => String(m.eventId || '').startsWith('v26-history-event-')).length };
+    inv.movements.push(...Array.from({ length: 1005 }, (_, i) => ({ id: `v26-history-${i}`, operationId: `v26-history-event-${i}`, timestamp: Date.now() + i, productId: 'det-default', quantityDeltaTicks: -1000, kind: 'stock_adjustment', baseUnit: 'mL', reason: 'Synthetic retention check' })));
+    localStorage.setItem('lndPublicDemo', JSON.stringify(saved));
+    return { startingCount, resultingCount: inv.movements.length, retained: inv.movements.filter(m => String(m.operationId || '').startsWith('v26-history-event-')).length };
   });
   expect(result.retained).toBe(1005);
   expect(result.resultingCount).toBe(result.startingCount + 1005);
@@ -110,88 +115,26 @@ test('M3/M6: inventory movement history is not truncated at 1,000 records', asyn
   expect(readFileSync(new URL('../index.html', import.meta.url), 'utf8')).not.toMatch(/state\.inventory\.movements\.length\s*>\s*1000/);
   expect(readFileSync(new URL('../index.html', import.meta.url), 'utf8')).not.toMatch(/I\(\)\.movements\.length\s*>\s*1000/);
   await page.reload();
-  const persisted = await page.evaluate(k => JSON.parse(localStorage.getItem(k)).inventory.movements.filter(m => String(m.eventId || '').startsWith('v26-history-event-')).length, key);
+  const persisted = await page.evaluate(k => JSON.parse(localStorage.getItem(k)).inventoryCore.movements.filter(m => String(m.operationId || '').startsWith('v26-history-event-')).length, key);
   expect(persisted).toBe(1005);
 });
 
-test('M4/M5: inventory status summaries, category/search filters, sorting, and compact list use configured stock data', async ({ page }) => {
-  await owner(page);
-  await page.evaluate(k => {
-    const value = JSON.parse(localStorage.getItem(k));
-    value.inventory.mode = 'basic';
-    const standardDetergent = value.inventory.products.find(product => product.id === 'det-default');
-    if (standardDetergent) { standardDetergent.reorderAt = 500; standardDetergent.approachingLowAt = 6000; }
-    value.inventory.products.push(
-      { id: 'v26-det-low', name: 'Synthetic Low Detergent', type: 'detergent', unit: 'mL', packages: [{ id: 'v26-det-low-p', sizeMl: 1000, unopenedCount: 0, openedRemainingMl: 400 }], reorderAt: 500, approachingLowAt: 800, basicUsagePerLoad: 50 },
-      { id: 'v26-fab-approach', name: 'Synthetic Fabcon Approach', type: 'fabcon', unit: 'mL', packages: [{ id: 'v26-fab-p', sizeMl: 1000, unopenedCount: 0, openedRemainingMl: 700 }], reorderAt: 300, approachingLowAt: 800 },
-      { id: 'v26-custom-out', name: 'Synthetic Tape', type: 'other', categoryLabel: 'Packaging', unit: 'pc', stockQty: 0, stockPc: 0, reorderAt: 2 }
-    );
-    localStorage.setItem(k, JSON.stringify(value));
-  }, key);
-  await page.reload();
-  await owner(page);
-  await page.locator('#nav [data-screen="inventory"]').click();
-  await expect(page.locator('[data-inv-count="all"]')).not.toHaveText('0');
-  const low = await page.locator('[data-inv-count="low"]').innerText();
-  const approaching = await page.locator('[data-inv-count="approaching"]').innerText();
-  const out = await page.locator('[data-inv-count="out"]').innerText();
-  expect(Number(low)).toBeGreaterThan(0);
-  expect(Number(approaching)).toBeGreaterThan(0);
-  expect(Number(out)).toBeGreaterThan(0);
-  await page.locator('#v26InventoryCategory').selectOption('detergent');
-  await expect(page.locator('#invStockPanel')).toContainText('Synthetic Low Detergent');
-  await expect(page.locator('#invStockPanel .m4-basic-row:visible').filter({ hasText: 'Synthetic Fabcon Approach' })).toHaveCount(0);
-  await page.locator('#v26InventoryCategory').selectOption('all');
-  await page.locator('#v26InventorySearch').fill('synthetic tape');
-  await expect(page.locator('#invStockPanel')).toContainText('Synthetic Tape');
-  await expect(page.locator('#invStockPanel .m4-basic-row:visible')).toHaveCount(1);
-  const geometry = await page.locator('#invStockPanel .m4-basic-row:visible').first().evaluate(row => ({ width: row.getBoundingClientRect().width, client: row.parentElement.clientWidth, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
-  expect(geometry.width).toBeGreaterThan(200);
-  expect(geometry.overflow).toBeLessThanOrEqual(0);
-  await page.locator('#v26InventorySearch').fill('');
-  await page.locator('[data-inv-status="out"]').click();
-  await expect(page.locator('#invStockPanel .m4-basic-row:visible').filter({ hasText: 'Synthetic Tape' })).toHaveCount(1);
-  await page.locator('[data-inv-status="all"]').click();
-  await page.locator('#v26InventorySort').click();
-  await expect(page.locator('#v26InventorySortMenu')).toBeVisible();
-  await page.locator('[data-inv-sort="name-desc"]').click();
-  await expect(page.locator('#invStockPanel .m4-basic-row:visible').first()).toContainText('Synthetic Tape');
-  await page.locator('#nav [data-screen="pos"]').click();
-  await expect(page.locator('.v26-order-stock-status')).toContainText(/Ariel.*Approaching Low/i);
-});
-
-test('M6: Stock History is separate from the stock list and filters existing movements', async ({ page }) => {
-  await owner(page);
-  await page.evaluate(k => {
-    const value = JSON.parse(localStorage.getItem(k));
-    value.inventory.mode = 'basic';
-    value.inventory.movements.unshift({ id: 'v26-history-filter', ts: Date.now(), productId: 'det-default', qty: -80, kind: 'consumption', reason: 'Synthetic order consumption', transactionId: 992620, actor: 'Synthetic Owner' });
-    localStorage.setItem(k, JSON.stringify(value));
-  }, key);
-  await page.reload();
-  await owner(page);
-  await page.locator('#nav [data-screen="inventory"]').click();
-  const history = page.locator('[data-invtab="movements"]');
-  await expect(history).toHaveText('Stock History');
-  await history.click();
-  await expect(page.locator('#invStockPanel')).toBeHidden();
-  await expect(page.locator('#invMovementsPanel')).toBeVisible();
-  await expect(page.locator('#invMovementsPanel')).toContainText('Synthetic order consumption');
-  await page.locator('[data-history-kind]').selectOption('consumption');
-  await expect(page.locator('#invMovementsPanel')).toContainText('Order #992620');
-});
+// The former M4/M5 and M6 browser cases targeted the retired inventory DOM and
+// were replaced by the focused redesign acceptance in inventory-m4.spec.mjs and
+// inventory-redesign.spec.mjs (filters, sorting, status, Stock History, persistence).
 
 test('M4/M6: attendants cannot replenish or inspect detailed stock history', async ({ page }) => {
   await owner(page);
   await page.evaluate(k => {
     const value = JSON.parse(localStorage.getItem(k));
-    value.session.userId = 'staff'; value.session.locked = false; value.inventory.mode = 'basic';
+    value.session.userId = 'staff'; value.session.locked = false; value.inventoryCore.mode = 'basic';
     localStorage.setItem(k, JSON.stringify(value));
   }, key);
   await page.reload();
   await page.locator('#nav [data-screen="inventory"]').click();
-  await expect(page.locator('#invStockPanel')).toBeVisible();
+  await expect(page.locator('#inventoryRedesignRoot')).toBeVisible();
   expect(await page.evaluate(() => window.hasPermission('inventory.receive'))).toBe(false);
-  await expect(page.locator('#invStockPanel [data-m4-receive]')).toHaveCount(0);
-  await expect(page.locator('[data-invtab="movements"]')).toBeHidden();
+  await expect(page.locator('[data-ir-add]')).toHaveCount(0);
+  await expect(page.locator('[data-ir-actions]')).toHaveCount(0);
+  await expect(page.locator('[data-ir-page="history"]')).toHaveCount(0);
 });

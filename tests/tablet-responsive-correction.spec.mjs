@@ -144,7 +144,7 @@ test('landscape pages use compact breakpoints at the target tablet dimensions', 
           await page.locator('#reportPeriod').selectOption('all');
           await expect(page.locator('#reportContent')).toBeVisible();
         }
-        if (screen === 'inventory') await page.locator('[data-invtab="stock"]').click();
+        if (screen === 'inventory') await expect(page.locator('#inventoryRedesignRoot')).toBeVisible();
         await page.screenshot({ path: path.join(pagesDir, `${screen}-landscape-1097x634.png`) });
       }
       const geometry = await page.evaluate(() => ({

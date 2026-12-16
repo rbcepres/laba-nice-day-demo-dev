@@ -238,6 +238,10 @@
     if(load.inventoryDeduction?.status==='skipped')return{status:'skipped',duplicate:true};
     const lines=Array.isArray(load.inventoryPlan)&&load.inventoryPlan.length?load.inventoryPlan:window.buildInventoryPlan(load);
     if(!lines.length){load.inventoryDeduction={id:`${load.id}:consumption`,status:'skipped',trigger,at:Date.now()};return{status:'skipped'};}
+    const aliases={ml:'mL',g:'g',gram:'g',grams:'g',pc:'pc',pcs:'pc',piece:'pc',pieces:'pc',serving:'serving',servings:'serving'};
+    const productsById=new Map(engine.snapshot().products.map(product=>[product.id,product]));
+    const incompatible=lines.find(line=>{if(!line.unit)return false;const product=productsById.get(line.productId);const unit=aliases[String(line.unit).toLocaleLowerCase()]||line.unit;return !product||unit!==product.baseUnit;});
+    if(incompatible){const product=productsById.get(incompatible.productId);const error=`Consumption unit ${incompatible.unit} does not match ${product?.baseUnit||'a configured product unit'}`;load.inventoryDeduction={id:`${load.id}:consumption`,status:'pending',trigger,plan:structuredClone(lines),lastError:error};return{status:'pending',error};}
     const plan=lines.map(line=>({productId:line.productId,quantity:line.quantity??line.qty}));
     const context={load,trigger,plan};consumptionContext=context;
     let result;
@@ -320,6 +324,7 @@
   window.renderInventory=renderInventory;
   const style=document.createElement('style');style.textContent=`
     #inventory{height:calc(100dvh - 72px);min-height:0;overflow:hidden;display:flex;flex-direction:column}
+    #inventory:not(.active){display:none!important}#inventory.active{display:flex!important}
     #inventoryRedesignRoot{display:flex;flex-direction:column;min-height:0;flex:1;gap:6px}
     .ir-heading{display:flex;align-items:center;justify-content:space-between;min-height:34px}.ir-heading h2{margin:0;font-size:21px}
     .ir-heading button{min-height:38px;padding:6px 10px}

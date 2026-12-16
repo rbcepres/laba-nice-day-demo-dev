@@ -49,3 +49,8 @@ These decisions supersede earlier project documents that described active Advanc
 - Decision: Existing .27 installations with a missing mode historically used Advanced; migrate those balances into Packaged after reconciliation. Fresh installs use Basic. Conversion between Basic/Packaged preserves total quantity and does not restore stale package counts. Disabled preserves records and prevents new deductions.
 - Decision: On a washer assignment, inventory deduction must be executed only by the new engine. Legacy UI wrappers must not mutate stock independently.
 - Evidence: Owner requirements in the inventory subsystem redesign request; implementation and current focused evidence are in `INVENTORY_ARCHITECTURE.md` and `ACCEPTANCE.md`. Candidate .28 is not published; full regression remains pending.
+
+## Inventory adapter validation finding — 2026-12-16
+
+- Decision: explicit consumption units must match the configured product base unit (recognized same-unit aliases are accepted); unsupported/incompatible units fail before engine execution and leave stock, movement history and completion markers unchanged. Stored historical plans without a unit field remain supported for compatibility.
+- Evidence: retained malformed-plan regression initially exposed that the adapter discarded the supplied `unit` while mapping order plans, allowing a `pieces` quantity to reach a liquid product. The adapter now validates before mutation; the focused regression group passes. This is an implementation correction under the owner-approved unit-integrity requirements, not a change to business quantities or financial rules.

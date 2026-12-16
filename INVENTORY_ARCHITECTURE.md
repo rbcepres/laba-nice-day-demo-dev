@@ -72,3 +72,15 @@ Automatic package selection is exact and deterministic: minimize number of packa
 ## I1 disposition
 
 The target model and migration rules above follow the current owner-approved requirements; no additional accounting approval is pending. Remaining risk is limited to malformed historical records that cannot be reconciled to the existing balance formula. Those cases must be reported without mutation, not guessed. Detailed automated migration fixtures will cover valid Basic, Packaged, Advanced, disabled, old `items`, container, and ambiguous datasets before browser acceptance.
+
+## Implementation checkpoint — candidate .29 — 2026-12-16
+
+The implementation is in isolated branch `feature/inventory-redesign-v16.5.12`, based on published DEV .27 commit `200bb252b9cd86af13fba30723550c5a97726d31`. Inventory code and its focused checks are isolated from the Stable and DEV checkouts. Current app/cache version is `.29`; it is not published.
+
+- `inventory-engine.js` is the framework-free shared accounting engine. It uses fixed-point ticks, validates candidate state before committing, routes stock changes through engine operations, keeps package opening/reconciliation at zero net stock, and commits compensating returns rather than rewriting use history.
+- `inventory-redesign.js` adapts the engine to Classic local persistence and the existing order flow. It exposes the compact shared Basic/Packaged inventory list, package configuration and presentation controls, Stock History, engine-bound authorization and order consumption integration. No active container controls remain.
+- Legacy Advanced migration validates the established product total before mapping physical container/opened/package amounts into the shared balance. It retains original inventory as migration provenance and legacy movement records for history; malformed inventory fails closed. Full representative migration coverage is part of the independent engine suite.
+- A retained machine-assignment path previously performed the legacy stock mutation before the new engine. The adapter now captures and calls the original assignment state transition without its stock side effect, so the shared engine performs the applicable consumption once.
+- Consumption plans now reject explicit units incompatible with the configured product base unit before any engine call or mutation. Missing unit fields remain accepted for historical stored plans; documented aliases for the same base unit remain compatible.
+
+The engine's minimum-package selection has an independently calculated exhaustive oracle. It prioritizes minimum package count, then minimum sufficient total, then stable deterministic IDs. Product balance, movement ledger, operation IDs, and order/load markers are committed as one logical persistence envelope; a failed write leaves the previous model and order state intact.

@@ -298,3 +298,16 @@ Status: implementation/acceptance in progress; not published. Starting reference
 - Physical acceptance, DEV publication and Stable promotion remain open/not authorized.
 
 Not yet verified: full retained 129-test regression; complete stage-start operations and physical-machine paths after the newest fixes; shortage/restock/retry via app UI; return/cancellation integration; amendment integration; every role permission; packaging reconciliation UI; full history filters; all offline/restore/browser migration edge cases; screenshots; physical acceptance. No physical or release acceptance is inferred.
+
+## Inventory redesign candidate .29 — focused verification checkpoint — 2026-12-16
+
+This section supersedes the .28 pending status above. Candidate .29 is in isolated worktree `/private/tmp/lnd-inventory-redesign`, branch `feature/inventory-redesign-v16.5.12`, based on published .27 commit `200bb252b9cd86af13fba30723550c5a97726d31`. It remains unpublished and is not physically accepted.
+
+- Pure accounting engine: 27/27 PASS.
+- Affected focused browser group: 67/67 PASS, one worker, installed Chrome/CDP, synthetic state, dedicated port 4174. It includes 29 inventory-M4 checks, 15 redesigned inventory UI checks, responsive layouts, customer lifecycle and retained Settings/modal checks.
+- Corrective rerun after test reconciliation: responsive, page restoration, malformed consumption plans, movement retention, and role checks: 11/11 PASS.
+- A broader 67-test attempt before correction had five failures: four stale selectors/fixtures from the retired Advanced UI/model and one incompatible unit accepted by the adapter. The selector/fixture failures were repaired without weakening business assertions. The adapter now rejects incompatible explicit units before invoking any stock mutation. The corrected run is 67/67.
+- Application regressions found/fixed: Inventory screen CSS previously overrode inactive screen visibility; machine assignment could call legacy inventory mutation before the new engine; retry/amendment recovery did not consistently route through the new engine; incompatible unit input could reach consumption. Corresponding regression checks pass in the focused group.
+- The .27 129/129 result remains historical baseline evidence, not evidence for .29. Obsolete Advanced/container test assertions were replaced by current Disabled/Basic/Packaged coverage. Customer deletion, permissions, Settings, transaction and other unrelated tests remain.
+
+Next acceptance gate: immutable .29 candidate commit followed by the complete consolidated regression against that exact commit. Device acceptance and DEV publication remain open. No physical acceptance is inferred.

@@ -206,3 +206,17 @@ After .28 is consolidated, approved for DEV and available on the tablet, run onc
 6. Owner controls: verify manual package opening, zero-net packaging reconciliation with reason, and physical stock adjustment as separate actions. Verify Attendant cannot invoke those operations.
 7. Migration and offline: on a synthetic .27 backup/profile only, verify migration report and totals before/after; test Disabled → Basic → Packaged conversions, offline reload, and no retroactive deduction. Do not import or reset the production profile.
 8. Report failures with step, expected/actual result, app version, mode, role, viewport and screenshot/exported synthetic evidence. Automated checks do not substitute for this device session.
+
+## Inventory redesign physical acceptance — .29 candidate (not published)
+
+Do not test this local candidate yet. After a separate DEV publication approval and successful deployment, replace `.29` below with the verified live build identity and run this inventory-only section alongside any other still-open owner acceptance. Do not repeat unaffected prior physical passes.
+
+1. **Compact Inventory page:** On the tablet in landscape, verify heading/action/filters/search/category/sort/presentation controls remain stationary while only the stock list scrolls. Verify no page-level horizontal scroll. Check one phone viewport.
+2. **Basic workflow:** As Owner, add a synthetic liquid product and countable product, set thresholds, replenish, adjust to a physical count and inspect Stock History. As Attendant, confirm clear stock status is visible but product setup, replenishment, adjustments, reconciliation and detailed history are unavailable.
+3. **Packaged workflow:** Configure two package sizes for one synthetic product; receive unopened packages and loose stock; compare total to independently calculated package contents plus loose quantity. Check Collapsed, Expanded and Compact display and per-user preference persistence.
+4. **Package use:** With automatic selection, confirm one eligible synthetic order/stage, verify loose stock first, package opening has no total change, and consumption is a separate movement. With attendant selection enabled, verify prompt occurs only when needed, cancel leaves quantities unchanged, and selecting multiple packages completes once.
+5. **Shortage and retry:** Cause a shortage on one line of a multi-product operation. Verify no partial stock movement, package transfer or completed marker. Replenish, retry once, then verify exactly one consumption per required product.
+6. **Owner inventory controls:** Test manual package opening, zero-net packaging reconciliation with a reason, and physical Stock Adjustment as distinct actions. Verify all before/after quantities in Stock History and confirm Attendant cannot invoke them.
+7. **Migration and offline:** Use a synthetic .27-only profile/backup, verify migration totals/report and Advanced container quantity accounting. Test Disabled → Basic → Packaged conversions, reload offline, and reconnect; verify no retroactive deductions or duplicate movements.
+
+Record application and service-worker cache version, candidate commit, device/Android version, PWA mode, viewport/DPR, role, inventory mode, step result, and screenshot/evidence paths. Never use actual business transactions for acceptance.

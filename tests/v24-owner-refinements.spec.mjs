@@ -107,18 +107,18 @@ test('pinch suppression preserves pinch gesture on images', async ({ page }) => 
 
 test('Basic stock list filters category and fits tablet and phone widths', async ({ page }) => {
   await ready(page);
-  await page.evaluate(() => {
-    state.inventory.mode='basic';
-    state.inventory.products.push(
-      {id:'v24-detergent',name:'Synthetic Tide HE Liquid Detergent',type:'detergent',unit:'mL',packages:[{id:'p1',sizeMl:2600,unopenedCount:1,openedRemainingMl:0}],reorderAlertEnabled:true,reorderAt:500,basicUsagePerLoad:100},
-      {id:'v24-fabcon',name:'Synthetic Downy Softener',type:'fabcon',unit:'mL',packages:[{id:'p2',sizeMl:900,unopenedCount:1,openedRemainingMl:0}],reorderAlertEnabled:true,reorderAt:1000,basicUsagePerLoad:50},
-      {id:'v24-custom',name:'Synthetic Custom Powder',type:'custom',categoryLabel:'Stain care',unit:'g',stockQty:1200,reorderAlertEnabled:false,reorderAt:0}
-    ); save();
-  });
-  await page.reload(); await ready(page); await page.locator('#nav [data-screen="inventory"]').click();
-  await expect(page.locator('[data-v24-product-id="v24-detergent"]')).toBeVisible(); await expect(page.locator('[data-v24-product-id="v24-custom"]')).toBeVisible(); await expect(page.locator('[data-v24-product-id="v24-fabcon"]')).toContainText('Low at 1000 mL');
-  await page.locator('[data-v24-inv-filter="detergent"]').click(); await expect(page.locator('[data-v24-product-id="v24-detergent"]')).toBeVisible(); await expect(page.locator('[data-v24-product-id="v24-fabcon"]')).toBeHidden();
-  await page.locator('[data-v24-inv-filter="all"]').click(); await page.screenshot({ path:path.join(evidence,'basic-inventory-tablet.png'),fullPage:true });
+  await page.locator('#nav [data-screen="inventory"]').click();
+  await page.locator('[data-ir-add]').click();
+  await page.locator('#irNewName').fill('Synthetic Custom Powder');
+  await page.locator('#irNewCategory').selectOption('custom');
+  await page.locator('#irCustomCategory').fill('Stain care');
+  await page.locator('#irNewUnit').selectOption('g');
+  await page.locator('#irOpeningStock').fill('1200');
+  await page.locator('#irCreate').click();
+  await expect(page.locator('.ir-product').filter({hasText:'Synthetic Custom Powder'})).toBeVisible();
+  await page.locator('#irCategory').selectOption({label:'Stain care'});
+  await expect(page.locator('.ir-product')).toHaveCount(1);
+  await page.screenshot({ path:path.join(evidence,'basic-inventory-tablet.png'),fullPage:true });
   await page.setViewportSize({width:390,height:844});
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
   await page.screenshot({path:path.join(evidence,'basic-inventory-phone.png'),fullPage:true});

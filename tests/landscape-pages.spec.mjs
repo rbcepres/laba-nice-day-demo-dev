@@ -121,19 +121,14 @@ test('enabled screens adapt to landscape, portrait and phone without horizontal 
         }
       }
       if (screen === 'inventory') {
-        await page.locator('[data-invtab="stock"]').click();
-        await expect(page.locator('#invStockPanel')).toBeVisible();
-        const inventoryMode = await page.evaluate(() => state.inventory.mode || 'advanced');
-        const tabs = inventoryMode === 'basic' ? ['stock', 'movements'] : ['stock', 'containers', 'movements'];
-        if (inventoryMode === 'basic') await expect(page.locator('[data-invtab="containers"]')).toBeHidden();
-        for (const tab of tabs) {
-          await page.locator(`[data-invtab="${tab}"]`).click();
-          const panel = page.locator(`#inv${tab[0].toUpperCase()}${tab.slice(1)}Panel`);
-          await expect(panel).toBeVisible();
-          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
-        }
+        await expect(page.locator('#inventoryRedesignRoot')).toBeVisible();
+        await expect(page.locator('.ir-list-scroll')).toBeVisible();
+        await page.locator('[data-ir-page="history"]').click();
+        await expect(page.locator('.ir-history-list')).toBeVisible();
+        await page.locator('[data-ir-page="stock"]').click();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
         if (viewport.name === 'landscape-1280x800') {
-          await page.locator('[data-invtab="stock"]').click();
+          await expect(page.locator('#inventoryRedesignRoot')).toBeVisible();
           await page.screenshot({ path: path.join(screenshotDir, `inventory-${viewport.name}.png`) });
         }
       }
