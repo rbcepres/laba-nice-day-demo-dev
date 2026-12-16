@@ -4,6 +4,10 @@
 
 Active DEV checkout: `/Users/rcepres/LND/laba-nice-day-demo-dev`, branch `feature/stable-v16.5.12-m1-m3`. Local unpublished .27 extends .26. DEV .25 remains the latest owner-accepted physical candidate; Stable v16.5.11 remains unchanged, with physical production acceptance pending. The owner-approved customer lifecycle and Packaged inventory gates are closed. The consolidated 129/129 browser regression passed using isolated installed Chrome over CDP because direct launches are blocked in the managed sandbox. The detailed latest checkpoint is near the end of this handover.
 
+## Isolated inventory redesign workspace — 2026-12-16
+
+The active redesign is in `/private/tmp/lnd-inventory-redesign`, branch `feature/inventory-redesign-v16.5.12`, branched from published DEV .27 commit `200bb252b9cd86af13fba30723550c5a97726d31`. It is not published. The implementation candidate is `.28`; Stable v16.5.11 and the published DEV checkout remain untouched. Current focused evidence is 27/27 pure-engine tests, 29/29 M4 browser tests, and 15/15 redesign browser tests. The full 150-case Playwright regression against .28 remains pending. Details and the machine-assignment/retry corrections are recorded in `DEVELOPMENT_STATUS.md`, `ACCEPTANCE.md`, and `INVENTORY_ARCHITECTURE.md`.
+
 ## Current checkpoint — DEV .25 accepted; Stable .11 promotion prepared — 2026-12-16
 
 Active DEV workspace: `/Users/rcepres/LND/laba-nice-day-demo-dev`, branch `feature/stable-v16.5.11-m1-m3`. Owner-approved DEV tree `2b4d244eda9079bf4ebc910f88bbb409a33f0f72` is published to DEV `main`; Pages workflow `49691340726` succeeded and live app/cache match .25. Owner confirms the consolidated focused .24/.25 physical acceptance passed.
@@ -196,3 +200,12 @@ A real UI integration gap was corrected: stock status in New Order was not refre
 No physical device acceptance is inferred. DEV publication requires separate approval; no Stable modification/deployment, Printer Bridge work, online infrastructure work or GuestPix access occurred. LND Classic remains actively refined until shop adoption and the additional owner-approved 1–2-week feedback period; LND Online implementation is gated on final Classic baseline approval.
 
 The owner superseded the initial request to publish `398047f92e89f8c8a7d70327ff081b236a9b0075`, which is a documentation checkpoint with .25 markers. A new release commit is being created from the already-tested .27 source tree. The consolidated one-worker run passed 129/129 (zero skipped/flaky/unexpected); see `DEVELOPMENT_STATUS.md` for evidence. .25 remains the deployed rollback target until Pages verification succeeds. The installed-Chrome/CDP test fixture and safe task-owned cleanup procedure are documented in `AGENTS.md`.
+# Active inventory redesign checkpoint — 2026-12-16
+
+Worktree: `/private/tmp/lnd-inventory-redesign` on `feature/inventory-redesign-v16.5.12`, branched from published DEV .27 commit `200bb252b9cd86af13fba30723550c5a97726d31`. Keep this isolated worktree for redesign. Do not modify the Stable checkout or published DEV .27 checkout. No redesign publication is authorized yet. Stable remains v16.5.11. The owner has not accepted physical .27 features outside prior explicit evidence.
+
+Latest owner direction supersedes old inventory documents: active modes are Disabled, Basic and Packaged; retire Advanced and containers from active operations. Basic and Packaged use one engine. See `DECISIONS.md` and `INVENTORY_ARCHITECTURE.md` for the approved accounting, migration and UI reference. No v17, authentication or online infrastructure work is in scope.
+
+Implementation checkpoint: `inventory-engine.js` pure accounting core and `inventory-redesign.js` Classic adapter/UI are in progress. 20/20 Node engine tests and 7/7 focused Playwright browser checks pass. The initial browser fixture required unsandboxed local bind permission for port 4174; once granted, installed Chrome worked. A one-time run of the old 23-test inventory suite is not valid redesign acceptance because it asserts Advanced/container UI and old data shape; it exposed a legacy renderer DOM dependency, since patched with a hidden compatibility shell. Test reconciliation remains required. No full regression or physical tests are claimed.
+
+No new stack or server. App state stays in `localStorage['lndPublicDemo']`; the candidate adds versioned `inventoryCore` while preserving `inventoryLegacyBackup`. Migration uses verified old formulas and should fail closed when ambiguous. Test only with synthetic records and preserve browser backups for any physical migration evaluation.

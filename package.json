@@ -1,10 +1,12 @@
 {
   "name": "laba-nice-day-demo",
   "private": true,
-  "version": "16.5.12-dev.2.2.27",
+  "version": "16.5.12-dev.2.2.28",
   "scripts": {
     "test": "playwright test --config=playwright.config.mjs",
-    "test:tablet-ux": "playwright test --config=playwright.config.mjs"
+    "test:tablet-ux": "playwright test --config=playwright.config.mjs",
+    "test:inventory-engine": "node --test tests/inventory-engine.test.mjs",
+    "test:all": "npm run test:inventory-engine && npm test"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"

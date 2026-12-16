@@ -1,11 +1,11 @@
-/* LND v16.5.12 DEV .27 — customer lifecycle and packaged inventory controls */
+/* LND v16.5.12 DEV .28 — customer lifecycle and packaged inventory controls */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const owner = () => ['owner', 'sysadmin'].includes(window.currentUser?.()?.role);
-  const VERSION = 'v16.5.12-dev.2.2.27';
+  const VERSION = 'v16.5.12-dev.2.2.28';
   window.__lndCandidateVersion = VERSION;
   const originalHeader = window.updateHeader;
   if (typeof originalHeader === 'function') window.updateHeader = function (...args) {

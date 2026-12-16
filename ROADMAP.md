@@ -1,8 +1,20 @@
 # LND Roadmap
 
+## v16.5.12 inventory redesign checkpoint — 2026-12-16
+
+Owner-approved current scope is I1–I8 in `INVENTORY_ARCHITECTURE.md`. Work is isolated on `feature/inventory-redesign-v16.5.12` in `/private/tmp/lnd-inventory-redesign`, based exactly on published DEV .27 commit `200bb252b9cd86af13fba30723550c5a97726d31`. No Stable or DEV publication has occurred. Stable v16.5.11 and the published DEV checkout remain unchanged. The old Advanced active mode and its container workflows are being retired; I1 audit is complete and I2 is in progress.
+
+Active AI-assisted estimate after I1: approximately 57–89 hours remaining across I2–I8, to be refined after the engine/UI migration integrations settle. Physical owner acceptance is separate (approximately 2–4 active owner hours, excluding scheduling/wait). Estimates exclude owner wait. Current fresh evidence: 20/20 standalone Node inventory-engine tests and 7/7 focused Playwright inventory integration checks passed after fixing three observed integration defects. The legacy 23-test inventory suite was run once; it contains stale Advanced/container/UI assertions and exposed a real compatibility-render exception, now addressed with an isolated hidden compatibility shell. Reconcile/rewrite those tests against the new design before consolidated regression; do not count the 129/129 .27 suite as current candidate acceptance.
+
+Next: expand independent accounting and UI integration coverage; resolve remaining engine integration items; replace only tests made obsolete by the approved retirement of Advanced/container workflows while retaining all unrelated baseline tests. No publication is authorized.
+
 ## Current development status — 2026-12-16
 
 Owner approved both v16.5.12 decision gates and authorized M1–M8 implementation. Local .27 remains unpublished. The isolated installed-Chrome CDP fixture completed the consolidated 129/129 one-worker regression on 2026-12-16. Stable v16.5.11 remains unchanged; DEV publication still requires owner approval.
+
+### Inventory redesign revision — .28 in progress
+
+Owner superseded the earlier four-mode/Advanced-preservation direction: active modes are now Disabled, Basic and Packaged, with Packaged extending Basic. The redesign branch is isolated from Stable and published DEV .27. Focused verification is green (27 pure engine, 25 M4 browser and 15 redesign browser checks). Candidate .28 is not yet consolidated or published. The legacy assigned-machine deduction hook was removed from the active integration path after focused testing found it could duplicate or bypass canonical inventory movements. Remaining I2–I8 work is consolidated baseline regression, any resulting integration fixes, migration/reliability audit, owner physical acceptance and release preparation. No DEV publication approval has been requested.
 
 ## MVP release baseline
 

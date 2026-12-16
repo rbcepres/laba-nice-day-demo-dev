@@ -188,3 +188,21 @@ Device / Android / launch mode / viewport / DPR:
 9 phone adaptation result:
 Failures (step, expected, actual) / evidence paths:
 ```
+# v16.5.12 inventory redesign physical acceptance — not yet ready
+
+No inventory-redesign candidate has been published, and physical acceptance has not started. Do not test this worktree against the shop tablet until a candidate is approved and deployed to DEV. Preserve the existing accepted Stable and DEV installations.
+
+When ready, consolidate physical tests for the new Basic and Packaged inventory workflows: tablet list geometry; owner product creation/replenishment/adjustment; expanded and compact package breakdowns; zero-net package opening; automatic package selection; optional attendant selection; owner packaging reconciliation; role-based attendant/owner controls; Stock History; mode switching and reload/offline persistence. Use only synthetic data. Browser test evidence does not establish physical acceptance.
+
+## Focused inventory redesign acceptance for candidate .28 — pending automation and publication
+
+After .28 is consolidated, approved for DEV and available on the tablet, run once with synthetic products only:
+
+1. Inventory list: on the Infinix tablet in landscape at its normal installed-PWA viewport, verify compact stationary controls, independently scrolling product list, status/category/search filters, product creation visibility, and no page-level horizontal overflow. Check one phone-width layout.
+2. Basic mode: create a synthetic detergent and a countable item, set thresholds/usage, replenish and adjust stock as owner. Verify totals and Stock History. As attendant, verify stock awareness but no configuration/replenishment/adjustment/history access.
+3. Packaged mode: configure two sizes for one detergent; receive whole packages and loose stock; verify shared opened quantity and derived total. Check Collapsed, Expanded and Compact presentations and their per-user persistence.
+4. Consumption: confirm one synthetic order in a no-tracking configuration and one operational consumption stage. Verify loose stock first, zero-net package opening, one consumption movement, and no second deduction on payment, release, print, refresh or repeated action. If attendant package selection is enabled, verify cancel leaves stock unchanged and selection handles multiple packages once.
+5. Shortage and retry: attempt a multi-product operation with one short product. Verify no product or package is partially changed and the operation remains incomplete; replenish then retry once and confirm one complete ledger entry per consumed product.
+6. Owner controls: verify manual package opening, zero-net packaging reconciliation with reason, and physical stock adjustment as separate actions. Verify Attendant cannot invoke those operations.
+7. Migration and offline: on a synthetic .27 backup/profile only, verify migration report and totals before/after; test Disabled → Basic → Packaged conversions, offline reload, and no retroactive deduction. Do not import or reset the production profile.
+8. Report failures with step, expected/actual result, app version, mode, role, viewport and screenshot/exported synthetic evidence. Automated checks do not substitute for this device session.

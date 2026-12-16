@@ -30,3 +30,22 @@ The former customer lifecycle and Packaged inventory approval gates were closed 
 - Do not begin LND Online v17 implementation until the final Classic baseline is owner-approved. Architecture planning/documentation may continue; no online infrastructure provisioning or parallel application development is authorized before that gate.
 - Freeze evidence must cover accepted features/workflows, UI/UX and role permissions, financial/inventory rules, printing, data schema/migration requirements, automated regressions, and owner physical acceptance.
 - Online is expected to preserve the accepted Classic experience while introducing the approved Supabase-based offline-first architecture and online capabilities; this records direction, not infrastructure selection or provisioning approval.
+# Inventory subsystem redesign — owner-approved — 2026-12-16
+
+- Replace the previous Disabled/Basic/Packaged/Advanced direction with Disabled, Basic and Packaged only. Packaged extends Basic; there is one shared inventory engine. Advanced and dispensing-container workflows are retired from active UI and operations.
+- Preserve the existing Classic static HTML/JavaScript/PWA and browser-local persistence. No online backend or framework migration is part of this scope.
+- Use stable product IDs and normalized fixed-point quantities. Packaging belongs to products as optional package definitions; all opened/loose quantity is shared per product. Stock total is derived from loose/opened stock and unopened packages.
+- Migrate Advanced to Packaged only after the exact old balance formula is verified per product. Preserve original data/movements as provenance; container balances become shared loose stock without double counting. Ambiguous/malformed data fails closed with the prior state preserved.
+- Basic→Packaged represents all current Basic stock as loose/unclassified with no invented unopened package counts. Packaged→Basic collapses to one quantity while retaining definitions/history; later Packaged re-entry starts with loose stock, requiring physical reconciliation. Disabled retains data, hides operational controls, disables deduction and has authorized read-only history.
+- Package selection minimizes package count, then excess total, then stable package-ID order. Opening is a zero-net transfer; consumption is separately recorded. Atomic preflight, idempotency and audit movements are required.
+- Owner selected automatic package opening by default; attendant selection is configurable and only prompted when opening is required. Owner packaging reconciliation preserves total stock; actual discrepancies use Stock Adjustment.
+- Attached owner mockup is the approved visual direction, refined by the text requirements in the 2026-12-16 request. Do not surface a mode toggle on the Inventory page.
+
+These decisions supersede earlier project documents that described active Advanced mode, container tabs/actions, or keeping Advanced as a hidden mode. Historical records remain intact as project history.
+## Owner-approved inventory redesign superseding prior mode decision — 2026-12-16
+
+- Decision: Active modes are Disabled, Basic, and Packaged. Packaged is an extension of Basic. Advanced inventory is retired from active workflows; no hidden operational Advanced mode or container workflows are retained.
+- Decision: One shared engine owns stock configuration, balances, movement ledger, consumption planning, package selection, reconciliation and persistence. Basic products may have one loose balance; Packaged products may add optional package definitions, integer unopened counts and one shared loose/opened quantity.
+- Decision: Existing .27 installations with a missing mode historically used Advanced; migrate those balances into Packaged after reconciliation. Fresh installs use Basic. Conversion between Basic/Packaged preserves total quantity and does not restore stale package counts. Disabled preserves records and prevents new deductions.
+- Decision: On a washer assignment, inventory deduction must be executed only by the new engine. Legacy UI wrappers must not mutate stock independently.
+- Evidence: Owner requirements in the inventory subsystem redesign request; implementation and current focused evidence are in `INVENTORY_ARCHITECTURE.md` and `ACCEPTANCE.md`. Candidate .28 is not published; full regression remains pending.
