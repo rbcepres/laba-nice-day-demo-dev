@@ -13,7 +13,7 @@ async function owner(page) {
 }
 async function enablePackaged(page) {
   await page.locator('#nav [data-screen="servicesAdmin"]').click();
-  await page.locator('[data-settings-tab="system"]').click();
+  await page.locator('[data-settings-tab="inventory"]').click();
   await page.locator('#inventoryModeSelect').selectOption('packaged');
   await expect(page.locator('#inventoryModeSelect')).toHaveValue('packaged');
 }

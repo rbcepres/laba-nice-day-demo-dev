@@ -20,7 +20,7 @@ async function owner(page,width=1097,height=634){
 
 async function mode(page,value){
   await page.locator('#nav [data-screen="servicesAdmin"]').click();
-  await page.locator('[data-settings-tab="system"]').click();
+  await page.locator('[data-settings-tab="inventory"]').click();
   await page.locator('#inventoryModeSelect').selectOption(value);
   await expect.poll(()=>page.evaluate(()=>state.inventoryCore.mode)).toBe(value);
   await expect.poll(()=>page.locator('#toast').evaluate(el=>el.classList.contains('show'))).toBe(false);

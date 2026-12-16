@@ -142,7 +142,7 @@ test('landscape Settings categories form a readable vertical rail beside content
   await ready(page);
   await page.locator('#nav [data-screen="servicesAdmin"]').click();
   const categories=page.locator('#settingsTabs .settings-tab:visible');
-  await expect(categories).toHaveCount(8);
+  await expect(categories).toHaveCount(9);
   const geo=await page.evaluate(()=>{
     const tabs=[...document.querySelectorAll('#settingsTabs .settings-tab')].filter(x=>getComputedStyle(x).display!=='none');
     const boxes=tabs.map(x=>x.getBoundingClientRect());

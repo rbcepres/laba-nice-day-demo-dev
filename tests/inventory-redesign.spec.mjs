@@ -48,7 +48,7 @@ test('product creation persists immediately and respects active filters by retur
 test('Packaged mode uses optional per-product packages with shared opened stock and three persisted presentations',async({page})=>{
   await owner(page);
   await page.locator('#nav [data-screen="servicesAdmin"]').click();
-  await page.locator('[data-settings-tab="system"]').click();
+  await page.locator('[data-settings-tab="inventory"]').click();
   await page.locator('#inventoryModeSelect').selectOption('packaged');
   const productId=await page.evaluate(()=>state.inventoryCore.products.find(p=>p.id==='det-default').id);
   const setup=await page.evaluate(pid=>{const e=window.lndInventoryEngineV2.engine();let r=e.definePackage({operationId:'spec:pkg1',actor:'Owner',reason:'synthetic'},pid,{id:'spec-p500',label:'500 mL pouch',size:500});if(!r.ok)return r;const target=e.total(pid),remainder=target-2500;if(remainder<0)return{ok:false,code:'test fixture insufficient'};r=e.reconcilePackaging({operationId:'spec:reconcile',actor:'Owner',reason:'synthetic'},pid,{looseQuantity:remainder,packageCounts:{'ariel-36l':0,'spec-p500':5}});return r;},productId);
@@ -187,7 +187,7 @@ test('new stock item opening balance is immediately listed and duplicate normali
 });
 
 test('Packaged mode adds optional package sizes without altering existing stock and receives integer packages',async({page})=>{
-  await owner(page);await page.locator('#nav [data-screen="servicesAdmin"]').click();await page.locator('[data-settings-tab="system"]').click();await page.locator('#inventoryModeSelect').selectOption('packaged');
+  await owner(page);await page.locator('#nav [data-screen="servicesAdmin"]').click();await page.locator('[data-settings-tab="inventory"]').click();await page.locator('#inventoryModeSelect').selectOption('packaged');
   const id='det-default',before=await page.evaluate(pid=>window.lndInventoryEngineV2.engine().totalTicks(pid),id);
   await page.locator('#nav [data-screen="inventory"]').click();await page.locator(`[data-ir-actions="${id}"]`).click();await page.getByRole('button',{name:'Package definitions'}).click();
   await page.locator('#irPackageLabel').fill('Synthetic 500 mL bottle');await page.locator('#irPackageSize').fill('500');await page.locator('#irPackageSave').click();
