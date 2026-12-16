@@ -25,6 +25,50 @@ test('quantities use exact fixed-point ticks and reject unsupported precision', 
   assert.equal(ticks(Infinity), null);
 });
 
+test('stock reset is atomic, reasoned, idempotent and preserves products, packages and prior history',()=>{
+  const {engine,add}=fixture();add('det');define(engine,'det','p500',500);
+  engine.replenish({operationId:'reset:seed',actor:'Owner',reason:'synthetic stock' },'det',{looseQuantity:125,packageCounts:{p500:2}});
+  const before=engine.snapshot(),totalBefore=engine.totalTicks('det');
+  const reset=engine.resetStockQuantities({operationId:'reset:stock',actor:'Owner',reason:'Prepare shop stock'});
+  assert.equal(reset.ok,true);assert.equal(engine.totalTicks('det'),0);
+  const after=engine.snapshot();
+  assert.deepEqual(after.products,before.products);assert.deepEqual(after.packageDefinitions,before.packageDefinitions);
+  assert.equal(after.movements.length,before.movements.length+1);assert.equal(after.movements.at(-1).kind,'stock_quantities_reset');
+  assert.equal(after.movements.at(-1).beforeTotalTicks,totalBefore);assert.equal(after.movements.at(-1).afterTotalTicks,0);
+  assert.equal(engine.resetStockQuantities({operationId:'reset:stock',actor:'Owner',reason:'Prepare shop stock'}).duplicate,true);
+  assert.deepEqual(engine.snapshot(),after);
+});
+
+test('configuration reset archives rather than deletes, clears balances and pauses automatic deductions until active mapping setup',()=>{
+  const {engine,add}=fixture();add('det');define(engine,'det','p500',500);
+  engine.replenish({operationId:'reset-config:seed',reason:'synthetic stock'},'det',{looseQuantity:80,packageCounts:{p500:1}});
+  const prior=engine.snapshot();
+  const result=engine.resetInventoryConfiguration({operationId:'reset-config:run',actor:'Owner',reason:'Prepare inventory catalogue'});
+  assert.equal(result.ok,true);assert.deepEqual(result.archivedProductIds,['det']);
+  const after=engine.snapshot();
+  assert.equal(after.products.length,prior.products.length);assert.equal(after.products[0].active,false);assert.equal(after.products[0].archived,true);
+  assert.equal(after.packageDefinitions.length,prior.packageDefinitions.length);assert.equal(after.packageDefinitions[0].active,false);
+  assert.equal(engine.totalTicks('det'),0);assert.equal(after.movements.length,prior.movements.length+1);
+  assert.equal(after.operations['reset-config:seed'].operationId,'reset-config:seed');
+  assert.equal(after.automaticDeduction,false);assert.equal(after.configurationNeedsSetup,true);
+  assert.equal(engine.configure({operationId:'reset-config:premature-enable'},{automaticDeduction:true}).code,'INVENTORY_SETUP_REQUIRED');
+  assert.equal(engine.completeConfiguration({operationId:'reset-config:bad-setup'},{detergent:'missing'}).code,'ACTIVE_MAPPING_REQUIRED');
+  assert.equal(engine.addProduct({operationId:'reset-config:new-product'},{id:'new-det',name:'New detergent',category:'Detergent',baseUnit:'mL'}).ok,true);
+  assert.equal(engine.completeConfiguration({operationId:'reset-config:setup'},{detergent:'new-det'}).ok,true);
+  assert.equal(engine.configure({operationId:'reset-config:enable'},{automaticDeduction:true}).ok,true);
+});
+
+test('reset operations enforce owner authorization and persistence failure keeps the old inventory intact',()=>{
+  const denied=fixture({authorize:action=>action!=='inventory.resetStock'});denied.add('det');
+  const beforeDenied=denied.engine.snapshot();
+  assert.equal(denied.engine.resetStockQuantities({operationId:'denied-reset',actor:'Attendant',reason:'synthetic'}).code,'UNAUTHORIZED');
+  assert.deepEqual(denied.engine.snapshot(),beforeDenied);
+  const failed=fixture({persist:()=>{throw new Error('quota')}});failed.add('det');
+  const beforeFailed=failed.engine.snapshot();
+  assert.equal(failed.engine.resetInventoryConfiguration({operationId:'failed-reset',actor:'Owner',reason:'synthetic'}).code,'PERSIST_FAILED');
+  assert.deepEqual(failed.engine.snapshot(),beforeFailed);
+});
+
 test('automatic selection minimizes package count, then excess, then stable package ID', () => {
   const one = selectPackages([
     { id: 'small', sizeTicks: ticks(500), count: 8 },

@@ -5,6 +5,7 @@
   if (!E || typeof state === 'undefined' || !state?.inventory) return;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const owner = () => ['owner','sysadmin','manager'].includes(window.currentUser?.()?.role);
+  const canResetInventory = () => ['owner','sysadmin'].includes(window.currentUser?.()?.role) && permission('inventory.reset');
   const actor = () => window.currentUserName?.() || 'Unknown';
   const unitName = unit => ({mL:'mL',g:'g',pc:'pcs',serving:'servings'}[unit] || unit);
   const fmt = (ticks, unit) => {
@@ -65,8 +66,31 @@
       if (!persisted || JSON.stringify(persisted.inventoryCore) !== JSON.stringify(engineData)) {
         throw new Error('Inventory changed in another tab. Reload before retrying this stock action.');
       }
+      if (record.action === 'inventory.resetConfiguration') {
+        const clearing = new Set(record.result?.archivedProductIds || []);
+        for (const transaction of state.transactions || []) for (const load of transaction.loads || []) {
+          if (['applied','skipped'].includes(load.inventoryDeduction?.status)) continue;
+          const references = [...(load.inventoryPlan || []).map(line=>line.productId), ...Object.values(load.consumables || {})].filter(value=>value && !['customer','shop'].includes(String(value)));
+          if (references.some(productId=>clearing.has(String(productId)))) throw new Error(`Reset blocked: active order #${transaction.id} still depends on an inventory item being archived. Complete, cancel or amend that order first.`);
+        }
+      }
+      if (record.action === 'inventory.resetConfiguration') {
+        const cleared = new Set(record.result?.productIds || []);
+        state.inventory = state.inventory || {};
+        state.inventory.defaults = state.inventory.defaults || {};
+        for (const key of ['detergent','fabcon']) if (cleared.has(String(state.inventory.defaults[key] || ''))) state.inventory.defaults[key] = '';
+      }
       state.inventoryCore = candidate;
       state.inventory = legacyProjection(candidate, state.inventory);
+      if (record.action === 'inventory.resetStock' || record.action === 'inventory.resetConfiguration') {
+        state.audit = state.audit || [];
+        const configuration = record.action === 'inventory.resetConfiguration';
+        state.audit.push({ts:record.timestamp,actor:record.actor,action:configuration?'INVENTORY_CONFIGURATION_RESET':'INVENTORY_STOCK_QUANTITIES_RESET',entityType:'inventory',entityId:record.operationId,description:configuration?`Inventory configuration reset · ${record.result?.archivedProductCount||0} products archived · ${record.result?.packageDefinitionCount||0} package definitions deactivated`:`Inventory quantities reset · ${record.result?.changedProductCount||0} products with stock cleared`,reason:record.reason});
+      }
+      if (record.action === 'inventory.setupComplete') {
+        state.audit = state.audit || [];
+        state.audit.push({ts:record.timestamp,actor:record.actor,action:'INVENTORY_CONFIGURATION_REACTIVATED',entityType:'inventory',entityId:record.operationId,description:`Inventory setup completed · ${record.result?.configuredMappings||0} active default mapping(s) configured`,reason:record.reason});
+      }
       if (consumptionContext?.load && record.action === 'inventory.consume') {
         const result = record.result || {};
         if (result.status === 'applied' || result.status === 'skipped') {
@@ -135,7 +159,7 @@
     return {...old,mode:model.mode,automaticDeduction:model.automaticDeduction,products,containers:[],basicCategories:[...new Set(products.map(p=>p.categoryLabel).filter(Boolean))]};
   }
   if (engineData) engine = E.createEngine(engineData, {
-    authorize: action => action === 'inventory.consume' || owner() || permission(action),
+    authorize: action => action === 'inventory.consume' || (action === 'inventory.resetStock' || action === 'inventory.resetConfiguration' ? ['owner','sysadmin'].includes(window.currentUser?.()?.role) : owner() || permission(action)),
     persist: persistCandidate
   });
   const id = prefix => `${prefix}:${crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
@@ -236,7 +260,73 @@
   function openPackageDialog(p){const defs=engine.snapshot().packageDefinitions.filter(d=>d.productId===p.id&&d.active!==false);simpleDialog(`Open packages · ${p.name}`,defs.map(d=>`<label>${esc(d.label)} available ${engine.snapshot().balances[p.id].unopenedCounts[d.id]||0}<input data-open-count="${esc(d.id)}" type="number" min="0" step="1" value="0"></label>`).join('')+'<label>Reason<input id="irOpenReason" value="Manual package opening"></label>',()=>{const selections={};document.querySelectorAll('[data-open-count]').forEach(x=>selections[x.dataset.openCount]=Number(x.value)||0);const r=engine.openPackages(op('package-open',document.querySelector('#irOpenReason').value),p.id,selections);if(resultToast(r,'Package contents transferred to shared opened stock'))renderInventory();});}
   function reconcileDialog(p){const balance=engine.snapshot().balances[p.id],defs=engine.snapshot().packageDefinitions.filter(d=>d.productId===p.id&&d.active!==false);simpleDialog(`Reconcile packaging · ${p.name}`,`<p>Total stock remains ${fmt(engine.totalTicks(p.id),p.baseUnit)}. This only changes physical packaging distribution.</p><label>Shared opened / loose quantity<input id="irReconLoose" type="number" min="0" step="0.001" value="${E.fromTicks(balance.looseTicks)}"></label>${defs.map(d=>`<label>${esc(d.label)} unopened<input data-recon-count="${esc(d.id)}" type="number" min="0" step="1" value="${balance.unopenedCounts[d.id]||0}"></label>`).join('')}<label>Reason *<input id="irReconReason" required></label>`,()=>{const packageCounts={};document.querySelectorAll('[data-recon-count]').forEach(x=>packageCounts[x.dataset.reconCount]=Number(x.value));const r=engine.reconcilePackaging(op('reconcile',document.querySelector('#irReconReason').value),p.id,{looseQuantity:Number(document.querySelector('#irReconLoose').value),packageCounts});if(resultToast(r,'Packaging reconciled; total unchanged'))renderInventory();});}
   function packageDialog(p){const defs=engine.snapshot().packageDefinitions.filter(d=>d.productId===p.id);const html=`<h2>Package sizes · ${esc(p.name)}</h2><p>Package definitions do not change current stock. Existing sizes and movement history are retained.</p><div class="ir-package-definitions">${defs.map(d=>`<div>${esc(d.label)} · ${fmt(d.sizeTicks,p.baseUnit)}${d.active===false?' · archived':''}</div>`).join('')||'<p>No package sizes defined.</p>'}</div><label>Package label<input id="irPackageLabel" maxlength="60" placeholder="e.g. 500 mL bottle"></label><label>Package quantity (${unitName(p.baseUnit)})<input id="irPackageSize" type="number" min="0.001" step="0.001"></label><div class="actions"><button class="primary" id="irPackageSave">Add size</button><button class="secondary" id="irCancel">Close</button></div>`;window.openModal(html);setTimeout(()=>{document.querySelector('#irPackageSave').onclick=()=>{const label=document.querySelector('#irPackageLabel').value.trim(),size=Number(document.querySelector('#irPackageSize').value);if(!label||!(size>0))return window.toast?.('Enter a label and positive package quantity');const id=`package-${crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`}`,r=engine.definePackage(op('package-configure','Package definition added'),p.id,{id,label,size});if(resultToast(r,'Package size added')){window.closeModal(true);renderInventory();}};document.querySelector('#irCancel').onclick=()=>window.closeModal(false);},0);}
-  function settingsRender(){const select=document.getElementById('inventoryModeSelect'),auto=document.getElementById('inventoryAutoDeduct'),help=document.getElementById('inventoryModeHelp'),card=document.getElementById('inventoryModeSettings'),hist=document.getElementById('disabledInventoryHistory');if(!select||!engine)return;card.hidden=!permission('inventory.configure');select.value=engine.snapshot().mode;auto.checked=engine.snapshot().automaticDeduction;auto.disabled=!permission('inventory.configure')||select.value==='disabled';if(help)help.textContent=select.value==='disabled'?'Inventory is disabled. Data and Stock History are preserved read-only.':'Inventory mode is independent of order and machine tracking settings.';ensurePolicyControl();select.onchange=()=>{if(!permission('inventory.configure'))return;const r=engine.setMode(op('mode-change'),select.value);if(!resultToast(r,'Inventory mode updated'))select.value=engine.snapshot().mode;applyInventoryModeVisibility();renderInventory();settingsRender();};auto.onchange=()=>{if(!permission('inventory.configure'))return;const r=engine.configure(op('deduction-policy'),{automaticDeduction:auto.checked});if(!resultToast(r,'Automatic deduction setting saved'))auto.checked=engine.snapshot().automaticDeduction;renderInventory();};if(hist){hist.hidden=select.value!=='disabled';if(!hist.hidden)hist.innerHTML=`<h4>Inventory records (read only)</h4>${engine.snapshot().products.map(p=>`<div class="cartrow"><span>${esc(p.name)}</span><b>${fmt(engine.totalTicks(p.id),p.baseUnit)}</b></div>`).join('')}<h4 class="section">Stock History</h4>${renderHistory(engine.snapshot())}<p class="inv-sub">No stock, package, or movement changes are allowed while inventory is disabled.</p>`;}}
+  function ensureMaintenanceSettings(){
+    const tabs=document.getElementById('settingsTabs'),systemTab=tabs?.querySelector('[data-settings-tab="system"]'),systemPanel=document.querySelector('[data-settings-panel="system"]');
+    if(!tabs||!systemPanel)return;
+    if(!tabs.querySelector('[data-settings-tab="inventory"]')){const tab=document.createElement('button');tab.className='settings-tab';tab.dataset.settingsTab='inventory';tab.setAttribute('role','tab');tab.textContent='Inventory';tabs.insertBefore(tab,systemTab||null);}
+    let panel=document.querySelector('[data-settings-panel="inventory"]');
+    if(!panel){panel=document.createElement('div');panel.className='settings-panel';panel.dataset.settingsPanel='inventory';systemPanel.after(panel);}
+    const modeCard=document.getElementById('inventoryModeSettings');if(modeCard&&modeCard.parentElement!==panel)panel.prepend(modeCard);
+    let resetCard=document.getElementById('inventoryMaintenanceActions');
+    if(!resetCard){resetCard=document.createElement('div');resetCard.id='inventoryMaintenanceActions';resetCard.className='card section';resetCard.innerHTML='<h3>Inventory maintenance</h3><p class="section-desc">Use these owner-only actions when preparing a clean inventory for shop operations. Download and verify a full backup saved off this device before continuing.</p><div class="notice" id="inventoryResetSetupNotice" role="status" hidden></div><div class="actions"><button class="secondary" id="resetInventoryStock">Reset Stock Quantities</button><button class="secondary danger" id="resetInventoryConfiguration">Reset Inventory Configuration</button></div><p class="section-desc">Stock reset keeps products and settings, but sets all balances and package counts to zero. Configuration reset archives active products and package definitions, clears matching defaults, and pauses automatic deductions. Orders, payments, customers, service pricing and unrelated settings are preserved.</p>';
+      panel.append(resetCard);
+      document.getElementById('resetInventoryStock').onclick=()=>resetInventory('stock');
+      document.getElementById('resetInventoryConfiguration').onclick=()=>resetInventory('configuration');
+    }
+    if(typeof window.initSettingsTabs==='function')window.initSettingsTabs();
+  }
+  function resetInventoryBackup(){
+    const stamp=new Date().toISOString();
+    window.audit?.('INVENTORY_RESET_BACKUP_EXPORTED','inventory','inventory',`Full application backup exported before inventory reset · ${stamp}`);
+    if(typeof save==='function')save();else localStorage.setItem('lndPublicDemo',JSON.stringify(state));
+    const payload={app:'Laba Nice Day Demo',appVersion:'16.5.12-dev.2.2.31',schemaVersion:state.schemaVersion||1,exportedAt:stamp,data:structuredClone(state)};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=`laba-nice-day-pre-inventory-reset-${stamp.replace(/[:.]/g,'-')}.json`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  async function resetInventory(kind){
+    if(!canResetInventory())return window.toast?.('Owner or System Administrator access is required');
+    if(!engine)return window.toast?.('Inventory is unavailable');
+    if(kind==='configuration'&&typeof cart!=='undefined'&&Object.values(cart||{}).some(quantity=>Number(quantity)>0))return window.toast?.('Finish or clear the current New Order draft before resetting inventory configuration');
+    const config=kind==='configuration',snap=engine.snapshot(),active=snap.products.filter(product=>product.active!==false&&!product.archived),packages=snap.packageDefinitions.filter(definition=>definition.active!==false);
+    if(config){const clearing=new Set(active.map(product=>product.id));for(const transaction of state.transactions||[])for(const load of transaction.loads||[]){if(['applied','skipped'].includes(load.inventoryDeduction?.status))continue;const references=[...(load.inventoryPlan||[]).map(line=>line.productId),...Object.values(load.consumables||{})].filter(value=>value&&!['customer','shop'].includes(String(value)));if(references.some(productId=>clearing.has(String(productId))))return window.toast?.(`Complete, cancel or amend active order #${transaction.id} before resetting its inventory configuration`);}}
+    const phrase=config?'RESET INVENTORY CONFIGURATION':'RESET STOCK QUANTITIES',title=config?'Reset Inventory Configuration':'Reset Stock Quantities';
+    const confirmation=window.openModal(`<div class="instruction-kicker">OWNER INVENTORY MAINTENANCE</div><h2>${title}?</h2><p>${config?`This will archive ${active.length} active products and deactivate ${packages.length} package definitions while retaining stock history and historical references.`:'This will set all product balances and unopened package counts to zero while keeping products, settings and history.'}</p><p>Orders, payments, customers, service prices and unrelated settings are preserved. Create a full JSON backup and verify it is saved off this device before confirming.</p><div class="actions"><button class="secondary" id="irResetDownload">Download full JSON backup</button><span id="irResetBackupDone" role="status" hidden>Backup downloaded</span></div><label class="setting-switch"><span><b>Off-device backup verified</b><small>Confirm that you saved the downloaded backup somewhere outside this device.</small></span><input id="irResetBackupAck" type="checkbox" disabled></label><div class="field"><label for="irResetReason">Reason *</label><textarea id="irResetReason" rows="2" placeholder="e.g. Preparing inventory for shop opening"></textarea></div><div class="field"><label for="irResetPhrase">Type ${esc(phrase)} to confirm</label><input id="irResetPhrase" autocomplete="off"></div><div class="actions"><button class="primary danger" id="irResetConfirm" disabled>Confirm reset</button><button class="secondary" id="irResetCancel">Cancel</button></div>`);
+    setTimeout(()=>{
+      const download=document.getElementById('irResetDownload'),ack=document.getElementById('irResetBackupAck'),reason=document.getElementById('irResetReason'),typed=document.getElementById('irResetPhrase'),confirm=document.getElementById('irResetConfirm');let backedUp=false;
+      const refresh=()=>{confirm.disabled=!(backedUp&&ack.checked&&reason.value.trim()&&typed.value===phrase)};
+      download.onclick=()=>{try{resetInventoryBackup();backedUp=true;ack.disabled=false;document.getElementById('irResetBackupDone').hidden=false;refresh()}catch(error){window.toast?.(`Backup could not be created: ${error.message}`)}};
+      [ack,reason,typed].forEach(element=>element.addEventListener('input',refresh));ack.addEventListener('change',refresh);
+      confirm.onclick=()=>{if(confirm.disabled)return;window.closeModal({reason:reason.value.trim(),backupAcknowledged:ack.checked,phrase:typed.value})};
+      document.getElementById('irResetCancel').onclick=()=>window.closeModal(null);
+    },0);
+    const answer=await confirmation;if(!answer)return;
+    if(!canResetInventory()||!answer.backupAcknowledged||answer.phrase!==phrase||!answer.reason)return window.toast?.('Inventory reset confirmation is incomplete');
+    const operation=op(config?'inventory-reset-configuration':'inventory-reset-stock',answer.reason);
+    operation.action=config?'inventory.resetConfiguration':'inventory.resetStock';
+    const result=config?engine.resetInventoryConfiguration(operation):engine.resetStockQuantities(operation);
+    if(resultToast(result,config?'Inventory configuration archived safely; automatic deductions are paused':'Stock quantities reset; product settings and history remain')){applyInventoryModeVisibility();renderInventory();settingsRender();}
+  }
+  function settingsRender(){const select=document.getElementById('inventoryModeSelect'),auto=document.getElementById('inventoryAutoDeduct'),help=document.getElementById('inventoryModeHelp'),card=document.getElementById('inventoryModeSettings'),hist=document.getElementById('disabledInventoryHistory');if(!select||!engine)return;ensureMaintenanceSettings();card.hidden=!permission('inventory.configure');select.value=engine.snapshot().mode;auto.checked=engine.snapshot().automaticDeduction;auto.disabled=!permission('inventory.configure')||select.value==='disabled'||engine.snapshot().configurationNeedsSetup===true;if(help)help.textContent=engine.snapshot().configurationNeedsSetup?'Inventory setup is incomplete. Add products and choose active detergent or fabcon defaults in Settings → Services before automatic deductions can be re-enabled.':select.value==='disabled'?'Inventory is disabled. Data and Stock History are preserved read-only.':'Inventory mode is independent of order and machine tracking settings.';const setupNotice=document.getElementById('inventoryResetSetupNotice');if(setupNotice){setupNotice.hidden=!engine.snapshot().configurationNeedsSetup;setupNotice.textContent='Automatic deductions are paused. Add products, select at least one active default in Settings → Services, then enable automatic deductions here.'}const resetStock=document.getElementById('resetInventoryStock'),resetConfig=document.getElementById('resetInventoryConfiguration');if(resetStock)resetStock.hidden=!canResetInventory();if(resetConfig)resetConfig.hidden=!canResetInventory();ensurePolicyControl();select.onchange=()=>{if(!permission('inventory.configure'))return;const r=engine.setMode(op('mode-change'),select.value);if(!resultToast(r,'Inventory mode updated'))select.value=engine.snapshot().mode;applyInventoryModeVisibility();renderInventory();settingsRender();};auto.onchange=()=>{if(!permission('inventory.configure'))return;const r=engine.configure(op('deduction-policy'),{automaticDeduction:auto.checked});if(!resultToast(r,'Automatic deduction setting saved'))auto.checked=engine.snapshot().automaticDeduction;settingsRender();renderInventory();};if(hist){hist.hidden=select.value!=='disabled';if(!hist.hidden)hist.innerHTML=`<h4>Inventory records (read only)</h4>${engine.snapshot().products.map(p=>`<div class="cartrow"><span>${esc(p.name)}</span><b>${fmt(engine.totalTicks(p.id),p.baseUnit)}</b></div>`).join('')}<h4 class="section">Stock History</h4>${renderHistory(engine.snapshot())}<p class="inv-sub">No stock, package, or movement changes are allowed while inventory is disabled.</p>`;}}
+  const originalSupplySettingsRender=window.renderSupplyConfig;
+  if(typeof originalSupplySettingsRender==='function')window.renderSupplyConfig=function(...args){
+    const rendered=originalSupplySettingsRender.apply(this,args);
+    if(!engine?.snapshot().configurationNeedsSetup)return rendered;
+    for(const kind of ['detergent','fabcon']){
+      const select=document.getElementById(kind==='detergent'?'defaultDetergent':'defaultFabcon');if(!select)continue;
+      const activeProducts=engine.snapshot().products.filter(product=>product.active!==false&&!product.archived&&String(product.category).trim().toLocaleLowerCase()===kind);
+      select.innerHTML=`<option value="">Select active ${kind} default</option>${activeProducts.map(product=>`<option value="${esc(product.id)}">${esc(product.name)}</option>`).join('')}`;
+      select.value=state.inventory?.defaults?.[kind]||'';
+      if(select.dataset.irSetupBound==='1')continue;
+      select.dataset.irSetupBound='1';const old=select.onchange;
+      select.onchange=function(event){old?.call(this,event);setTimeout(()=>{
+        if(!engine?.snapshot().configurationNeedsSetup)return;
+        const mappings={detergent:state.inventory?.defaults?.detergent||'',fabcon:state.inventory?.defaults?.fabcon||''};
+        const completion=engine.completeConfiguration({...op('inventory-setup-complete','Active consumable defaults configured'),action:'inventory.setupComplete'},mappings);
+        if(resultToast(completion,'Active inventory mapping saved. Automatic deductions can now be enabled.'))settingsRender();
+      },0)};
+    }
+    return rendered;
+  };
   function ensurePolicyControl(){const card=document.getElementById('inventoryModeSettings');if(!card||document.getElementById('irPackagePolicy'))return;const wrap=document.createElement('label');wrap.className='setting-switch';wrap.id='irPackagePolicyWrap';wrap.innerHTML='<span><b>Package opening</b><small>Choose whether the system opens packages automatically or asks the attendant.</small></span><select id="irPackagePolicy"><option value="automatic">Automatic (recommended)</option><option value="attendant">Attendant selects when needed</option></select>';card.append(wrap);const field=wrap.querySelector('select');field.value=engine.snapshot().packageOpeningPolicy;wrap.hidden=engine.snapshot().mode!=='packaged'||!permission('inventory.configure');field.onchange=()=>{if(!permission('inventory.configure'))return;const r=engine.configure(op('package-policy'),{packageOpeningPolicy:field.value});if(!resultToast(r,'Package-opening policy saved'))field.value=engine.snapshot().packageOpeningPolicy;};}
   function applyInventoryModeVisibility(){const mode=engine?.snapshot().mode,nav=document.querySelector('#nav [data-screen="inventory"]'),screen=document.getElementById('inventory');if(nav){nav.hidden=mode==='disabled';nav.style.display=mode==='disabled'?'none':'';}if(mode==='disabled'&&screen?.classList.contains('active'))window.showScreen?.('servicesAdmin');}
   const modeSelect=document.getElementById('inventoryModeSelect');

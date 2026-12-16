@@ -28,6 +28,7 @@
       modelVersion: 1,
       mode,
       automaticDeduction: automaticDeduction !== false,
+      configurationNeedsSetup: false,
       packageOpeningPolicy: packageOpeningPolicy === 'attendant' ? 'attendant' : 'automatic',
       products: [],
       packageDefinitions: [],
@@ -90,6 +91,7 @@
     }
     if (!Array.isArray(data.movements) || !Array.isArray(data.legacyMovements) || !data.operations || typeof data.operations !== 'object') return 'Inventory ledger state is invalid';
     if (data.returnedConsumptions && typeof data.returnedConsumptions !== 'object') return 'Inventory return markers are invalid';
+    if (data.configurationNeedsSetup !== undefined && typeof data.configurationNeedsSetup !== 'boolean') return 'Inventory setup state is invalid';
     return null;
   }
 
@@ -201,7 +203,7 @@
       if (!result?.ok) return result || resultError('NO_RESULT', 'Inventory operation did not produce a result');
       const invalid = validateInventory(draft);
       if (invalid) return resultError('INVALID_STATE', invalid);
-      const record = { operationId: op.operationId, action: op.action, actor: String(op.actor || 'Unknown'), timestamp: now(), result: clone(result) };
+      const record = { operationId: op.operationId, action: op.action, actor: String(op.actor || 'Unknown'), timestamp: now(), reason: String(op.reason || ''), result: clone(result) };
       draft.operations[op.operationId] = record;
       try { persist(clone(draft), { ...record }); }
       catch (error) { return resultError('PERSIST_FAILED', error?.message || 'Inventory persistence failed; prior state is retained'); }
@@ -224,6 +226,7 @@
       snapshot: () => clone(data),
       configure(op, changes) {
         return apply({ ...op, action: op?.action || 'inventory.configure' }, draft => {
+          if (changes.automaticDeduction === true && draft.configurationNeedsSetup) return resultError('INVENTORY_SETUP_REQUIRED', 'Configure an active consumable mapping before enabling automatic deductions');
           if (draft.mode === 'disabled' && ('automaticDeduction' in changes || 'packageOpeningPolicy' in changes)) {
             // Owner may configure safe re-enable behavior while inventory is disabled.
           }
@@ -233,6 +236,53 @@
             draft.packageOpeningPolicy = changes.packageOpeningPolicy;
           }
           return { ok:true, automaticDeduction:draft.automaticDeduction, packageOpeningPolicy:draft.packageOpeningPolicy };
+        });
+      },
+      completeConfiguration(op, mappings) {
+        return apply({ ...op, action: op?.action || 'inventory.configure' }, draft => {
+          if (!draft.configurationNeedsSetup) return { ok:true, unchanged:true };
+          const active = new Map(draft.products.filter(item => item.active !== false && !item.archived).map(item => [item.id,item]));
+          const selected = Object.entries(mappings || {}).filter(([,id]) => id !== '' && id != null);
+          if (!selected.length || selected.some(([kind,id]) => !['detergent','fabcon'].includes(kind) || !active.has(String(id)) || String(active.get(String(id)).category).trim().toLocaleLowerCase() !== kind)) return resultError('ACTIVE_MAPPING_REQUIRED', 'Select at least one active matching detergent or fabcon product in Services settings before resuming inventory deductions');
+          draft.configurationNeedsSetup = false;
+          return { ok:true, configuredMappings:selected.length };
+        });
+      },
+      resetStockQuantities(op) {
+        return apply({ ...op, action: op?.action || 'inventory.resetStock' }, draft => {
+          if (!String(op.reason || '').trim()) return resultError('REASON_REQUIRED', 'A reset reason is required');
+          const productIds = draft.products.map(item => item.id);
+          let changed = 0, totalBeforeTicks = 0;
+          for (const item of draft.products) {
+            const balance = draft.balances[item.id], before = total(draft,item.id), beforeData = breakdown(draft,item.id);
+            totalBeforeTicks += before;
+            const hadPackageCounts = Object.values(balance.unopenedCounts || {}).some(count => count > 0);
+            if (before !== 0 || hadPackageCounts) changed++;
+            balance.looseTicks = 0;
+            for (const definition of defs(draft,item.id)) balance.unopenedCounts[definition.id] = 0;
+            const after = total(draft,item.id);
+            if (before !== 0 || hadPackageCounts) appendMovement(draft,op,{productId:item.id,productName:item.name,kind:'stock_quantities_reset',quantityDeltaTicks:after-before,unit:item.baseUnit,beforeTotalTicks:before,afterTotalTicks:after,reason:String(op.reason).trim(),before:beforeData,after:breakdown(draft,item.id)});
+          }
+          return { ok:true, productIds, productCount:productIds.length, changedProductCount:changed, totalBeforeTicks };
+        });
+      },
+      resetInventoryConfiguration(op) {
+        return apply({ ...op, action: op?.action || 'inventory.resetConfiguration' }, draft => {
+          if (!String(op.reason || '').trim()) return resultError('REASON_REQUIRED', 'A reset reason is required');
+          const productIds = draft.products.map(item => item.id), activeIds = [], packageCount = draft.packageDefinitions.filter(definition => definition.active !== false).length;
+          for (const item of draft.products) {
+            const balance = draft.balances[item.id], before = total(draft,item.id), beforeData = breakdown(draft,item.id);
+            if (item.active !== false && !item.archived) activeIds.push(item.id);
+            balance.looseTicks = 0;
+            for (const definition of defs(draft,item.id)) balance.unopenedCounts[definition.id] = 0;
+            item.active = false; item.archived = true; item.archivedAt = now(); item.archivedBy = String(op.actor || 'Unknown');
+            for (const definition of defs(draft,item.id)) definition.active = false;
+            const after = total(draft,item.id);
+            appendMovement(draft,op,{productId:item.id,productName:item.name,kind:'inventory_configuration_reset',quantityDeltaTicks:after-before,unit:item.baseUnit,beforeTotalTicks:before,afterTotalTicks:after,reason:String(op.reason).trim(),before:beforeData,after:breakdown(draft,item.id)});
+          }
+          draft.automaticDeduction = false;
+          draft.configurationNeedsSetup = true;
+          return { ok:true, productIds, archivedProductIds:activeIds, productCount:productIds.length, archivedProductCount:activeIds.length, packageDefinitionCount:packageCount, automaticDeduction:false, configurationNeedsSetup:true };
         });
       },
       totalTicks: productId => total(data, productId),
