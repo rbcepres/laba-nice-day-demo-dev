@@ -432,6 +432,14 @@ test('storage write failure rolls back to the previous persisted and in-memory d
   const before = await page.evaluate(key => localStorage.getItem(key), storageKey);
   const backup = JSON.parse(before);
   backup.transactions[0].customer = 'Synthetic Candidate Before Quota Error';
+  await page.locator('#nav [data-screen="dashboard"]').click();
+  await page.locator('#restoreBackup').click();
+  await page.locator('#restoreFile').setInputFiles({
+    name: 'synthetic-quota-failure.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ schemaVersion: 21, data: backup }))
+  });
+  await page.locator('#approvalUser').selectOption({ label: 'Demo Owner User · Owner' });
+  await page.locator('#approvalPass').fill('5678');
   await page.evaluate(key => {
     const original = Storage.prototype.setItem;
     let failNextAppWrite = true;
@@ -443,14 +451,6 @@ test('storage write failure rolls back to the previous persisted and in-memory d
       return original.call(this, name, value);
     };
   }, storageKey);
-  await page.locator('#nav [data-screen="dashboard"]').click();
-  await page.locator('#restoreBackup').click();
-  await page.locator('#restoreFile').setInputFiles({
-    name: 'synthetic-quota-failure.json', mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify({ schemaVersion: 21, data: backup }))
-  });
-  await page.locator('#approvalUser').selectOption({ label: 'Demo Owner User · Owner' });
-  await page.locator('#approvalPass').fill('5678');
   await page.locator('#approvalOk').click();
   await expect(page.locator('#toast')).toContainText('existing data was preserved');
   expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBe(before);

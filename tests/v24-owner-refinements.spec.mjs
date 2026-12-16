@@ -116,7 +116,7 @@ test('Basic stock list filters category and fits tablet and phone widths', async
   await page.locator('#irOpeningStock').fill('1200');
   await page.locator('#irCreate').click();
   await expect(page.locator('.ir-product').filter({hasText:'Synthetic Custom Powder'})).toBeVisible();
-  await page.locator('#irCategory').selectOption({label:'Stain care'});
+  await page.locator('#irCategory').selectOption({label:'Stain Care'});
   await expect(page.locator('.ir-product')).toHaveCount(1);
   await page.screenshot({ path:path.join(evidence,'basic-inventory-tablet.png'),fullPage:true });
   await page.setViewportSize({width:390,height:844});
