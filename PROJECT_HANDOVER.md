@@ -1,5 +1,13 @@
 # LND Project Handover
 
+## Current checkpoint — DEV .25 published, focused physical retest pending — 2026-12-16
+
+Active DEV workspace: `/Users/rcepres/LND/laba-nice-day-demo-dev`, branch `feature/stable-v16.5.11-m1-m3`. Owner-approved DEV source tree `2b4d244eda9079bf4ebc910f88bbb409a33f0f72` is published to DEV `main`. GitHub Pages workflow `49691340726` completed successfully; build, deploy and report jobs succeeded and the latest Pages build is `built` for that commit. Live URL `https://rbcepres.github.io/laba-nice-day-demo-dev/` returns HTTP 200 and app version .25; worker returns HTTP 200 and cache `lnd-demo-dev-v16.5.10-dev.2.2.25`; manifest returns HTTP 200. App/cache versions match.
+
+Immediate DEV rollback source: .24 `33930a0aba165d612305d83265b8627b55e29a46`. Stable remains v16.5.10 at `1a4a28492fe1844cde81508b27884d87d8bc597f`; public production app and worker still report v16.5.10 / `lnd-demo-v16.5.10`. Stable, production domain, Printer Bridge, and GuestPix were not changed or accessed.
+
+Automated verification: retained full suite 111/111 and focused .25 suite 6/6, one worker with synthetic data. Browser fixture setup stalls happened before application execution, are recorded separately, and resolved; later browser runs passed. Owner physical acceptance remains pending for the consolidated nine-step checklist in `OWNER_DEVICE_ACCEPTANCE.md`. Do not repeat unrelated previously accepted workflows. Once focused physical results pass, prepare Stable promotion readiness for separate owner approval; no further feature expansion or Stable deployment is authorized now.
+
 ## Active DEV correction checkpoint — 2026-12-16
 
 Work only in `/Users/rcepres/LND/laba-nice-day-demo-dev`. DEV .24 is published at commit `33930a0aba165d612305d83265b8627b55e29a46`; Pages deployment `8581014721` succeeded and live app/cache versions match .24. DEV URL: https://rbcepres.github.io/laba-nice-day-demo-dev/. Published .23 (`d470fd7bd550ef93b08d72c15466e0f7853dfcc6`) is the immediate DEV rollback target. Stable v16.5.10 remains production baseline (`1a4a28492fe1844cde81508b27884d87d8bc597f`) at the owner-approved production domain. No Stable deployment, DNS, or production-domain changes were made.

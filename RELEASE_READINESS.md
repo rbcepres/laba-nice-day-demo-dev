@@ -15,6 +15,15 @@ MVP completion is 100%; all six gates are closed. Gate 6 owner production smoke 
 - Isolated headless check confirmed active service-worker registration and offline reload; owner separately confirmed installed-app launch and retained production records.
 - Previous Stable rollback baseline: commit 63ff30144423048993189c2b4f0b3b7597170f44. Rollback requires a new Pages deployment and does not undo browser-local data changes.
 
+## DEV .25 deployment checkpoint — 2026-12-16
+
+- DEV URL: https://rbcepres.github.io/laba-nice-day-demo-dev/.
+- Published source tree: `2b4d244eda9079bf4ebc910f88bbb409a33f0f72`; Pages workflow `49691340726` completed successfully and latest Pages build is `built` for this commit.
+- Live application `v16.5.10-dev.2.2.25` and service-worker cache `lnd-demo-dev-v16.5.10-dev.2.2.25` match; root, worker and manifest returned HTTP 200.
+- DEV rollback target: .24 source `33930a0aba165d612305d83265b8627b55e29a46`.
+- Stable production was read-only verified at v16.5.10 / `lnd-demo-v16.5.10`; no Stable or production-domain changes were made.
+- Promotion readiness must be reassessed only after the owner completes the focused physical retest in `OWNER_DEVICE_ACCEPTANCE.md`, and requires separate explicit Stable approval. Current physical gate remains open.
+
 The release came from accepted DEV .19 app source commit e96d0acdd9c521beba5e5078a33851707afbced4. Only index.html and sw.js were changed in Stable. The app/cache version identifiers match. Existing untracked owner documents in the Stable checkout were preserved.
 
 ## Gate 4 owner-approved exceptions and limitations

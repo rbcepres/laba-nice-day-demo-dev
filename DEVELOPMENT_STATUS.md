@@ -1,5 +1,14 @@
 # LND Development Status
 
+## Current DEV candidate — published .25; focused physical retest pending
+
+- DEV v16.5.10-dev.2.2.25 is live at https://rbcepres.github.io/laba-nice-day-demo-dev/.
+- Published source commit: `2b4d244eda9079bf4ebc910f88bbb409a33f0f72`; Pages workflow `49691340726` completed successfully and latest Pages build is `built` for the same commit.
+- Live application version and worker cache match: `v16.5.10-dev.2.2.25` / `lnd-demo-dev-v16.5.10-dev.2.2.25`.
+- Automated evidence retained: focused .25 6/6 and consolidated 111/111, one worker, synthetic data, port 4174. Browser fixture setup timeouts are documented separately and occurred before app execution.
+- Immediate DEV rollback: .24 commit `33930a0aba165d612305d83265b8627b55e29a46`. Stable remains accepted v16.5.10, commit `1a4a28492fe1844cde81508b27884d87d8bc597f`, with matching live app/cache. Stable was not changed.
+- Next: owner completes the consolidated nine-step .24/.25 focused physical retest in `OWNER_DEVICE_ACCEPTANCE.md`. After successful owner results, prepare promotion readiness for separate approval. No more feature expansion or Stable deployment is authorized.
+
 ## MVP closure — complete
 
 **Overall MVP completion: 100%. All six gates are closed.**
