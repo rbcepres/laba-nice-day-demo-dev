@@ -11,6 +11,12 @@
 - Post-publication isolated Chrome smoke: DEV service worker controlled the page; the .33 cache was active; offline reload retained the app/version; a synthetic localStorage sentinel written on DEV was absent at Stable origin. Stable `lnd.rbcepres.com` remains v16.5.11. No Stable, Printer Bridge, GuestPix, or Hybrid Lab resource was changed.
 - .32 is the immediate DEV rollback target. .33 physical acceptance is pending. Prior .30 inventory acceptance remains accepted; the .32 remaining inventory checklist and non-inventory .27 physical acceptance remain deferred/open as previously recorded.
 
+## .32 baseline reproduction and .33 viewport matrix — 2026-12-18
+
+The persisted-session regression failed on an untouched .32 archive: Settings tab visible, Inventory panel computed `display:none`, 0×0. A same-origin synthetic .31→.32 app-source transition retained schemaVersion 21 / inventory modelVersion 1 and reproduced the same result. For .32→.33, persisted Basic and Packaged configurations each rendered a 759×512 settings panel at 1097×634 CSS, DPR 1.75; computed display/visibility/opacity were block/visible/1. The mode control was visible, enabled, and interactive. There were no uncaught page exceptions. Headless display-mode standalone was false; this is not physical PWA evidence.
+
+After adding DPR/geometry assertions to the focused Playwright spec, a follow-up run timed out during Chrome CDP startup before test execution. Memory showed about 6.4 GB swap in use; no repeat was attempted. The previous 154/154 result remains valid for unchanged application code. Direct source-matrix evidence is in `artifacts/tablet-ux/v16.5.12-dev.2.2.33/baseline-comparison.md`; expanded assertions remain for the next reliable regression run.
+
 ## Cross-project boundary — Hybrid Lab H8
 
 Owner reports Fold 7 H8 native Android printing passed in the separate `lnd-hybrid-lab` project at checkpoint `5e58cf6`. This is not LND Classic, Printer Bridge, or Web Bluetooth acceptance evidence and does not change any LND Classic gate or test result. See `PRINTING_DIAGNOSTICS.md` for the limited cross-project reference.

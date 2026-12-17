@@ -2,10 +2,14 @@ import { test, expect } from './chrome-cdp-fixtures.mjs';
 import { mkdir } from 'node:fs/promises';
 
 const key = 'lndPublicDemo';
-const evidenceDir = 'artifacts/tablet-ux/v16.5.12-dev.2.2.33/focused';
+const evidenceDir = 'artifacts/tablet-ux/v16.5.12-dev.2.2.33/focused-dpr-1.75';
+
+test.use({ deviceScaleFactor: 1.75 });
 
 async function signInSysAdmin(page) {
   await page.setViewportSize({ width: 1097, height: 634 });
+  await expect.poll(() => page.evaluate(() => ({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio })))
+    .toEqual({ width: 1097, height: 634, dpr: 1.75 });
   await page.goto('/');
   await page.waitForFunction(storageKey => !!localStorage.getItem(storageKey), key);
   const overlay = page.locator('#authOverlay');
@@ -51,6 +55,17 @@ test('persisted signed-in .31 inventory state initializes visible and usable Inv
 
   const panel = page.locator('[data-settings-panel="inventory"]');
   await expect(panel).toBeVisible();
+  const panelGeometry = await panel.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+      display: style.display, visibility: style.visibility, opacity: Number(style.opacity) };
+  });
+  expect(panelGeometry.width).toBeGreaterThan(500);
+  expect(panelGeometry.height).toBeGreaterThan(200);
+  expect(panelGeometry.display).not.toBe('none');
+  expect(panelGeometry.visibility).toBe('visible');
+  expect(panelGeometry.opacity).toBeGreaterThan(0);
   await expect(page.locator('#inventoryModeSettings')).toBeVisible();
   const mode = page.locator('#inventoryModeSelect');
   await expect(mode).toBeVisible();
