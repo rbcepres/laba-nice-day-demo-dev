@@ -27,7 +27,7 @@ test('DEV install metadata uses distinct name and icons without changing PWA ide
   for (const icon of [...manifest.icons.map(item => item.src), 'dev-favicon.png']) {
     expect(serviceWorker).toContain(`./${icon}`);
   }
-  expect(serviceWorker).toContain('lnd-demo-dev-v16.5.12-dev.2.2.32');
+  expect(serviceWorker).toContain('lnd-demo-dev-v16.5.12-dev.2.2.33');
 });
 
 test('DEV header and installation icons are shown only on the DEV URL', async ({ page }) => {
