@@ -1,5 +1,11 @@
 # LND Physical Acceptance Checklist
 
+## Fold 7 H8 — owner physical print evidence
+
+Owner reports native Android Printer Bridge printing succeeded. The supplied screenshot confirms **6,079/6,079 payload bytes acknowledged**, **26 chunks**, **negotiated MTU 240**, and successful acknowledged GATT callbacks for all writes. Record this observed printing/transport result as PASS. No application version was supplied, and this result does not change unrelated acceptance status.
+
+The owner requested additional connection, acknowledgment-span, throughput and recent-job diagnostics. Runtime implementation is not included because this instruction also prohibits modifying LND Classic and Printer Bridge. Existing instrumentation and a same-payload, two-short-strip Bridge/Web Bluetooth comparison procedure are documented in [PRINTING_DIAGNOSTICS.md](PRINTING_DIAGNOSTICS.md). No repeat is required for the already passed print result.
+
 ## DEV .32 branding check — after authorized DEV publication
 
 No data reset or reinstall is needed. Use the existing installed DEV PWA and retain its data:

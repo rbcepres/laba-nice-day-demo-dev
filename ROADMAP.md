@@ -1,5 +1,9 @@
 # LND Roadmap
 
+## Printer diagnostics request — implementation pending target authorization
+
+Owner requested monotonic connection duration/reuse, first-to-last acknowledged-write timing, total job duration, throughput and a last-five job history after the Fold 7 H8 physical print passed. Read-only inspection confirms only part of this exists in the recovered Bridge. Runtime implementation is pending because the same instruction prohibits modifying LND Classic and Printer Bridge; do not add code until the owner identifies/authorizes a separate target or lifts that constraint. See `PRINTING_DIAGNOSTICS.md` for existing fields and the minimal identical-payload comparison procedure.
+
 ## DEV identity distinction — .32 candidate
 
 Owner-requested DEV-only branding is implemented and automatically verified in local candidate `5b61904b2653e7f0a1b1d25d3b18f0451eadbc2b` (v16.5.12-dev.2.2.32). Scope is limited to DEV manifest name/short name, uniquely named orange DEV-badged PWA/favicon assets, a path-gated unobtrusive header indicator, cache version/assets and tests/docs. No inventory engine, financial behavior, storage, manifest identity/scope/start URL, Stable or production-domain change. Focused tests 2/2, engine 30/30, consolidated Playwright 150/150. Physical Android refresh acceptance remains pending. DEV publication requires approval; .31 remains published and .30 remains rollback.

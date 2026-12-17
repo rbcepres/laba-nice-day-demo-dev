@@ -1,5 +1,11 @@
 # LND Acceptance Record
 
+## Fold 7 H8 physical print evidence — owner reported
+
+Owner reports native Android Printer Bridge printing succeeded. The supplied screenshot shows **6,079/6,079 bytes acknowledged**, **26 chunks**, negotiated MTU **240**, and successful acknowledged GATT callbacks. Record this physical print/transport observation as PASS. The app version was not provided; no broader acceptance is inferred from this single result.
+
+The requested additional timing/history diagnostics are not implemented because the owner simultaneously prohibited source changes to both LND Classic and Printer Bridge. Read-only source inspection and the controlled same-payload Bridge versus Web Bluetooth comparison procedure are in `PRINTING_DIAGNOSTICS.md`. Existing app/Bridge checkpoints are unchanged.
+
 ## DEV .32 branding candidate — 2026-12-17
 
 Candidate commit `5b61904b2653e7f0a1b1d25d3b18f0451eadbc2b` adds a DEV-specific install name, orange DEV-badged install/favicon assets and a DEV-only header indicator. It preserves the manifest URL, implicit identity (no explicit `id` existed), `start_url`, scope, standalone display, service-worker registration/scope, storage and offline data behavior. DEV assets are separately named and are not part of a Stable bundle; the runtime header/favicon guard is false on the production URL and Stable Pages path.

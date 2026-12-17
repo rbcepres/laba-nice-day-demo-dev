@@ -1,5 +1,11 @@
 # LND Project Handover
 
+## Fold 7 H8 physical print evidence — 2026-12-17
+
+Owner reports a successful native Android Printer Bridge print; screenshot evidence confirms 6,079/6,079 bytes acknowledged, 26 chunks, negotiated MTU 240 and successful callbacks for all acknowledged GATT writes. This passes that observed physical printing/transport result only. No application version or other test results were provided.
+
+Additional diagnostics were requested (connection duration/reuse, first-to-last acknowledgment interval, job duration, throughput and last five results), while source modifications to both LND Classic and Printer Bridge were explicitly prohibited. No runtime source changed. Existing timing and missing fields plus a controlled comparison procedure are documented in `PRINTING_DIAGNOSTICS.md`. Preserve the .32 candidate and all prior acceptance checkpoints.
+
 ## Current checkpoint — DEV branding .32 prepared, unpublished — 2026-12-17
 
 Published DEV remains .31. The new DEV-only branding candidate is `v16.5.12-dev.2.2.32`, immutable application/test commit `5b61904b2653e7f0a1b1d25d3b18f0451eadbc2b`, on `feature/dev-branding-v16.5.12-dev.2.2.32`. Focused branding passed 2/2; the independent inventory engine passed 30/30; consolidated Playwright passed 150/150 with one worker, synthetic data, dedicated port 4174 and the installed-Chrome/CDP fixture. No deployment or physical Android acceptance has occurred for .32.
