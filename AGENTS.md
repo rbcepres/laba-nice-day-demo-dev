@@ -1,5 +1,13 @@
 # LND engineering and session-isolation instructions
 
+## Standing DEV publication authorization — owner confirmed 2026-12-17
+
+- Publish an approved-scope DEV candidate without requesting a separate owner approval when all required automated/regression checks pass, no release-critical blocker remains, the published predecessor is preserved as rollback, and backup/data-integrity/release safeguards are satisfied.
+- After publication, verify the live application version and service-worker cache, complete applicable deployment smoke checks, and update project documentation and acceptance records. Provide physical acceptance instructions when hardware checks remain.
+- Stop and request owner approval if the owner explicitly directs otherwise, a required check or safeguard fails, a material scope/risk decision is needed, or Stable promotion is proposed. Stable promotion always requires separate explicit approval.
+- Physical acceptance is post-publication and does not block DEV publication unless a specific safety or release requirement makes it a prerequisite.
+- This authorization remains active until explicitly revoked or superseded by the owner. It does not authorize Stable deployment, out-of-scope changes, or bypassing release safeguards.
+
 ## Project identity
 
 - This session is dedicated to Laba Nice Day (LND). Before project commands, verify `pwd`, Git root, remote, branch, and target environment. Work only in the intended LND checkout.

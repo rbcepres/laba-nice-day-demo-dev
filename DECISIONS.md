@@ -2,6 +2,10 @@
 ## .25 date-range selector uses existing report model — 2026-12-16
 
 Owner conditionally authorized date presets/custom range if they reuse existing filtering without financial-rule or architecture changes. Inspection found a single Dashboard selector feeding `reportTotals` and both sales/collections CSV exports. The local .25 candidate extends that selector and the existing inclusive date predicate; it does not filter operational Transactions or change order-date sales, payment-date collections, current outstanding balances, or undated legacy inclusion. It preserves Single Date and uses Asia/Manila date-only boundaries with Monday–Sunday weeks. Candidate remains unpublished until automated regression completes.
+# Standing DEV publication authorization — 2026-12-17
+
+**Owner-approved.** Publish DEV candidates automatically within the approved scope after required tests pass, no release-critical blockers remain, the previous published DEV release is retained as rollback, and data/backup/release safeguards are satisfied. Afterward verify live app version and service-worker cache, run applicable deployment smoke checks, and update documentation and acceptance records. Physical acceptance follows publication when applicable. Stop for owner approval if explicitly requested, a test/safeguard fails, material scope or risk decisions arise, or Stable promotion is proposed. Stable promotion remains a separate approval gate. Authorization continues until the owner revokes or supersedes it; it does not waive safeguards or authorize out-of-scope changes.
+
 # Stable v16.5.11 release decision — 2026-12-16
 
 ## Hybrid Lab H8 cross-project reference — 2026-12-17
