@@ -1,11 +1,8 @@
 # LND Development Status
 
-## Fold 7 H8 physical print update — 2026-12-17
+## Hybrid Lab H8 cross-project reference — 2026-12-17
 
-- Owner-provided screenshot records a successful native Android Printer Bridge print: 6,079/6,079 bytes acknowledged, 26 chunks, actual negotiated MTU 240, and successful acknowledged GATT callbacks. Record this specific physical print/transport result as PASS; app version and other acceptance results were not supplied.
-- Read-only inspection confirms Bridge v0.3.2.3 already uses `System.nanoTime()` for job total and callback-loop timing, and reports HTTP timing separately. It lacks connection-establishment/reuse metrics, first-to-last acknowledged callback interval, displayed throughput, and a last-five job summary. LND's current logs/history do not provide all of those fields either.
-- No code changed in LND Classic or Printer Bridge, as explicitly prohibited. The requested diagnostic additions therefore remain unimplemented pending a separately authorized target. `PRINTING_DIAGNOSTICS.md` records the source inspection and a same-payload, minimal-paper comparison procedure using the existing 32×32 fixture.
-- The .32 DEV branding candidate and its checkpoints remain unchanged. This physical evidence does not establish .32 branding acceptance or change Stable status.
+Owner clarifies Fold 7 H8 native Android printing and runtime diagnostics belong to the separate `lnd-hybrid-lab` project and are implemented at checkpoint `5e58cf6`. The reported 6,079-byte / 26-chunk / MTU 240 / acknowledged-write result is Hybrid Lab evidence only. It is not LND Classic, Printer Bridge, or Web Bluetooth acceptance. No LND Classic implementation, acceptance gate, or .32 candidate status changes; no diagnostics or Bridge-versus-native comparison work is authorized in this project.
 
 ## DEV .32 environment branding candidate — 2026-12-17
 

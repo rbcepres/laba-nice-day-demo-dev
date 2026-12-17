@@ -4,11 +4,9 @@
 Owner conditionally authorized date presets/custom range if they reuse existing filtering without financial-rule or architecture changes. Inspection found a single Dashboard selector feeding `reportTotals` and both sales/collections CSV exports. The local .25 candidate extends that selector and the existing inclusive date predicate; it does not filter operational Transactions or change order-date sales, payment-date collections, current outstanding balances, or undated legacy inclusion. It preserves Single Date and uses Asia/Manila date-only boundaries with Monday–Sunday weeks. Candidate remains unpublished until automated regression completes.
 # Stable v16.5.11 release decision — 2026-12-16
 
-## Fold 7 H8 print result and diagnostic scope — 2026-12-17
+## Hybrid Lab H8 cross-project reference — 2026-12-17
 
-- **Owner-reported physical result:** native Android Printer Bridge print succeeded. Screenshot confirms 6,079/6,079 bytes acknowledged, 26 chunks, MTU 240, and successful acknowledged GATT callbacks. Record this specific print/transport observation as PASS; app version and broader acceptance were not supplied.
-- **Diagnostic request:** connection establishment duration, connection reuse, first-to-last acknowledged-write duration, total job duration, effective throughput and last five job results.
-- **Scope constraint:** the same request explicitly prohibits modifying LND Classic and Printer Bridge. No source was changed; the new runtime fields are not claimed as implemented. Existing diagnostics and a controlled same-payload comparison procedure are documented in `PRINTING_DIAGNOSTICS.md`. A separate implementation target requires owner direction.
+Fold 7 H8 native Android printing and diagnostics belong to `lnd-hybrid-lab`, not LND Classic, Printer Bridge v0.3.2.3, or Web Bluetooth. The owner reports completion at Hybrid Lab checkpoint `5e58cf6`. No LND Classic requirements, acceptance gates, or implementation status change from that result. Bridge-versus-native comparison remains deferred; no diagnostics implementation is authorized in LND Classic, Printer Bridge, or a separate tool.
 
 ## DEV and Stable visual identity boundary — 2026-12-17
 
