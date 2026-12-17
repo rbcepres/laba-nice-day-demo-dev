@@ -55,3 +55,10 @@ The owner verified an off-device JSON backup before deployment. For future relea
 Custom-domain status update (2026-12-15): Stable `lnd.rbcepres.com` now reports valid HTTPS and enforcement enabled; the live app and static assets return 200. Stable v16.5.10 and DEV .23 are unchanged. Runtime offline/PWA/origin-isolation browser checks and physical tablet acceptance remain open; retain the old PWA/data until they pass. See `CUSTOM_DOMAIN_MIGRATION.md`.
 
 DEV .24 is published (commit `33930a0aba165d612305d83265b8627b55e29a46`, Pages deployment `8581014721` succeeded); .23 (`d470fd7bd550ef93b08d72c15466e0f7853dfcc6`) is the immediate rollback target. Live app and service-worker cache both report .24. Focused .24 physical acceptance is pending; the owner's previously passed .23 results remain accepted. Stable v16.5.10 and its working custom domain, DNS, and HTTPS remain unchanged. The custom-origin status and acceptance limits are in `CUSTOM_DOMAIN_MIGRATION.md`.
+# DEV .33 correction release record — 2026-12-17
+
+- Published candidate: `v16.5.12-dev.2.2.33`, source/deployment SHA `74742c3ecfe81e0ae416cd5ecbaac326160e4c9e`.
+- Pages workflow `50018664129`: success. Pages deployment `8627311623`: success, environment URL https://rbcepres.github.io/laba-nice-day-demo-dev/.
+- App, manifest and service-worker assets are byte-identical to candidate. Live version .33; worker cache `lnd-demo-dev-v16.5.12-dev.2.2.33`; manifest `Laba Nice Day DEV` / `LND DEV`, `./` start/scope and standalone display.
+- Candidate safeguards: no schema/storage migration or data reset; invalid inventory state is shown as a non-destructive diagnostic. Previous published DEV .32 (`027adb771aacfadcbb90bb25b4c72898228909a1`) is preserved as immediate rollback. Stable v16.5.11 unchanged.
+- Evidence: inventory engine 30/30; Playwright 154/154, one worker; live isolated Chrome smoke passed service-worker control, offline reload, and DEV/Stable origin storage separation. Physical acceptance remains pending.

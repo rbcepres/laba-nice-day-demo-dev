@@ -1,5 +1,13 @@
 # LND Project Handover
 
+## Current checkpoint — DEV .33 persisted settings correction published — 2026-12-17
+
+DEV .33 (`v16.5.12-dev.2.2.33`) is published from `74742c3ecfe81e0ae416cd5ecbaac326160e4c9e`; Pages deployment `8627311623` succeeded. Immediate rollback is published .32 at `027adb771aacfadcbb90bb25b4c72898228909a1`. Live root, manifest and `sw.js` hashes match the candidate; live app and cache are .33. Isolated live browser smoke verified service-worker control, offline reload and distinct DEV/Stable storage origins. Stable remains v16.5.11.
+
+The .32 Inventory Settings blank view was reproduced with an already-signed-in persisted `.31`-shape session. The tab initializer captured existing settings panels before the redesigned Inventory panel was added; selecting Inventory changed the active tab while the late panel remained hidden. Fix: resolve the current panel list on every tab selection and ensure settings structure/diagnostic renders before inventory-health checks. New tests cover persisted startup, usable visible controls, invalid-state non-mutation, and demo-label persistence. Fresh sign-in fixtures missed the order-dependent defect because sign-in performed a later full render. The generated DEMO badge remains controlled by its preference; the admin’s “Demo Sys Admin User” header text is persisted account identity. The orange DEV indicator remains separate.
+
+Verification: inventory engine 30/30; one-worker Playwright 154/154; live HTTP asset hashes match `index.html`, `manifest.webmanifest`, and `sw.js` in the candidate. An isolated Chrome test confirmed active `.33` cache, controlled reload offline, and no synthetic DEV storage sentinel on Stable. Focused screenshot: `artifacts/tablet-ux/v16.5.12-dev.2.2.33/focused/inventory-settings-persisted-session.png`. These results do not constitute physical acceptance. Owner should run only the focused .33 retest in `OWNER_DEVICE_ACCEPTANCE.md`; do not clear site data, uninstall the PWA, or reset inventory. .32 remaining inventory checks remain deferred; non-inventory checks deferred from .27 remain open. No Stable or other-project changes.
+
 ## Cross-project boundary — Hybrid Lab Fold 7 H8 — 2026-12-17
 
 Fold 7 H8 native Android printing and runtime diagnostics belong to the separate `lnd-hybrid-lab` project; owner reports implementation at checkpoint `5e58cf6`. Its reported result is not LND Classic, Printer Bridge, or Web Bluetooth acceptance. Bridge-versus-native comparison is deferred. No LND Classic runtime work, acceptance gate, or .32 candidate status changes. See `PRINTING_DIAGNOSTICS.md` for this boundary reference only.
@@ -10,7 +18,7 @@ DEV .32 is published: application version `v16.5.12-dev.2.2.32`, tested app comm
 
 The candidate sets the DEV manifest name/short name to `Laba Nice Day DEV` / `LND DEV`, supplies orange DEV-badged regular/maskable icons and favicon assets, and shows a small header badge only at the canonical DEV Pages path. Stable/production runtime paths suppress the badge and use the existing generic favicon/title. Manifest URL, absence of explicit `id`, `start_url`, `scope`, standalone mode, origin-local storage, and worker registration behavior remain unchanged; the worker cache only advances and precaches the new DEV assets. See `DEV_BRANDING.md` for the promotion exclusion guard and safe installed-PWA refresh instructions.
 
-Next action: owner approval is required before publishing .32 to DEV. Preserve .31 as live and .30 as the rollback target. Stable v16.5.11 and `lnd.rbcepres.com` are unchanged. Non-inventory physical acceptance deferred from .27 remains open. No Stable promotion or LND Online implementation is authorized.
+At that .32 checkpoint, owner publication approval was still pending. It was later published and superseded by .33 as recorded above. Preserve .32 as the immediate rollback target. Stable v16.5.11 and `lnd.rbcepres.com` are unchanged. Non-inventory physical acceptance deferred from .27 remains open. No LND Online implementation is authorized.
 
 ## Owner-accepted .30 baseline and .31 inventory preparation actions — 2026-12-17
 

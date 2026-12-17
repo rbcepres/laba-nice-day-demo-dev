@@ -86,3 +86,8 @@ The first immutable redesign candidate .28 was not release-ready. Candidate .29 
 - DEV .31 was published to the existing Pages `main`/root source. Release commit `412c7ca`; build `1472967597` reports built. App candidate `470043c` corresponds to final 30/30 engine + 148/148 Playwright test tree `5e51829` at the application-file level.
 - Live version/cache, offline reload and DEV/Stable origin isolation checks passed. Published .30 is the immediate rollback target. Stable v16.5.11 and production domain are unchanged.
 - No physical acceptance is claimed for .31 reset controls; this does not alter the owner-passed .30 inventory acceptance or deferred non-inventory acceptance.
+# DEV .33 persisted-settings and demo-label disposition — 2026-12-17
+
+- Owner-authorized .32 physical findings were addressed without changing Stable or resetting saved data. The Inventory settings failure was an initialization-order defect: a fixed settings panel list was captured before the redesigned Inventory panel was created. Tab activation now resolves current panels dynamically; settings render a safe, visible diagnostic before inventory health handling.
+- Persisted account display names are identity data, even if they contain “Demo”; only the generated DEMO badge is suppressed by Show demo labels. DEV badge/launcher identity is independent of this preference. Payment safety warnings remain intact.
+- Physical confirmation remains required on the affected installed PWA. No clearing data/reinstallation is an initial recovery step.

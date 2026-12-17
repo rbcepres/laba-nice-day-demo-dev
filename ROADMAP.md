@@ -1,5 +1,9 @@
 # LND Roadmap
 
+## DEV .33 acceptance correction — published; awaiting focused physical retest
+
+.32 physical acceptance reported INV-01 (Settings → Inventory blank for a signed-in System Administrator) and REG-01 (generated demo badge hidden preference did not suppress all intended demo wording). INV-01 was reproduced with persisted `.31`-shape state and corrected at the startup/tab initialization boundary; a visible safe diagnostic now handles invalid inventory state. REG-01 distinguishes the generated DEMO badge from persisted account identity and independent DEV branding. The custom-category rapid-input race was corrected during regression. Candidate `74742c3ecfe81e0ae416cd5ecbaac326160e4c9e`; engine 30/30, Playwright 154/154. Pages deployment `8627311623` succeeded; live version/cache .33 and isolated offline/storage smoke passed. .32 is rollback. Await focused owner physical retest; do not infer remaining .32 physical checks passed. Stable remains v16.5.11.
+
 ## DEV identity distinction — .32 published
 
 Owner-requested DEV-only branding is published as `v16.5.12-dev.2.2.32`. Immutable app/test commit `5b61904b2653e7f0a1b1d25d3b18f0451eadbc2b`; Pages source `027adb771aacfadcbb90bb25b4c72898228909a1`, deployment `50010584646` success. Focused tests 2/2, engine 30/30, consolidated Playwright 150/150. Live app, manifest and service-worker checks passed. Physical Android launcher refresh remains pending. .31 is immediate rollback; .30 remains preserved. Stable unchanged.

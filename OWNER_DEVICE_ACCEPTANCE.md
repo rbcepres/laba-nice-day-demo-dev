@@ -1,5 +1,15 @@
 # LND Physical Acceptance Checklist
 
+## DEV .33 focused INV-01 / REG-01 retest — pending
+
+Use the existing installed DEV PWA on the Infinix tablet, connected to Wi-Fi. Confirm `v16.5.12-dev.2.2.33`. Do not uninstall, clear browser/site storage, reset inventory, or use actual business records. Report only failures or additional comments; unmentioned checks count as passed.
+
+1. While signed in as System Administrator with the existing saved records/settings, open Settings → General, then Inventory. Confirm Inventory settings content appears and the mode, deduction/package policy, and inventory maintenance controls are visible and usable. Navigate away and back, then reload and repeat. Existing data must remain unchanged.
+2. On General, toggle **Show demo labels** OFF and then ON. OFF should suppress the generated DEMO badge/wording controlled by that preference; ON should restore it. The DEV badge should remain in both states. The signed-in account name (including “Demo Sys Admin User” if that is the saved name) must remain visible as account data. Do not treat this persisted name as the generated DEMO badge.
+3. If a non-destructive inventory integrity diagnostic appears, photograph or transcribe its text and stop before any reset or repair action. Do not alter records.
+
+Automated/browser checks passed; they do not replace this tablet retest. All other .32 physical inventory checks remain deferred, not passed. Non-inventory physical acceptance deferred from .27 remains open.
+
 Scope: LND Classic only. Fold 7 H8 belongs to the separate Hybrid Lab project and is not acceptance evidence for this checklist's Printer Bridge or Web Bluetooth workflows.
 
 ## DEV .32 branding check — after authorized DEV publication

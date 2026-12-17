@@ -1,5 +1,16 @@
 # LND Acceptance Record
 
+## DEV .33 — INV-01 / REG-01 correction — published 2026-12-17
+
+- The owner reported on physical .32 that Settings → Inventory was blank despite System Administrator sign-in and normal General settings. This is recorded as a .32 physical failure; remaining .32 physical inventory checks are deferred, not passed.
+- Reproduced with persisted, unlocked `.31`-format synthetic state. Startup initialized Settings tabs before the dynamically created redesigned Inventory panel existed; a fixed panel-node list then kept the late panel hidden. No exception, authorization condition, CSS-only hiding, asset mismatch, PWA-only behavior, or service-worker inconsistency caused the reproduced failure. Existing settings-tab render timing in fresh sign-in fixtures had masked the issue.
+- Correction verifies actual visible Inventory controls, initializes safe inventory settings structure before health checks, and shows a non-destructive data diagnostic when persisted inventory is invalid. Saved business state is not reset, cleared, or migrated by this correction. Custom category binding is synchronous to avoid a rapid-input race discovered in the final regression.
+- Demo-label behavior: only generated `#demoHeaderBadge` is governed by Show demo labels. The visible System Administrator name is persisted account data; it remains. DEV badge/branding remains independent. No payment warnings or user identity text was removed.
+- Evidence on immutable candidate `74742c3ecfe81e0ae416cd5ecbaac326160e4c9e`: persisted-state focused tests 4/4, inventory engine 30/30, full Playwright suite 154/154, one worker. Screenshot at 1097×634: `artifacts/tablet-ux/v16.5.12-dev.2.2.33/focused/inventory-settings-persisted-session.png`.
+- Publication: Pages run `50018664129` completed successfully; Pages deployment `8627311623` state `success`, source SHA matches `74742c3`. Live app, manifest and service worker returned 200 and their SHA-256 values match the candidate. Live version .33, service-worker cache `lnd-demo-dev-v16.5.12-dev.2.2.33`; manifest name/short name `Laba Nice Day DEV` / `LND DEV`.
+- Post-publication isolated Chrome smoke: DEV service worker controlled the page; the .33 cache was active; offline reload retained the app/version; a synthetic localStorage sentinel written on DEV was absent at Stable origin. Stable `lnd.rbcepres.com` remains v16.5.11. No Stable, Printer Bridge, GuestPix, or Hybrid Lab resource was changed.
+- .32 is the immediate DEV rollback target. .33 physical acceptance is pending. Prior .30 inventory acceptance remains accepted; the .32 remaining inventory checklist and non-inventory .27 physical acceptance remain deferred/open as previously recorded.
+
 ## Cross-project boundary — Hybrid Lab H8
 
 Owner reports Fold 7 H8 native Android printing passed in the separate `lnd-hybrid-lab` project at checkpoint `5e58cf6`. This is not LND Classic, Printer Bridge, or Web Bluetooth acceptance evidence and does not change any LND Classic gate or test result. See `PRINTING_DIAGNOSTICS.md` for the limited cross-project reference.
