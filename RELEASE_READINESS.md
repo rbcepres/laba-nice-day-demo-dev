@@ -1,8 +1,8 @@
 # LND Stable v16.5.10 — Accepted Production Baseline
 
-## Future Stable promotion guard — DEV .32 branding
+## DEV .32 publication and future Stable promotion guard
 
-The local v16.5.12-dev.2.2.32 candidate uses a DEV-only manifest and orange `dev-*` PWA assets. Stable is v16.5.11 and was not changed. For any future promotion, use Stable's own manifest and production icons; do not copy the DEV manifest or DEV icon assets. Verify at the production URL that manifest name/short name, start/scope/effective identity and Stable cache name are correct and the DEV header badge/favicon are absent. See `DEV_BRANDING.md`; .32 is unpublished pending owner approval.
+DEV v16.5.12-dev.2.2.32 is published from source commit `027adb771aacfadcbb90bb25b4c72898228909a1`; Pages deployment `50010584646` succeeded. Tested application candidate `5b61904b2653e7f0a1b1d25d3b18f0451eadbc2b` passed 150/150 Playwright and 30/30 inventory-engine tests; published app/SW files are identical. Live version, manifest, worker cache and assets were verified. .31 (`a354d3a741546170f4cd63d5ca5081c756de3867`) is the immediate rollback. Stable remains v16.5.11 and was not changed. For any future Stable promotion, use Stable's own manifest and production icons; do not copy the DEV manifest or `dev-*` assets. Verify production name/short name, scope/effective identity and cache, and confirm DEV badge/favicon are absent. Physical installed-PWA identity refresh remains pending; browser-level offline behavior was tested on the candidate but not separately against the published origin. See `DEV_BRANDING.md`.
 
 ## MVP closure
 

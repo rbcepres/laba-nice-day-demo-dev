@@ -4,7 +4,7 @@
 
 Owner reports Fold 7 H8 native Android printing passed in the separate `lnd-hybrid-lab` project at checkpoint `5e58cf6`. This is not LND Classic, Printer Bridge, or Web Bluetooth acceptance evidence and does not change any LND Classic gate or test result. See `PRINTING_DIAGNOSTICS.md` for the limited cross-project reference.
 
-## DEV .32 branding candidate — 2026-12-17
+## DEV .32 branding — published 2026-12-17
 
 Candidate commit `5b61904b2653e7f0a1b1d25d3b18f0451eadbc2b` adds a DEV-specific install name, orange DEV-badged install/favicon assets and a DEV-only header indicator. It preserves the manifest URL, implicit identity (no explicit `id` existed), `start_url`, scope, standalone display, service-worker registration/scope, storage and offline data behavior. DEV assets are separately named and are not part of a Stable bundle; the runtime header/favicon guard is false on the production URL and Stable Pages path.
 
@@ -13,8 +13,9 @@ Candidate commit `5b61904b2653e7f0a1b1d25d3b18f0451eadbc2b` adds a DEV-specific 
 - Consolidated browser regression: **150/150 PASS**, one worker, synthetic data, port 4174, installed Chrome/CDP fixture. The full suite retains the previous .31 coverage and includes offline/service-worker, payment, inventory, backup and synthetic upgrade/rollback checks.
 - Static checks: JavaScript syntax, manifest JSON, new asset presence, and `git diff --check` passed.
 - Consolidated Playwright JSON: `artifacts/tablet-ux/v16.5.12-dev.2.2.32/final/playwright-results.json`; test-generated .32 outputs are separated from historical screenshot evidence.
-- No browser data was modified. No DEV or Stable deployment occurred. Stable v16.5.11 is unchanged. Existing DEV .31 remains the live candidate; .30 remains the preserved rollback target.
-- Physical Android launcher name/icon propagation and the header on the installed tablet remain pending. The owner checklist is in `OWNER_DEVICE_ACCEPTANCE.md`; safe no-data-loss refresh instructions are in `DEV_BRANDING.md`.
+- DEV Pages deployment `50010584646` succeeded for source commit `027adb771aacfadcbb90bb25b4c72898228909a1`; its app/service-worker files match tested candidate `5b61904b2653e7f0a1b1d25d3b18f0451eadbc2b`. All 21 precached files match tested candidate bytes. Live app shell, manifest and worker returned HTTP 200; live HTML carries .32 and the DEV indicator; manifest name/short name and standalone scope are correct; worker cache is `lnd-demo-dev-v16.5.12-dev.2.2.32`.
+- No browser-local records were modified. Stable v16.5.11 remains unchanged. Published DEV .31 (`a354d3a741546170f4cd63d5ca5081c756de3867`) is retained as immediate rollback target; .30 is also preserved.
+- Candidate Playwright tests cover service-worker control and offline reload; an additional live-origin offline browser run was not performed. DEV (`rbcepres.github.io`) and Stable (`lnd.rbcepres.com`) have distinct origins, preserving browser-enforced storage partitioning; a post-publication browser sentinel test was not run. Physical Android launcher name/icon propagation and installed-tablet header acceptance remain pending. Use `OWNER_DEVICE_ACCEPTANCE.md` and safe refresh instructions in `DEV_BRANDING.md`; do not uninstall, clear site storage or reset data.
 
 This automated evidence applies to the exact application candidate commit above. Later project-documentation updates do not change application files. It is not physical device acceptance.
 
