@@ -1,5 +1,21 @@
 # LND Physical Acceptance Checklist
 
+## DEV .34 — focused inventory retest after publication
+
+Use the existing installed DEV PWA on the Infinix tablet, landscape CSS viewport 1097×634, DPR 1.75. Confirm the app identifies as `v16.5.12-dev.2.2.34`. Use synthetic/test inventory only; do not reset or replace real records. Report only failures or additional comments; unmentioned items count as passed.
+
+1. Upgrade in place from .33 and open Settings → Inventory while remaining in the existing signed-in session. Confirm Inventory settings and controls render and remain usable; products, quantities, settings, orders and history remain present after reload. Do not uninstall or clear site data.
+2. In Packaged → By Packaging, inspect products with multiple package sizes, a preferred definition, zero unopened count with opened stock, and a loose-only product. Confirm one row per package definition, correct unopened/opened/derived totals, compact Default indicator, no duplicated product totals, and aligned headings.
+3. Switch to By Product. Compare each consolidated total with the sum of its package rows; expand/collapse a product and verify package details and preference markers. Confirm view choice survives reload and is scoped to the signed-in profile.
+4. Verify opened-stock FIFO: consume existing opened stock before reserve, oldest opening first across package sizes and repeated openings. For any new package opening, confirm the chosen package is communicated and can be changed before commit. Confirm opening is zero-net and consumption is separate in Stock History.
+5. Exercise the owner’s Remember Preferred, Always Confirm and Fully Automatic settings with synthetic orders. Check initial preference selection and default-on remember option, reuse of an available preferred package, fallback when unavailable/insufficient without overwriting preference, deterministic alternative selection, and cancellation with no stock/order/stage/preference change.
+6. As attendant, verify stock awareness shows total stock and preferred packaging availability separately from actual product shortage. Confirm attendant cannot replenish, adjust, reconcile, configure packaging or inspect detailed history. As owner/admin, reconcile packaging with a reason and verify before/after attribution, actor/time, unchanged product total and preserved consumption history.
+7. Verify stock adjustment/replenishment remain separate from zero-net reconciliation; reject negative or fractional unopened counts. Confirm package definitions with remaining stock cannot be archived and invalid preferred references are handled safely.
+8. Switch among Packaged, Basic and Disabled using synthetic data. Confirm quantities/history are conserved, Disabled performs no retroactive deduction, Basic consolidates stock, and re-entering Packaged requires a fresh physical packaging reconciliation. No Advanced/container controls should appear.
+9. Repeat one order/consumption cycle offline, reload, reconnect and retry. Confirm the stock movement, FIFO/package counts, order/stage marker and selected view persist without partial or duplicate changes.
+
+Browser tests and screenshots are not physical acceptance. Outstanding non-inventory physical checks deferred from .27 and prior .33 checks remain separate/open unless previously owner-confirmed.
+
 ## DEV .33 focused INV-01 / REG-01 retest — pending
 
 Use the existing installed DEV PWA on the Infinix tablet, connected to Wi-Fi. Confirm `v16.5.12-dev.2.2.33`. Do not uninstall, clear browser/site storage, reset inventory, or use actual business records. Report only failures or additional comments; unmentioned checks count as passed.

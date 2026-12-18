@@ -1,5 +1,10 @@
 # LND Inventory Modes — Owner Review Proposal
 
+## Superseding implementation status — DEV .34
+
+The historical proposal below documents earlier .20/.21 inventory findings and is not the current interface/model specification. The owner-approved .27 redesign and .34 opened-stock refinements supersede it. Current Packaged mode extends the shared Basic engine and has no active Advanced/container workflow. Opened stock is attributed to packaging definitions and consumed FIFO; shared legacy opened stock is migrated exactly once using the approved preferred/latest-evidence/largest-package priority. Packaged UI has By Packaging and By Product views. See `INVENTORY_ARCHITECTURE.md` and the .34 entries in `DECISIONS.md`, `ACCEPTANCE.md`, and `DEVELOPMENT_STATUS.md` for current behavior and evidence.
+
+
 **Status:** Owner approved implementation on 2026-12-15. Current DEV work is an unpublished local .21 candidate; Stable v16.5.10 and published DEV .20 remain unchanged. The original .20 source findings below are historical audit evidence; current implementation and verification status are recorded at the end of this document.
 
 ## What the current DEV code does

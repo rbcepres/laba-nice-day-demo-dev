@@ -1,5 +1,14 @@
 # LND Acceptance Record
 
+## DEV .34 — automated acceptance and physical gate — 2026-12-18
+
+- Tested immutable application commit: `19b0753d7de02f908964e08ad51f8c60b857eea6`, version `v16.5.12-dev.2.2.34`, service-worker cache `lnd-demo-dev-v16.5.12-dev.2.2.34`.
+- Inventory engine: **37/37 PASS**. Consolidated Playwright: **156/156 PASS**, one worker, synthetic data, installed Chrome/CDP, dedicated LND port 4174. The suite retains the prior baseline and covers package-attributed opening/consumption, FIFO, selection policies, atomicity, reconciliation, Basic/Packaged/Disabled conversion, reset safeguards, upgrade persistence, permissions, offline behavior, and unrelated checkout/customer/financial/printing regressions. JSON results: `artifacts/tablet-ux/v16.5.12-dev.2.2.34/final-regression-verified/`.
+- The first consolidated browser attempt was **155/156**, with only the synthetic Stable-upgrade test timing out because `/upgrade/` returned `Not found`. The isolated worktree's default `LND_STABLE_ROOT` pointed to a nonexistent sibling. The repository's established Stable fixture `/Users/rcepres/LND/laba-nice-day-demo` was supplied; focused upgrade check passed 1/1, followed by the full 156/156 pass. No test assertions were weakened.
+- Screenshot evidence was visually inspected at the actual CSS target 1097×634 (browser emulation), reduced-height landscape, and phone portrait. See `artifacts/tablet-ux/v16.5.12-dev.2.2.34/final-evidence/`. This does not constitute physical acceptance.
+- The signed-in persisted `.33` upgrade fixture verifies the existing session and saved records without signing in again; Inventory Settings controls are rendered at nonzero dimensions, visible, enabled and interactive; migration retains stock and history; reload is idempotent; demo-label suppression and independent DEV branding remain correct; no uncaught page error was observed.
+- Physical acceptance for .34 is pending. The earlier .33 physical acceptance items remain open, not passed. Non-inventory physical checks deferred from .27 also remain open. Stable v16.5.11 is unchanged. DEV publication and post-publication runtime verification are recorded separately when complete.
+
 ## DEV .33 — INV-01 / REG-01 correction — published 2026-12-17
 
 - The owner reported on physical .32 that Settings → Inventory was blank despite System Administrator sign-in and normal General settings. This is recorded as a .32 physical failure; remaining .32 physical inventory checks are deferred, not passed.

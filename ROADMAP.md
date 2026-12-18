@@ -1,5 +1,9 @@
 # LND Roadmap
 
+## DEV .34 — inventory refinement — automated acceptance complete; publication/runtime gate in progress
+
+The owner-approved .34 scope replaces shared product-level opened stock with package-attributed FIFO lots, an idempotent v1→v2 migration, preferred packaging policies and two Packaged views (By Packaging default; By Product expandable). Engine tests pass 37/37 and the full retained Playwright suite passes 156/156 on immutable commit `19b0753d7de02f908964e08ad51f8c60b857eea6`. The initial 155/156 run was a missing Stable fixture path, corrected without changing assertions. Next: complete authorized DEV publication checks, verify live app/SW/manifest, offline and origin isolation, then await physical acceptance. Preserve published .33 as rollback. Stable .11 unchanged. Do not close outstanding .33 or non-inventory .27 physical checks.
+
 ## DEV .33 acceptance correction — published; awaiting focused physical retest
 
 .32 physical acceptance reported INV-01 (Settings → Inventory blank for a signed-in System Administrator) and REG-01 (generated demo badge hidden preference did not suppress all intended demo wording). INV-01 was reproduced with persisted `.31`-shape state and corrected at the startup/tab initialization boundary; a visible safe diagnostic now handles invalid inventory state. REG-01 distinguishes the generated DEMO badge from persisted account identity and independent DEV branding. The custom-category rapid-input race was corrected during regression. Candidate `74742c3ecfe81e0ae416cd5ecbaac326160e4c9e`; engine 30/30, Playwright 154/154. Pages deployment `8627311623` succeeded; live version/cache .33 and isolated offline/storage smoke passed. .32 is rollback. Await focused owner physical retest; do not infer remaining .32 physical checks passed. Stable remains v16.5.11.

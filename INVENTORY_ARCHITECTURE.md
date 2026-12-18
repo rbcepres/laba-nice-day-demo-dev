@@ -1,5 +1,13 @@
 # LND Classic inventory redesign
 
+## DEV .34 package-attributed stock checkpoint — 2026-12-18
+
+The current implementation is immutable candidate `19b0753d7de02f908964e08ad51f8c60b857eea6`, based on published DEV .33 (`74742c3ecfe81e0ae416cd5ecbaac326160e4c9e`). `.34` changes the inventory data model from a single shared opened balance per product to package-definition-attributed FIFO opening lots. Repeated openings of one definition remain distinct for deterministic oldest-first consumption. The product balance is derived from loose quantity, all attributed opened lots and unopened package counts × base-unit size.
+
+Migration v1→v2 is one-time, versioned and idempotent. It preserves total stock and unopened counts and appends no fabricated inventory movement. Attribution is an explicit assumption using: valid preferred packaging; otherwise reliable latest opening evidence; otherwise largest configured package then stable ID. Owners can correct attribution through audited, zero-net Packaging Reconciliation. Products without package definitions retain loose stock. Migration and persisted signed-in settings are covered by tests.
+
+Packaged views are By Packaging (upgrade/new-user default) and By Product (expandable). Presentation preference is stored per user and does not alter accounting. Basic/Disabled remain supported; no Advanced mode or container workflow is revived. Current candidate version/cache are `.34` / `lnd-demo-dev-v16.5.12-dev.2.2.34`. Fresh verification: 37/37 independent engine tests and 156/156 Playwright tests. This is automated acceptance only; physical acceptance and DEV runtime verification are pending. Published .33 remains the rollback target; Stable .11 is unchanged.
+
 ## Owner acceptance and inventory-only maintenance — 2026-12-17
 
 The owner reports all 15 physical inventory acceptance items on published .30 passed. This closes I8 and makes .30 the owner-accepted inventory baseline. Non-inventory physical acceptance deferred from .27 remains open. Stable v16.5.11 is unchanged.

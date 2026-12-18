@@ -1,5 +1,9 @@
 # LND Stable v16.5.10 — Accepted Production Baseline
 
+## DEV .34 publication checkpoint
+
+The `.34` candidate passed 37/37 inventory-engine tests and 156/156 Playwright tests on immutable app/test commit `19b0753d7de02f908964e08ad51f8c60b857eea6`. Published `.33` (`74742c3ecfe81e0ae416cd5ecbaac326160e4c9e`) remains the intended rollback point. DEV Pages is configured for legacy `main`/root publishing with HTTPS. Final publication verification and release commit/run identifiers are to be recorded after the authorized push. This is a DEV-only release. It does not authorize Stable promotion or close any physical acceptance gate. Stable v16.5.11 remains unchanged.
+
 ## DEV .32 publication and future Stable promotion guard
 
 DEV v16.5.12-dev.2.2.32 is published from source commit `027adb771aacfadcbb90bb25b4c72898228909a1`; Pages deployment `50010584646` succeeded. Tested application candidate `5b61904b2653e7f0a1b1d25d3b18f0451eadbc2b` passed 150/150 Playwright and 30/30 inventory-engine tests; published app/SW files are identical. Live version, manifest, worker cache and assets were verified. .31 (`a354d3a741546170f4cd63d5ca5081c756de3867`) is the immediate rollback. Stable remains v16.5.11 and was not changed. For any future Stable promotion, use Stable's own manifest and production icons; do not copy the DEV manifest or `dev-*` assets. Verify production name/short name, scope/effective identity and cache, and confirm DEV badge/favicon are absent. Physical installed-PWA identity refresh remains pending; browser-level offline behavior was tested on the candidate but not separately against the published origin. See `DEV_BRANDING.md`.
