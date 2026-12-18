@@ -1,8 +1,8 @@
 # LND Roadmap
 
-## DEV .34 — inventory refinement — automated acceptance complete; publication/runtime gate in progress
+## DEV .34 — inventory refinement — published; awaiting physical acceptance
 
-The owner-approved .34 scope replaces shared product-level opened stock with package-attributed FIFO lots, an idempotent v1→v2 migration, preferred packaging policies and two Packaged views (By Packaging default; By Product expandable). Engine tests pass 37/37 and the full retained Playwright suite passes 156/156 on immutable commit `19b0753d7de02f908964e08ad51f8c60b857eea6`. The initial 155/156 run was a missing Stable fixture path, corrected without changing assertions. Next: complete authorized DEV publication checks, verify live app/SW/manifest, offline and origin isolation, then await physical acceptance. Preserve published .33 as rollback. Stable .11 unchanged. Do not close outstanding .33 or non-inventory .27 physical checks.
+The owner-approved .34 scope replaces shared product-level opened stock with package-attributed FIFO lots, an idempotent v1→v2 migration, preferred packaging policies and two Packaged views (By Packaging default; By Product expandable). Engine tests pass 37/37 and the full retained Playwright suite passes 156/156 on immutable commit `19b0753d7de02f908964e08ad51f8c60b857eea6`. The initial 155/156 run was a missing Stable fixture path, corrected without changing assertions. Published release commit `c2038feadb7dea0d65c845c5aba301dc5518af8f`; Pages build `1477225882` built. Live app/cache, manifest, assets, worker control, offline reload and DEV/Stable storage isolation verified. Await .34 physical acceptance; preserve .33 as rollback. Stable .11 unchanged. Do not close outstanding .33 or non-inventory .27 physical checks.
 
 ## DEV .33 acceptance correction — published; awaiting focused physical retest
 

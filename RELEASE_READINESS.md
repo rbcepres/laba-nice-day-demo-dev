@@ -2,7 +2,7 @@
 
 ## DEV .34 publication checkpoint
 
-The `.34` candidate passed 37/37 inventory-engine tests and 156/156 Playwright tests on immutable app/test commit `19b0753d7de02f908964e08ad51f8c60b857eea6`. Published `.33` (`74742c3ecfe81e0ae416cd5ecbaac326160e4c9e`) remains the intended rollback point. DEV Pages is configured for legacy `main`/root publishing with HTTPS. Final publication verification and release commit/run identifiers are to be recorded after the authorized push. This is a DEV-only release. It does not authorize Stable promotion or close any physical acceptance gate. Stable v16.5.11 remains unchanged.
+The `.34` candidate passed 37/37 inventory-engine tests and 156/156 Playwright tests on immutable app/test commit `19b0753d7de02f908964e08ad51f8c60b857eea6`. DEV source/release commit `c2038feadb7dea0d65c845c5aba301dc5518af8f` was published; GitHub Pages legacy build `1477225882` is `built` for that exact commit. Live app, cache, manifest, assets, offline reload, service-worker control and DEV/Stable origin isolation passed. Published `.33` (`74742c3ecfe81e0ae416cd5ecbaac326160e4c9e`) is the rollback point. This is a DEV-only release. Physical acceptance remains open; this does not authorize Stable promotion. Stable v16.5.11 remains unchanged.
 
 ## DEV .32 publication and future Stable promotion guard
 
