@@ -1,6 +1,6 @@
 # LND Project Handover
 
-## Current handover — DEV .35 verification and publication — 2026-12-18
+## Current handover — DEV .35 published; awaiting physical retest — 2026-12-18
 
 Worktree: `/private/tmp/lnd-inventory-redesign`, branch `feature/inventory-exceptions-v16.5.12-dev.2.2.35`. Published DEV `.34` remains the rollback target; Stable v16.5.11 unchanged.
 
@@ -10,7 +10,9 @@ Chrome fixture recovered after the owner closed applications. Memory free is 51%
 
 Initial 160/164 failures were environmental/stale test expectations, not application defects: `LND_STABLE_ROOT` was omitted; two selectors still referenced old action labels; and the Dot scenario asserted the superseded absolute shortage block. Corrected tests passed; Dot confirms cancel is mutation-free, restock enables same-load retry, and duplicate retry does not deduct again. `.34` root cause and `.35` correction are documented in the acceptance/status records.
 
-**Next:** complete the authorized DEV-only Pages publication; verify source/app hashes, version/cache, manifest, service-worker control, offline reload and DEV/Stable storage isolation. Do not promote Stable. After live verification, provide focused physical retest instructions and await owner results. No other project was accessed.
+DEV publication succeeded from release/source commit `84d8e2b0bdfc090cd1de6a809cf6cf221525ec56`; GitHub Pages run `50241782967` completed successfully. The live root, manifest, service worker and inventory scripts return HTTP 200 and match local SHA-256. Live app and cache are `.35`. Browser smoke verified standalone install metadata, the correct controlled worker and cache, offline reload with a synthetic DEV marker, and absence of that marker on Stable `https://lnd.rbcepres.com/` v16.5.11. No page exceptions occurred. The isolated Chrome profile was cleaned up.
+
+**Next:** owner performs focused physical retest of INV-10–14; do not repeat unaffected accepted checks. No .35 physical acceptance is claimed until owner reports. Published .34 remains rollback; Stable, Printer Bridge and all other projects remain unchanged. After instructions are provided, stop pending owner results.
 
 ## Current checkpoint — DEV .33 persisted settings correction published — 2026-12-17
 

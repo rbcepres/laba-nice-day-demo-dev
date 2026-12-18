@@ -1,6 +1,6 @@
 # LND Acceptance Record
 
-## DEV .35 — automated acceptance passed; deployment verification pending — 2026-12-18
+## DEV .35 — automated and live deployment verification passed — 2026-12-18
 
 - Immutable application tree: `2b03a29c1e90e1016e4bf80b31f3209132c26915`, version/cache `.35`.
 - Verification checkpoint: `ce8f427f6134e2764b83d9c321c6ca5e1feaad6f`; only test fixture/selector updates differ from the application candidate. `index.html`, `sw.js`, `manifest.webmanifest`, `inventory-engine.js`, and `inventory-redesign.js` match the application candidate.
@@ -8,7 +8,9 @@
 - Initial consolidated attempt was 160/164. The four failures were triaged as one missing environment path for the Stable synthetic upgrade, two stale selectors/labels for renamed inventory actions, and an obsolete strict-shortage assertion. Corrected fixtures test the current labels and the approved cancel → restock → retry path. No product assertion was removed or weakened.
 - Visual evidence was inspected at tablet landscape 1097×634/DPR 1.75, reduced-height 1097×450 and phone 390×844. Paths: `artifacts/tablet-ux/v16.5.12-dev.2.2.35/visual/` and the sibling candidate screenshots. This does not count as device acceptance.
 - Confirmed `.34` INV-13 cause: shortage returned `pending` with no deduction, but confirmation persisted the order after discarding that result. `.35` requires explicit physical-stock confirmation, revalidates changed balances, records only available stock plus an auditable unaccounted-consumption exception, and commits this atomically.
-- Remaining acceptance: owner physical retest of INV-10–14 changes after publication; other non-inventory physical checks deferred from .27 remain open. Published DEV `.34` is rollback; Stable v16.5.11 unchanged.
+- Published release/source commit: `84d8e2b0bdfc090cd1de6a809cf6cf221525ec56`; Pages run `50241782967` succeeded. Live index, manifest, worker and inventory JavaScript are HTTP 200 and SHA-256 match the release tree. Application and service-worker cache both report `.35`.
+- Live isolated Chrome/CDP: DEV manifest is `Laba Nice Day DEV` / `LND DEV`, standalone with relative start/scope; the `.35` worker controlled the page. Offline reload preserved a synthetic DEV marker. Stable custom origin `https://lnd.rbcepres.com/` remained v16.5.11 and did not contain that marker; no DEV badge or page errors appeared there.
+- Remaining acceptance: owner physical retest of INV-10–14 changes; no physical pass is inferred. Other non-inventory physical checks deferred from .27 remain open. Published DEV `.34` is rollback; Stable v16.5.11/custom domain unchanged.
 
 ## DEV .34 — automated acceptance and physical gate — 2026-12-18
 

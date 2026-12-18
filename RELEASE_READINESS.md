@@ -1,8 +1,8 @@
 # LND Stable v16.5.10 — Accepted Production Baseline
 
-## DEV .35 release verification — automated gates passed — 2026-12-18
+## DEV .35 release verification — published successfully — 2026-12-18
 
-The frozen application tree is `2b03a29c1e90e1016e4bf80b31f3209132c26915` (`v16.5.12-dev.2.2.35`). Verification checkpoint `ce8f427f6134e2764b83d9c321c6ca5e1feaad6f` changes only tests and preserves the tested app/SW files byte-for-byte. Engine tests passed 40/40; focused browser checks 58/58; full one-worker Playwright suite 164/164. Visual evidence was inspected at target tablet, reduced-height landscape and phone viewports. Pages publication and live-origin verification are pending. Preserve published DEV .34 `19b0753d7de02f908964e08ad51f8c60b857eea6` as rollback. Stable v16.5.11 must remain unchanged. No physical acceptance is inferred.
+The frozen application tree is `2b03a29c1e90e1016e4bf80b31f3209132c26915` (`v16.5.12-dev.2.2.35`). Verification checkpoint `ce8f427f6134e2764b83d9c321c6ca5e1feaad6f` and release source commit `84d8e2b0bdfc090cd1de6a809cf6cf221525ec56` preserve the tested app/SW bytes. Engine tests passed 40/40; focused browser checks 58/58; full one-worker Playwright suite 164/164. DEV Pages run `50241782967` succeeded; live app/cache are `.35`, live asset hashes match, and isolated browser verification confirmed service-worker control, offline reload and storage separation from Stable `lnd.rbcepres.com` v16.5.11. Preserve published `.34` main/source commit `462a6b02f5560dd67ce46dc9bb75f62191e8ed3f` (application candidate `19b0753d7de02f908964e08ad51f8c60b857eea6`) as rollback. No physical acceptance is inferred; Stable must remain unchanged.
 
 ## DEV .34 publication checkpoint
 
