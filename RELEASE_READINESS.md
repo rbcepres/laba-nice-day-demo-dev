@@ -1,5 +1,9 @@
 # LND Stable v16.5.10 — Accepted Production Baseline
 
+## DEV .35 release verification — automated gates passed — 2026-12-18
+
+The frozen application tree is `2b03a29c1e90e1016e4bf80b31f3209132c26915` (`v16.5.12-dev.2.2.35`). Verification checkpoint `ce8f427f6134e2764b83d9c321c6ca5e1feaad6f` changes only tests and preserves the tested app/SW files byte-for-byte. Engine tests passed 40/40; focused browser checks 58/58; full one-worker Playwright suite 164/164. Visual evidence was inspected at target tablet, reduced-height landscape and phone viewports. Pages publication and live-origin verification are pending. Preserve published DEV .34 `19b0753d7de02f908964e08ad51f8c60b857eea6` as rollback. Stable v16.5.11 must remain unchanged. No physical acceptance is inferred.
+
 ## DEV .34 publication checkpoint
 
 The `.34` candidate passed 37/37 inventory-engine tests and 156/156 Playwright tests on immutable app/test commit `19b0753d7de02f908964e08ad51f8c60b857eea6`. DEV source/release commit `c2038feadb7dea0d65c845c5aba301dc5518af8f` was published; GitHub Pages legacy build `1477225882` is `built` for that exact commit. Live app, cache, manifest, assets, offline reload, service-worker control and DEV/Stable origin isolation passed. Published `.33` (`74742c3ecfe81e0ae416cd5ecbaac326160e4c9e`) is the rollback point. This is a DEV-only release. Physical acceptance remains open; this does not authorize Stable promotion. Stable v16.5.11 remains unchanged.

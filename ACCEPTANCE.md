@@ -1,5 +1,15 @@
 # LND Acceptance Record
 
+## DEV .35 — automated acceptance passed; deployment verification pending — 2026-12-18
+
+- Immutable application tree: `2b03a29c1e90e1016e4bf80b31f3209132c26915`, version/cache `.35`.
+- Verification checkpoint: `ce8f427f6134e2764b83d9c321c6ca5e1feaad6f`; only test fixture/selector updates differ from the application candidate. `index.html`, `sw.js`, `manifest.webmanifest`, `inventory-engine.js`, and `inventory-redesign.js` match the application candidate.
+- Inventory engine: **40/40 PASS**. Focused browser verification: **58/58 PASS**. Consolidated browser regression: **164/164 PASS**, one worker, installed Chrome 159 via isolated CDP, synthetic data, port 4174, Stable-upgrade fixture pointed at `/Users/rcepres/LND/laba-nice-day-demo`.
+- Initial consolidated attempt was 160/164. The four failures were triaged as one missing environment path for the Stable synthetic upgrade, two stale selectors/labels for renamed inventory actions, and an obsolete strict-shortage assertion. Corrected fixtures test the current labels and the approved cancel → restock → retry path. No product assertion was removed or weakened.
+- Visual evidence was inspected at tablet landscape 1097×634/DPR 1.75, reduced-height 1097×450 and phone 390×844. Paths: `artifacts/tablet-ux/v16.5.12-dev.2.2.35/visual/` and the sibling candidate screenshots. This does not count as device acceptance.
+- Confirmed `.34` INV-13 cause: shortage returned `pending` with no deduction, but confirmation persisted the order after discarding that result. `.35` requires explicit physical-stock confirmation, revalidates changed balances, records only available stock plus an auditable unaccounted-consumption exception, and commits this atomically.
+- Remaining acceptance: owner physical retest of INV-10–14 changes after publication; other non-inventory physical checks deferred from .27 remain open. Published DEV `.34` is rollback; Stable v16.5.11 unchanged.
+
 ## DEV .34 — automated acceptance and physical gate — 2026-12-18
 
 - Tested immutable application commit: `19b0753d7de02f908964e08ad51f8c60b857eea6`, version `v16.5.12-dev.2.2.34`, service-worker cache `lnd-demo-dev-v16.5.12-dev.2.2.34`.

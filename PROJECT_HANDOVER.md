@@ -1,5 +1,17 @@
 # LND Project Handover
 
+## Current handover — DEV .35 verification and publication — 2026-12-18
+
+Worktree: `/private/tmp/lnd-inventory-redesign`, branch `feature/inventory-exceptions-v16.5.12-dev.2.2.35`. Published DEV `.34` remains the rollback target; Stable v16.5.11 unchanged.
+
+Application candidate `2b03a29c1e90e1016e4bf80b31f3209132c26915` contains the frozen `.35` application. Verification checkpoint `ce8f427f6134e2764b83d9c321c6ca5e1feaad6f` differs only in two test files; application and service-worker assets match byte-for-byte. Engine tests: **40/40**. Focused Playwright: **58/58**. Full retained Playwright suite: **164/164**, one worker, installed Chrome/CDP, synthetic state, port 4174 and `LND_STABLE_ROOT` set to the actual Stable checkout. Screenshot evidence was visually inspected at 1097×634/DPR1.75, 1097×450 and phone dimensions.
+
+Chrome fixture recovered after the owner closed applications. Memory free is 51% versus 55% immediately after cleanup and 33% before; swap is 4.88/6 GiB versus 5.56/7 GiB immediately after cleanup and 8.17/9 GiB before. Isolated Chrome/CDP smoke completed in 592 ms. No unrelated processes or projects were changed.
+
+Initial 160/164 failures were environmental/stale test expectations, not application defects: `LND_STABLE_ROOT` was omitted; two selectors still referenced old action labels; and the Dot scenario asserted the superseded absolute shortage block. Corrected tests passed; Dot confirms cancel is mutation-free, restock enables same-load retry, and duplicate retry does not deduct again. `.34` root cause and `.35` correction are documented in the acceptance/status records.
+
+**Next:** complete the authorized DEV-only Pages publication; verify source/app hashes, version/cache, manifest, service-worker control, offline reload and DEV/Stable storage isolation. Do not promote Stable. After live verification, provide focused physical retest instructions and await owner results. No other project was accessed.
+
 ## Current checkpoint — DEV .33 persisted settings correction published — 2026-12-17
 
 DEV .33 (`v16.5.12-dev.2.2.33`) is published from `74742c3ecfe81e0ae416cd5ecbaac326160e4c9e`; Pages deployment `8627311623` succeeded. Immediate rollback is published .32 at `027adb771aacfadcbb90bb25b4c72898228909a1`. Live root, manifest and `sw.js` hashes match the candidate; live app and cache are .33. Isolated live browser smoke verified service-worker control, offline reload and distinct DEV/Stable storage origins. Stable remains v16.5.11.

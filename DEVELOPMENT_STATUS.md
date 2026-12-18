@@ -1,5 +1,14 @@
 # LND Development Status
 
+## DEV .35 — release verification passed — 2026-12-18
+
+- Published DEV `.34` (`19b0753d7de02f908964e08ad51f8c60b857eea6`) remains the rollback target; Stable v16.5.11 is unchanged. `.35` application implementation is frozen at `2b03a29c1e90e1016e4bf80b31f3209132c26915` (`v16.5.12-dev.2.2.35`). Verification checkpoint `ce8f427f6134e2764b83d9c321c6ca5e1feaad6f` contains only two regression-test updates; application and service-worker files are byte-identical to `2b03a29`.
+- The full retained Playwright suite passed **164/164** with one worker, synthetic state, port 4174 and installed Chrome/CDP. The independent inventory engine suite passed **40/40**. Focused .35/browser checks passed **58/58**. The prior 160/164 run had no application failures: one Stable-upgrade fixture lacked `LND_STABLE_ROOT`; two tests used retired menu wording/selectors; one Dot scenario asserted the superseded strict-blocking flow. The fixture and tests now reflect the existing Stable path, owner-approved action labels and explicit cancel/restock/retry behavior, without weakening assertions.
+- The Dot regression confirms a shortage prompt leaves stock, order and movement state unchanged when canceled; restocking and retrying starts the stage and deducts both products once; a duplicate application attempt creates no additional movements. Historical `.34` root cause remains confirmed: the engine returned `pending` without deducting, while order confirmation ignored that result and persisted anyway.
+- After the owner closed applications, current memory pressure showed 51% free (55% immediately after cleanup; 33% before cleanup). Swap was 4.88 GiB used of 6 GiB, compared with 5.56 GiB of 7 GiB immediately after cleanup and 8.17 GiB of 9 GiB before. Isolated Chrome 159/CDP smoke passed in 592 ms. No unrelated process was stopped or modified.
+- Required screenshots were visually inspected in `artifacts/tablet-ux/v16.5.12-dev.2.2.35/visual/` and its candidate evidence root, covering menu/action groups, form validation, package selection, shortage confirmation, exception review/resolution, stock views, reduced-height and phone layouts. Browser evidence is not physical acceptance.
+- DEV publication is in progress under standing authorization. No .35 physical acceptance is claimed. Preserve `.34`; do not promote Stable. Non-inventory physical acceptance deferred from .27 remains outstanding.
+
 ## DEV .34 — package-attributed opened stock and inventory views — 2026-12-18
 
 - Baseline is published DEV `.33` (`74742c3ecfe81e0ae416cd5ecbaac326160e4c9e`); Stable remains v16.5.11. `.33` physical acceptance is still outstanding and is not closed by this work. Existing non-inventory physical acceptance deferred from .27 also remains open.
