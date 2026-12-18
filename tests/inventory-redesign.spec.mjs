@@ -4,16 +4,31 @@ const key='lndPublicDemo';
 async function owner(page,width=1097,height=634){await page.setViewportSize({width,height});await page.goto('/');await page.waitForFunction(k=>!!localStorage.getItem(k),key);const overlay=page.locator('#authOverlay');if(await overlay.isVisible()){await page.locator('#authUserList [data-auth-user="owner"]').click();await page.locator('#authPin').fill('5678');await page.locator('#authSignIn').click();await expect(overlay).toBeHidden();}}
 async function data(page){return page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)}
 
-test('legacy .27 state receives a versioned inventory migration while unrelated transaction data is preserved',async({page})=>{
+test('legacy .27 state receives inventory model v2 migration while unrelated transaction data is preserved',async({page})=>{
   await owner(page);
   const s=await data(page);
-  expect(s.inventoryCore.modelVersion).toBe(1);
+  expect(s.inventoryCore.modelVersion).toBe(2);
   expect(s.inventoryMigration.version).toBe(1);
   expect(s.inventoryLegacyBackup.products.length).toBeGreaterThan(0);
   expect(s.inventoryCore.mode).toBe('basic');
   expect(s.inventoryCore.products.some(p=>p.id==='det-default')).toBeTruthy();
   expect(s.transactions).toEqual([]);
   expect(await page.locator('#inventoryModeSelect option').allTextContents()).toEqual(['Disabled','Basic','Packaged']);
+});
+
+test('signed-in .33 persisted inventory upgrades to v2 atomically and Inventory Settings render with usable controls',async({page})=>{
+  const pageErrors=[];page.on('pageerror',error=>pageErrors.push(error.message));await owner(page);
+  const before=await page.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k)),old=structuredClone(s.inventoryCore);old.modelVersion=1;delete old.nextOpenedSequence;delete old.migrations;old.packageOpeningPolicy='automatic';for(const p of old.products)delete p.preferredPackageId;for(const b of Object.values(old.balances)){b.looseTicks+=(b.openedLots||[]).reduce((sum,l)=>sum+l.quantityTicks,0);delete b.openedLots;}s.inventoryCore=old;s.uiSettings.showDemoLabels=false;localStorage.setItem(k,JSON.stringify(s));return{transactions:structuredClone(s.transactions),customers:structuredClone(s.customers),catalog:structuredClone(s.catalog)}},key);
+  await page.reload();await expect(page.locator('#authOverlay')).toBeHidden();
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();await page.locator('[data-settings-tab="inventory"]').click();
+  const inventoryPanel=page.locator('[data-settings-panel="inventory"]');await expect(inventoryPanel).toBeVisible();await expect(page.locator('#inventoryModeSelect')).toBeVisible();await expect(page.locator('#inventoryAutoDeduct')).toBeVisible();
+  const geometry=await page.locator('#inventoryModeSelect').evaluate(el=>({rect:el.getBoundingClientRect().toJSON(),display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,disabled:el.disabled}));expect(geometry.rect.width).toBeGreaterThan(100);expect(geometry.rect.height).toBeGreaterThan(20);expect(geometry.display).not.toBe('none');expect(geometry.visibility).toBe('visible');expect(geometry.disabled).toBe(false);
+  await page.locator('#inventoryModeSelect').selectOption('basic');await expect(page.locator('#inventoryModeSelect')).toHaveValue('basic');
+  const after=await page.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));return{version:s.inventoryCore.modelVersion,migration:s.inventoryMigration.modelVersion,transactions:s.transactions,customers:s.customers,catalog:s.catalog,policy:s.inventoryCore.packageOpeningPolicy}},key);
+  expect(after).toMatchObject({version:2,migration:2,transactions:before.transactions,customers:before.customers,catalog:before.catalog,policy:'remember-preferred'});expect(pageErrors).toEqual([]);
+  await expect(page.locator('#demoHeaderBadge')).toBeHidden();
+  await page.evaluate(()=>{history.replaceState(null,'','/laba-nice-day-demo-dev/');window.lndApplyEnvironmentBranding();});
+  await expect(page.locator('#lndDevIndicator')).toBeVisible();
 });
 
 test('Basic inventory list omits packaging controls and the screen uses the shared stock/history view',async({page})=>{
@@ -45,24 +60,28 @@ test('product creation persists immediately and respects active filters by retur
   await expect(page.locator('#inventoryRedesignRoot')).toContainText('Synthetic Tape');
 });
 
-test('Packaged mode uses optional per-product packages with shared opened stock and three persisted presentations',async({page})=>{
+test('Packaged mode uses package-attributed opened stock and remembers By Packaging/By Product per user',async({page})=>{
   await owner(page);
   await page.locator('#nav [data-screen="servicesAdmin"]').click();
   await page.locator('[data-settings-tab="inventory"]').click();
   await page.locator('#inventoryModeSelect').selectOption('packaged');
   const productId=await page.evaluate(()=>state.inventoryCore.products.find(p=>p.id==='det-default').id);
-  const setup=await page.evaluate(pid=>{const e=window.lndInventoryEngineV2.engine();let r=e.definePackage({operationId:'spec:pkg1',actor:'Owner',reason:'synthetic'},pid,{id:'spec-p500',label:'500 mL pouch',size:500});if(!r.ok)return r;const target=e.total(pid),remainder=target-2500;if(remainder<0)return{ok:false,code:'test fixture insufficient'};r=e.reconcilePackaging({operationId:'spec:reconcile',actor:'Owner',reason:'synthetic'},pid,{looseQuantity:remainder,packageCounts:{'ariel-36l':0,'spec-p500':5}});return r;},productId);
+  const setup=await page.evaluate(pid=>{const e=window.lndInventoryEngineV2.engine();let r=e.definePackage({operationId:'spec:pkg1',actor:'Owner',reason:'synthetic'},pid,{id:'spec-p500',label:'500 mL pouch',size:500});if(!r.ok)return r;const target=e.totalTicks(pid),opened=target-2500000;if(opened<0)return{ok:false,code:'test fixture insufficient'};r=e.reconcilePackaging({operationId:'spec:reconcile',actor:'Owner',reason:'synthetic'},pid,{looseQuantity:0,packageCounts:{'ariel-36l':0,'spec-p500':5},openedTicksByPackage:{'spec-p500':opened}});return r;},productId);
   expect(setup.ok).toBeTruthy();
   await page.locator('#nav [data-screen="inventory"]').click();
+  await expect(page.locator('[data-package-id="spec-p500"]')).toBeVisible();
+  await expect(page.locator('[data-package-id="spec-p500"] .ir-opened')).toHaveText('2.7 L');
+  await page.locator('[data-ir-view]').click();await page.locator('[data-ir-view-choice="by-product"]').click();
   await expect(page.locator('#inventoryRedesignRoot [data-ir-expand="det-default"]')).toHaveCount(1);
-  await page.locator('[data-ir-presentation]').click();await page.locator('[data-ir-presentation-choice="expanded"]').click();
-  await page.locator('[data-ir-presentation]').click();await page.locator('[data-ir-presentation-choice="compact"]').click();
-  await page.locator('[data-ir-presentation]').click();await page.locator('[data-ir-presentation-choice="collapsed"]').click();
-  const pref=await page.evaluate(()=>state.inventoryPresentationByUser);
-  expect(Object.values(pref)).toContain('collapsed');
+  await page.locator('#inventoryRedesignRoot [data-ir-expand="det-default"]').click();
+  await expect(page.locator('[data-product-id="det-default"] .ir-breakdown')).toContainText('500 mL pouch');
+  await page.locator('[data-ir-view]').click();await page.locator('[data-ir-view-choice="by-packaging"]').click();
+  const pref=await page.evaluate(()=>state.inventoryViewByUser);
+  expect(Object.values(pref)).toContain('by-packaging');
   const snap=await data(page);
-  expect(snap.inventoryCore.balances[productId].looseTicks).toBeGreaterThan(0);
+  expect(snap.inventoryCore.balances[productId].openedLots.find(lot=>lot.packageId==='spec-p500').quantityTicks).toBeGreaterThan(0);
   expect(snap.inventoryCore.balances[productId].unopenedCounts['spec-p500']).toBe(5);
+  await page.reload();await owner(page);await page.locator('#nav [data-screen="inventory"]').click();await expect(page.locator('#inventoryRedesignRoot')).toHaveClass(/ir-view-by-packaging/);
 });
 
 test('Confirm Order consumption commits stock, movements and the load idempotency marker together',async({page})=>{

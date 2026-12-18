@@ -169,10 +169,14 @@
   // Keep inventory controls fixed while only the selected inventory list scrolls.
   const originalRenderInventory = window.renderInventory;
   const inventoryState = () => state.inventory || { products: [], movements: [], containers: [] };
-  const stockOf = product => product.unit === 'mL'
-    ? (product.packages || []).reduce((sum, pack) => sum + (Number(pack.sizeMl) || 0) * (Number(pack.unopenedCount) || 0) + (Number(pack.openedRemainingMl) || 0), 0)
+  const stockOf = product => product.packagedModeManaged
+    ? (Number(product.stockQty) || 0)
+      + (product.packages || []).reduce((sum, pack) => sum + (Number(pack.sizeBase ?? pack.sizeMl) || 0) * (Number(pack.unopenedCount) || 0) + (Number(pack.openedRemainingMl ?? pack.openedQty) || 0), 0)
       + (inventoryState().containers || []).filter(container => container.productId === product.id).reduce((sum, container) => sum + (Number(container.qtyMl) || 0), 0)
-    : Number(product.stockQty ?? product.stockPc ?? 0);
+    : product.unit === 'mL'
+      ? (product.packages || []).reduce((sum, pack) => sum + (Number(pack.sizeMl) || 0) * (Number(pack.unopenedCount) || 0) + (Number(pack.openedRemainingMl) || 0), 0)
+        + (inventoryState().containers || []).filter(container => container.productId === product.id).reduce((sum, container) => sum + (Number(container.qtyMl) || 0), 0)
+      : Number(product.stockQty ?? product.stockPc ?? 0);
   const inventoryStatus = product => {
     const available = stockOf(product);
     if (!Number.isFinite(available) || available <= 0) return 'out';
@@ -206,7 +210,19 @@
       const product = inventoryState().products.find(item => item.id === productId);
       if (product) selected.set(product.id, { product, icon });
     }
-    status.textContent = [...selected.values()].map(({ product, icon }) => `${icon} ${product.name}: ${statusLabel(inventoryStatus(product))}`).join(' · ');
+    status.textContent = [...selected.values()].map(({ product, icon }) => {
+      const total = stockOf(product);
+      const base = `${icon} ${product.name}: ${statusLabel(inventoryStatus(product))} · Total ${total.toLocaleString()} ${product.unit || ''}`;
+      if (inventoryState().mode !== 'packaged' || !product.preferredPackageId) return base;
+      const preferred = (product.packages || []).find(pack => pack.id === product.preferredPackageId);
+      if (!preferred) return `${base} · Preferred packaging needs owner review`;
+      const count = Number(preferred.unopenedCount) || 0;
+      const opened = Number(preferred.openedRemainingMl ?? preferred.openedQty) || 0;
+      const amount = `${preferred.label || 'Preferred package'} · ${count} unopened${opened > 0 ? ` · ${opened.toLocaleString()} ${product.unit} opened` : ''}`;
+      if (count > 0 || opened > 0) return `${base} · Preferred ${amount}`;
+      const alternative = (product.packages || []).find(pack => pack.id !== preferred.id && Number(pack.unopenedCount) > 0);
+      return `${base} · Preferred unavailable${alternative ? ` · Alternative ${alternative.label || 'package'}: ${alternative.unopenedCount} available` : ' · Other stock remains'}`;
+    }).join(' · ');
     status.hidden = !status.textContent;
   };
   if (typeof renderOrderSupplySummary === 'function') {

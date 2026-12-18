@@ -5,7 +5,7 @@ import Engine from '../inventory-engine.js';
 const { createEngine, emptyInventory, selectPackages, toTicks, totalTicks, migrateLegacyInventory } = Engine;
 const ticks = value => toTicks(value);
 let nextId = 0;
-function fixture({ mode = 'packaged', packageOpeningPolicy = 'automatic', authorize = () => true, persist = () => {} } = {}) {
+function fixture({ mode = 'packaged', packageOpeningPolicy = 'fully-automatic', authorize = () => true, persist = () => {} } = {}) {
   nextId = 0;
   const data = emptyInventory({ mode, packageOpeningPolicy });
   const engine = createEngine(data, { authorize, persist, now: () => 1700000000000 + nextId, idFactory: () => `generated-${++nextId}` });
@@ -16,6 +16,12 @@ function fixture({ mode = 'packaged', packageOpeningPolicy = 'automatic', author
 }
 function define(engine, productId, id, size) {
   return engine.definePackage({ operationId: `package:${id}`, actor: 'Owner', reason: 'Test package' }, productId, { id, label: id, size: Number(size) });
+}
+function consumeWithReview(engine, operation, plan) {
+  const result=engine.consume(operation,plan);
+  if(result.status!=='selection-required')return result;
+  const selections={};for(const deficit of result.deficits)selections[deficit.productId]={packageCounts:deficit.suggestedSelection||{},remember:false};
+  return engine.consume(operation,plan,selections);
 }
 
 test('quantities use exact fixed-point ticks and reject unsupported precision', () => {
@@ -115,10 +121,10 @@ test('package opening is a zero-net movement and consumption is a separate movem
   assert.equal(openMovement.kind, 'package_opening');
   assert.equal(openMovement.quantityDeltaTicks, 0);
   assert.equal(openMovement.transferredTicks, ticks(500));
-  const consumed = engine.consume({ operationId: 'consume-1', actor: 'Attendant', related: { orderId: 10 } }, [{ productId: 'det', quantity: 30 }]);
+  const consumed = consumeWithReview(engine,{ operationId: 'consume-1', actor: 'Attendant', related: { orderId: 10 } }, [{ productId: 'det', quantity: 30 }]);
   assert.equal(consumed.status, 'applied');
   assert.equal(engine.totalTicks('det'), before - ticks(30));
-  assert.deepEqual(engine.snapshot().movements.slice(-2).map(item => item.kind), ['package_opening', 'consumption']);
+  assert.deepEqual(engine.snapshot().movements.slice(-1).map(item => item.kind), ['consumption']);
 });
 
 test('multi-product shortage is atomic and can be restocked and retried once', () => {
@@ -133,7 +139,7 @@ test('multi-product shortage is atomic and can be restocked and retried once', (
   assert.equal(short.code, 'INSUFFICIENT_STOCK');
   assert.deepEqual(engine.snapshot(), before);
   engine.replenish({ operationId: 'fab-restock' }, 'fab', { looseQuantity: 20 });
-  const applied = engine.consume({ operationId: 'order-50:stage-1', actor: 'Attendant' }, [
+  const applied = consumeWithReview(engine,{ operationId: 'order-50:stage-1', actor: 'Attendant' }, [
     { productId: 'det', quantity: 20 }, { productId: 'fab', quantity: 20 }
   ]);
   assert.equal(applied.status, 'applied');
@@ -152,7 +158,7 @@ test('attendant package selection cancellation has no mutation; valid selection 
   const needed = engine.consume({ operationId: 'attendant-op' }, [{ productId: 'det', quantity: 550 }]);
   assert.equal(needed.code, 'PACKAGE_SELECTION_REQUIRED');
   assert.deepEqual(engine.snapshot(), prior);
-  const done = engine.consume({ operationId: 'attendant-op' }, [{ productId: 'det', quantity: 550 }], { det: { '500': 2 } });
+  const done = engine.consume({ operationId: 'attendant-op' }, [{ productId: 'det', quantity: 550 }], { det: { packageCounts:{'500': 2} } });
   assert.equal(done.status, 'applied');
   assert.equal(engine.total('det'), 450);
   assert.equal(engine.snapshot().balances.det.unopenedCounts['500'], 0);
@@ -179,10 +185,10 @@ test('reconciliation after repeated openings and consumption preserves total and
   const {engine,add}=fixture();add('det');define(engine,'det','p500',500);define(engine,'det','p1000',1000);
   engine.replenish({operationId:'receive' },'det',{packageCounts:{p500:4,p1000:2}});
   const start=engine.totalTicks('det');
-  engine.consume({operationId:'consume-a',actor:'Attendant'},[{productId:'det',quantity:30}]);
-  engine.consume({operationId:'consume-b',actor:'Attendant'},[{productId:'det',quantity:550}]);
+  consumeWithReview(engine,{operationId:'consume-a',actor:'Attendant'},[{productId:'det',quantity:30}]);
+  consumeWithReview(engine,{operationId:'consume-b',actor:'Attendant'},[{productId:'det',quantity:550}]);
   const total=engine.totalTicks('det');
-  const r=engine.reconcilePackaging({operationId:'physical-reconcile',actor:'Owner',reason:'Attendant opened different bottle'},'det',{looseQuantity:Engine.fromTicks(total)-2000,packageCounts:{p500:0,p1000:2}});
+  const r=engine.reconcilePackaging({operationId:'physical-reconcile',actor:'Owner',reason:'Attendant opened different bottle'},'det',{looseQuantity:0,packageCounts:{p500:2,p1000:2},openedTicksByPackage:{p500:ticks(420)}});
   assert.equal(r.ok,true);assert.equal(engine.totalTicks('det'),total);assert.equal(start-total,ticks(580));
   const movements=engine.snapshot().movements;
   assert.equal(movements.filter(m=>m.kind==='package_opening').every(m=>m.quantityDeltaTicks===0),true);
@@ -193,7 +199,7 @@ test('stock adjustment accepts explicit physical distribution; a return compensa
   const { engine, add } = fixture();
   add('det'); define(engine, 'det', '500', 500);
   engine.replenish({ operationId: 'receive' }, 'det', { packageCounts: { '500': 2 } });
-  engine.consume({ operationId: 'consumption-1', actor: 'Attendant' }, [{ productId: 'det', quantity: 50 }]);
+  consumeWithReview(engine,{ operationId: 'consumption-1', actor: 'Attendant' }, [{ productId: 'det', quantity: 50 }]);
   const adjusted = engine.adjust({ operationId: 'adjustment-1', reason: 'Physical count', actor: 'Owner' }, 'det', { looseQuantity: 400, packageCounts: { '500': 1 } });
   assert.equal(adjusted.ok, true);
   const returned = engine.returnConsumption({ operationId: 'return-1', reason: 'Unused supplies', actor: 'Owner' }, 'consumption-1');
@@ -204,7 +210,7 @@ test('stock adjustment accepts explicit physical distribution; a return compensa
 
 test('multi-source compensation commits once and does not touch the source order history',()=>{
   const {engine,add}=fixture({mode:'basic'});add('det','mL');engine.replenish({operationId:'receive'},'det',{looseQuantity:100});
-  engine.consume({operationId:'event-a'},[{productId:'det',quantity:20}]);engine.consume({operationId:'event-b'},[{productId:'det',quantity:15}]);
+  consumeWithReview(engine,{operationId:'event-a'},[{productId:'det',quantity:20}]);consumeWithReview(engine,{operationId:'event-b'},[{productId:'det',quantity:15}]);
   const before=engine.totalTicks('det');
   const result=engine.returnConsumptionPlans({operationId:'cancel-return',actor:'Owner',reason:'Unused'},[{originId:'event-a'},{originId:'event-b'}]);
   assert.equal(result.ok,true);assert.equal(engine.totalTicks('det'),before+ticks(35));
@@ -301,7 +307,7 @@ test('unit conversion aliases preserve base-unit quantity and malformed orphan c
 
 test('legacy Advanced migration preserves package and container balances without duplication', () => {
   const migrated = migrateLegacyInventory({
-    mode: 'advanced', automaticDeduction: true, packageOpeningPolicy: 'automatic',
+    mode: 'advanced', automaticDeduction: true, packageOpeningPolicy: 'fully-automatic',
     products: [{ id: 'det', name: 'Ariel', type: 'detergent', unit: 'mL', stockQty: 0, packages: [{ id: 'p1', label: '1 L', sizeMl: 1000, unopenedCount: 2, openedRemainingMl: 100 }], reorderAt: 50 }],
     containers: [{ id: 'c1', productId: 'det', qtyMl: 250 }],
     movements: [{ ts: 1, productId: 'det', containerId: 'c1', qty: -50, kind: 'consumption' }]
@@ -309,7 +315,8 @@ test('legacy Advanced migration preserves package and container balances without
   assert.equal(migrated.ok, true);
   assert.equal(migrated.inventory.mode, 'packaged');
   assert.equal(totalTicks(migrated.inventory, 'det'), ticks(2350));
-  assert.equal(migrated.inventory.balances.det.looseTicks, ticks(350));
+  assert.equal(migrated.inventory.balances.det.looseTicks, ticks(250));
+  assert.equal(migrated.inventory.balances.det.openedLots.reduce((sum,lot)=>sum+lot.quantityTicks,0),ticks(100));
   assert.equal(migrated.inventory.balances.det.unopenedCounts.p1, 2);
   assert.equal(migrated.inventory.legacyMovements.length, 1);
 });
@@ -398,4 +405,57 @@ test('large package counts retain deterministic minimum-count selection without 
   define(engine,'overflow','huge',Number.MAX_SAFE_INTEGER/1000);
   const result=engine.replenish({operationId:'overflow-receive'},'overflow',{packageCounts:{huge:Number.MAX_SAFE_INTEGER}});
   assert.equal(result.ok,false);
+});
+
+test('v1 shared opened balance migrates once to approved package attribution without stock movements',()=>{
+  const old=emptyInventory({mode:'packaged',packageOpeningPolicy:'automatic'});old.modelVersion=1;delete old.nextOpenedSequence;delete old.migrations;
+  old.products=[{id:'det',name:'Ariel',category:'Detergent',baseUnit:'mL',lowStockTicks:0,approachingLowTicks:0,active:true,preferredPackageId:'small'}];
+  old.packageDefinitions=[{id:'small',productId:'det',label:'500 mL pouch',sizeTicks:ticks(500),active:true},{id:'large',productId:'det',label:'1 L bottle',sizeTicks:ticks(1000),active:true}];
+  old.balances={det:{looseTicks:ticks(1250),unopenedCounts:{small:2,large:1}}};old.movements=[];old.operations={};old.returnedConsumptions={};
+  const migrated=Engine.migrateInventoryModelV1ToV2(old,{now:()=>1234});assert.equal(migrated.ok,true);assert.equal(migrated.inventory.modelVersion,2);assert.equal(migrated.inventory.packageOpeningPolicy,'remember-preferred');
+  assert.equal(totalTicks(migrated.inventory,'det'),ticks(3250));assert.deepEqual(migrated.inventory.balances.det.unopenedCounts,{small:2,large:1});
+  assert.equal(migrated.inventory.balances.det.openedLots[0].packageId,'small');assert.equal(migrated.inventory.balances.det.openedLots[0].quantityTicks,ticks(1250));assert.equal(migrated.report.openedStockAttributions[0].basis,'existing_valid_preferred_packaging');
+  assert.equal(migrated.inventory.movements.length,0);const again=Engine.migrateInventoryModelV1ToV2(migrated.inventory);assert.equal(again.unchanged,true);assert.deepEqual(again.inventory,migrated.inventory);
+});
+
+test('v1 migration uses recent opening evidence then largest package deterministic tie break',()=>{
+  const base=emptyInventory({mode:'packaged'});base.modelVersion=1;delete base.nextOpenedSequence;delete base.migrations;
+  base.products=[{id:'p',name:'Powder',category:'Detergent',baseUnit:'g',lowStockTicks:0,approachingLowTicks:0,active:true}];
+  base.packageDefinitions=[{id:'a',productId:'p',label:'small',sizeTicks:1000,active:true},{id:'b',productId:'p',label:'large B',sizeTicks:3000,active:true},{id:'c',productId:'p',label:'large C',sizeTicks:3000,active:true}];
+  base.balances={p:{looseTicks:700,unopenedCounts:{a:1,b:0,c:0}}};base.movements=[{id:'open-old',productId:'p',kind:'package_opening',timestamp:10,before:{packages:[{id:'a',unopenedCount:1},{id:'b',unopenedCount:1},{id:'c',unopenedCount:0}]},after:{packages:[{id:'a',unopenedCount:1},{id:'b',unopenedCount:0},{id:'c',unopenedCount:0}]}}];
+  const evidence=Engine.migrateInventoryModelV1ToV2(base,{now:()=>99});assert.equal(evidence.ok,true);assert.equal(evidence.report.openedStockAttributions[0].packageId,'b');
+  delete base.movements[0].timestamp;const fallback=Engine.migrateInventoryModelV1ToV2(base,{now:()=>101});assert.equal(fallback.ok,true);assert.equal(fallback.report.openedStockAttributions[0].packageId,'b');assert.equal(fallback.report.openedStockAttributions[0].basis,'largest_configured_package_deterministic_tie_break');
+});
+
+test('opened-stock consumption is FIFO across package sizes',()=>{
+  const {engine,add}=fixture({packageOpeningPolicy:'always-confirm'});add('det');define(engine,'det','p500',500);define(engine,'det','p1000',1000);
+  engine.replenish({operationId:'fifo-receive'},'det',{packageCounts:{p500:1,p1000:1}});engine.openPackages({operationId:'open-first'},'det',{p500:1});engine.openPackages({operationId:'open-second'},'det',{p1000:1});
+  const before=engine.totalTicks('det'),result=engine.consume({operationId:'fifo-consume'},[{productId:'det',quantity:600}]);assert.equal(result.ok,true);assert.equal(engine.totalTicks('det'),before-ticks(600));
+  const lots=engine.snapshot().balances.det.openedLots;assert.equal(lots.length,1);assert.equal(lots[0].packageId,'p1000');assert.equal(lots[0].quantityTicks,ticks(900));
+});
+
+test('repeated openings of the same package size retain distinct FIFO lot order',()=>{
+  const {engine,add}=fixture();add('det');define(engine,'det','p500',500);engine.replenish({operationId:'repeat-receive'},'det',{packageCounts:{p500:2}});
+  engine.openPackages({operationId:'repeat-open-1'},'det',{p500:1});engine.openPackages({operationId:'repeat-open-2'},'det',{p500:1});
+  const before=engine.snapshot().balances.det.openedLots.map(lot=>({...lot}));assert.equal(before[0].fifoOrder<before[1].fifoOrder,true);
+  const consumed=engine.consume({operationId:'repeat-consume'},[{productId:'det',quantity:600}]);assert.equal(consumed.status,'applied');
+  const after=engine.snapshot().balances.det.openedLots;assert.equal(after.length,1);assert.equal(after[0].id,before[1].id);assert.equal(after[0].quantityTicks,ticks(400));
+});
+
+test('remember-preferred prompts without mutation, establishes an audited initial preference, and preserves it for alternatives',()=>{
+  const {engine,add}=fixture({packageOpeningPolicy:'remember-preferred'});add('det');define(engine,'det','p500',500);define(engine,'det','p1000',1000);engine.replenish({operationId:'pref-receive'},'det',{packageCounts:{p500:1,p1000:2}});
+  const before=engine.snapshot(),prompt=engine.consume({operationId:'pref-first'},[{productId:'det',quantity:30}]);assert.equal(prompt.status,'selection-required');assert.deepEqual(prompt.deficits[0].suggestedSelection,{p500:1});assert.deepEqual(engine.snapshot(),before);
+  const chosen=engine.consume({operationId:'pref-first'},[{productId:'det',quantity:30}],{det:{packageCounts:{p500:1},remember:true}});assert.equal(chosen.ok,true);assert.equal(engine.snapshot().products[0].preferredPackageId,'p500');assert.equal(engine.snapshot().movements.filter(m=>m.kind==='package_preference_changed').length,1);
+  const alternative=engine.consume({operationId:'pref-second'},[{productId:'det',quantity:600}]);assert.equal(alternative.status,'selection-required');assert.equal(alternative.deficits[0].suggestedSelection.p1000,1);
+  const completed=engine.consume({operationId:'pref-second'},[{productId:'det',quantity:600}],{det:{packageCounts:{p1000:1},remember:false}});assert.equal(completed.ok,true);assert.equal(engine.snapshot().products[0].preferredPackageId,'p500');
+});
+
+test('both package selection policies expose a reviewable plan without changing balances',()=>{
+  for(const policy of ['always-confirm','fully-automatic']){const {engine,add}=fixture({packageOpeningPolicy:policy});add('det');define(engine,'det','a500',500);define(engine,'det','b1000',1000);engine.replenish({operationId:`receive-${policy}`},'det',{packageCounts:{a500:2,b1000:2}});const before=engine.snapshot(),prompt=engine.consume({operationId:`prompt-${policy}`},[{productId:'det',quantity:800}]);assert.equal(prompt.status,'selection-required');assert.deepEqual(prompt.deficits[0].suggestedSelection,{b1000:1});assert.deepEqual(engine.snapshot(),before);}
+});
+
+test('packaging reconciliation preserves stock and package archiving rejects remaining attribution',()=>{
+  const {engine,add}=fixture();add('det');define(engine,'det','small',500);define(engine,'det','large',1000);engine.replenish({operationId:'recon-receive'},'det',{packageCounts:{small:2,large:1}});const before=engine.totalTicks('det');
+  const reconciled=engine.reconcilePackaging({operationId:'recon-run',reason:'Physical package differed',actor:'Owner'},'det',{packageCounts:{small:1,large:1},openedTicksByPackage:{small:ticks(500)}});assert.equal(reconciled.ok,true);assert.equal(engine.totalTicks('det'),before);assert.equal(engine.snapshot().balances.det.openedLots[0].openedAt,null);
+  assert.equal(engine.archivePackageDefinition({operationId:'archive-block'},'det','small').code,'PACKAGE_STOCK_REMAINS');assert.equal(engine.snapshot().movements.filter(m=>m.kind==='package_opening'&&m.operationId==='recon-run').length,0);
 });

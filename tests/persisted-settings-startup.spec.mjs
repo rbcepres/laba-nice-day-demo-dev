@@ -2,7 +2,7 @@ import { test, expect } from './chrome-cdp-fixtures.mjs';
 import { mkdir } from 'node:fs/promises';
 
 const key = 'lndPublicDemo';
-const evidenceDir = 'artifacts/tablet-ux/v16.5.12-dev.2.2.33/focused-dpr-1.75';
+const evidenceDir = 'artifacts/tablet-ux/v16.5.12-dev.2.2.34/focused-dpr-1.75';
 
 test.use({ deviceScaleFactor: 1.75 });
 
@@ -24,15 +24,34 @@ async function signInSysAdmin(page) {
 async function persistPriorReleaseSession(page, showDemoLabels) {
   const saved = await page.evaluate(({ storageKey, showDemoLabels }) => {
     const state = JSON.parse(localStorage.getItem(storageKey));
+    // Recreate the persisted .33 inventory representation without opening a
+    // new app session: shared opened stock lived in looseTicks and settings
+    // were already tied to the signed-in account.
+    if (state.inventoryCore?.modelVersion === 2) {
+      const prior = structuredClone(state.inventoryCore);
+      prior.modelVersion = 1;
+      delete prior.nextOpenedSequence;
+      delete prior.migrations;
+      prior.packageOpeningPolicy = 'automatic';
+      for (const product of prior.products) delete product.preferredPackageId;
+      for (const balance of Object.values(prior.balances)) {
+        balance.looseTicks += (balance.openedLots || []).reduce((sum, lot) => sum + lot.quantityTicks, 0);
+        delete balance.openedLots;
+      }
+      state.inventoryCore = prior;
+    }
     state.session = { ...state.session, userId: 'sysadmin', locked: false };
     state.uiSettings = { ...state.uiSettings, showDemoLabels };
     localStorage.setItem(storageKey, JSON.stringify(state));
     sessionStorage.removeItem('lndSettingsTab');
-    return { inventoryModelVersion: state.inventoryCore?.modelVersion, userId: state.session.userId };
+    const totals = (state.inventoryCore?.products || []).map(product => [product.id, window.LNDInventoryEngine.totalTicks(state.inventoryCore, product.id)]);
+    return { inventoryModelVersion: state.inventoryCore?.modelVersion, userId: state.session.userId, totals };
   }, { storageKey: key, showDemoLabels });
-  expect(saved).toEqual({ inventoryModelVersion: 1, userId: 'sysadmin' });
+  expect(saved.inventoryModelVersion).toBe(1);
+  expect(saved.userId).toBe('sysadmin');
   await page.reload();
   await expect(page.locator('#authOverlay')).toBeHidden();
+  return saved;
 }
 
 async function setCanonicalDevPath(page) {
@@ -42,11 +61,11 @@ async function setCanonicalDevPath(page) {
   });
 }
 
-test('persisted signed-in .31 inventory state initializes visible and usable Inventory settings after .32 upgrade', async ({ page }) => {
+test('persisted signed-in .33 inventory state upgrades once, conserves stock, and renders usable .34 Inventory Settings', async ({ page }) => {
   const runtimeErrors = [];
   page.on('pageerror', error => runtimeErrors.push(error.message));
   await signInSysAdmin(page);
-  await persistPriorReleaseSession(page, false);
+  const before = await persistPriorReleaseSession(page, false);
 
   await page.locator('#nav [data-screen="servicesAdmin"]').click();
   const tab = page.locator('#settingsTabs [data-settings-tab="inventory"]');
@@ -67,6 +86,16 @@ test('persisted signed-in .31 inventory state initializes visible and usable Inv
   expect(panelGeometry.visibility).toBe('visible');
   expect(panelGeometry.opacity).toBeGreaterThan(0);
   await expect(page.locator('#inventoryModeSettings')).toBeVisible();
+  const migrated = await page.evaluate(storageKey => {
+    const state = JSON.parse(localStorage.getItem(storageKey));
+    return { version: state.inventoryCore.modelVersion, migration: state.inventoryMigration.modelVersion,
+      totals: state.inventoryCore.products.map(product => [product.id, window.LNDInventoryEngine.totalTicks(state.inventoryCore, product.id)]),
+      migrationEntries: state.inventoryCore.migrations.filter(item => item.id === 'inventory-model-v2').length };
+  }, key);
+  expect(migrated.version).toBe(2);
+  expect(migrated.migration).toBe(2);
+  expect(migrated.totals).toEqual(before.totals);
+  expect(migrated.migrationEntries).toBe(1);
   const mode = page.locator('#inventoryModeSelect');
   await expect(mode).toBeVisible();
   await expect(mode).toBeEnabled();
@@ -74,6 +103,12 @@ test('persisted signed-in .31 inventory state initializes visible and usable Inv
   await expect(mode.locator('option')).toHaveCount(3);
   await page.keyboard.press('Escape');
   await expect(page.locator('#resetInventoryStock')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#authOverlay')).toBeHidden();
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();
+  await page.locator('#settingsTabs [data-settings-tab="inventory"]').click();
+  await expect(mode).toHaveValue('basic');
+  expect(await page.evaluate(storageKey => JSON.parse(localStorage.getItem(storageKey)).inventoryCore.migrations.filter(item => item.id === 'inventory-model-v2').length, key)).toBe(1);
   expect(runtimeErrors).toEqual([]);
 
   await mkdir(evidenceDir, { recursive: true });

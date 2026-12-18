@@ -3,7 +3,7 @@ import path from 'node:path';
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 
 const key='lndPublicDemo';
-const evidence=process.env.LND_UX_RELEASE_EVIDENCE_DIR||'artifacts/tablet-ux/v16.5.12-dev.2.2.33';
+const evidence=process.env.LND_UX_RELEASE_EVIDENCE_DIR||'artifacts/tablet-ux/v16.5.12-dev.2.2.34';
 
 async function owner(page,width=1097,height=634){
   await page.setViewportSize({width,height});
@@ -38,13 +38,14 @@ async function seedVisualProducts(page){
     add('visual-ariel','Ariel Liquid Detergent — Concentrate','detergent','mL',3850,400,1200);
     pkg('visual-ariel','visual-ariel-1000','1 L bottle',1000);
     pkg('visual-ariel','visual-ariel-500','500 mL bottle',500);
-    let r=e.reconcilePackaging({operationId:'layout:reconcile:ariel',actor:'Synthetic Owner',reason:'Synthetic visual fixture'},'visual-ariel',{looseQuantity:350,packageCounts:{'visual-ariel-1000':2,'visual-ariel-500':3}});if(!r.ok)throw Error(r.message||r.code);
+    let r=e.reconcilePackaging({operationId:'layout:reconcile:ariel',actor:'Synthetic Owner',reason:'Synthetic visual fixture'},'visual-ariel',{looseQuantity:0,packageCounts:{'visual-ariel-1000':2,'visual-ariel-500':3},openedTicksByPackage:{'visual-ariel-500':350000}});if(!r.ok)throw Error(r.message||r.code);
     add('visual-downy','Downy Fabric Conditioner Professional','fabcon','mL',4300,300,900);
     pkg('visual-downy','visual-downy-1000','1 L bottle',1000);
-    r=e.reconcilePackaging({operationId:'layout:reconcile:downy',actor:'Synthetic Owner',reason:'Synthetic visual fixture'},'visual-downy',{looseQuantity:300,packageCounts:{'visual-downy-1000':4}});if(!r.ok)throw Error(r.message||r.code);
+    r=e.reconcilePackaging({operationId:'layout:reconcile:downy',actor:'Synthetic Owner',reason:'Synthetic visual fixture'},'visual-downy',{looseQuantity:0,packageCounts:{'visual-downy-1000':4},openedTicksByPackage:{'visual-downy-1000':300000}});if(!r.ok)throw Error(r.message||r.code);
     add('visual-powder','Powder Detergent — Bulk Refill','detergent','g',1150,200,500);
     pkg('visual-powder','visual-powder-1000','1 kg bag',1000);
-    r=e.reconcilePackaging({operationId:'layout:reconcile:powder',actor:'Synthetic Owner',reason:'Synthetic visual fixture'},'visual-powder',{looseQuantity:150,packageCounts:{'visual-powder-1000':1}});if(!r.ok)throw Error(r.message||r.code);
+    r=e.reconcilePackaging({operationId:'layout:reconcile:powder',actor:'Synthetic Owner',reason:'Synthetic visual fixture'},'visual-powder',{looseQuantity:0,packageCounts:{'visual-powder-1000':1},openedTicksByPackage:{'visual-powder-1000':150000}});if(!r.ok)throw Error(r.message||r.code);
+    r=e.setPreferredPackage({operationId:'layout:preferred:ariel',actor:'Synthetic Owner',reason:'Synthetic default packaging'},'visual-ariel','visual-ariel-1000');if(!r.ok)throw Error(r.message||r.code);
     add('visual-tape','Laundry Tags and Packaging Tape Rolls','Packaging','pc',0,2,5);
     add('visual-bags','Laundry Bags — Heavy Duty','Laundry Packaging','pc',21,5,12);
     return {ok:true};
@@ -52,10 +53,10 @@ async function seedVisualProducts(page){
   expect(result.ok).toBeTruthy();
 }
 
-async function choosePresentation(page,value){
-  await page.locator('[data-ir-presentation]').click();
-  await page.locator(`[data-ir-presentation-choice="${value}"]`).click();
-  await expect(page.locator('[data-ir-presentation-menu]')).toBeHidden();
+async function chooseView(page,value){
+  await page.locator('[data-ir-view]').click();
+  await page.locator(`[data-ir-view-choice="${value}"]`).click();
+  await expect(page.locator('[data-ir-view-menu]')).toBeHidden();
 }
 
 async function assertLayout(page,modeName,width,height){
@@ -65,7 +66,7 @@ async function assertLayout(page,modeName,width,height){
     const headCells=head?[...head.children].map(rect):[],rowCells=row?[...row.children].map(rect):[];
     const status=root.querySelector('.ir-status');
     return {viewport:{width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight},
-      root:rect(root),section:rect(section),heading:rect(heading),add:root.querySelector('[data-ir-add]')?rect(root.querySelector('[data-ir-add]')):null,
+      root:rect(root),view:root.classList.contains('ir-view-by-packaging')?'by-packaging':root.classList.contains('ir-view-by-product')?'by-product':'basic',section:rect(section),heading:rect(heading),add:root.querySelector('[data-ir-add]')?rect(root.querySelector('[data-ir-add]')):null,
       panel:rect(panel),head:head?rect(head):null,list:rect(list),article:rect(row.closest('.ir-product')),row:rect(row),headCells,rowCells,
       status:status?rect(status):null,statusText:status?.textContent,mode:root.className,
       headerColumns:head?getComputedStyle(head).gridTemplateColumns:'',rowColumns:row?getComputedStyle(row).gridTemplateColumns:'',headStyle:head?{padding:getComputedStyle(head).padding,width:getComputedStyle(head).width}:null,rowStyle:row?{padding:getComputedStyle(row).padding,width:getComputedStyle(row).width,boxSizing:getComputedStyle(row).boxSizing}:null,
@@ -79,8 +80,9 @@ async function assertLayout(page,modeName,width,height){
   expect(Math.abs(layout.heading.right-layout.panel.right)).toBeLessThanOrEqual(3);
   expect(layout.panel.width).toBeGreaterThan(width-150);
   if(modeName==='packaged'){
-    expect(layout.headCells).toHaveLength(6);
-    expect(layout.rowCells).toHaveLength(6);
+    const expected=layout.view==='by-packaging'?7:6;
+    expect(layout.headCells).toHaveLength(expected);
+    expect(layout.rowCells).toHaveLength(expected);
   }else{
     expect(layout.headCells).toHaveLength(3);
     expect(layout.rowCells).toHaveLength(3);
@@ -101,7 +103,7 @@ async function assertLayout(page,modeName,width,height){
   return layout;
 }
 
-test('inventory presentations, Basic mode and all main controls use full-width aligned layout',async({page})=>{
+test('By Packaging and By Product, Basic mode and all main controls use full-width aligned layout',async({page})=>{
   await mkdir(evidence,{recursive:true});
   await owner(page,1097,634);
   await mode(page,'packaged');
@@ -109,34 +111,37 @@ test('inventory presentations, Basic mode and all main controls use full-width a
   await page.locator('#nav [data-screen="inventory"]').click();
   const collapsed=await assertLayout(page,'packaged',1097,634);
   await expect(page.locator('#v24InventoryFilters')).toBeHidden();
-  await expect(page.locator('[data-product-id="visual-ariel"] .ir-packages')).toHaveText('—');
+  await expect(page.locator('[data-package-id="visual-ariel-1000"]')).toContainText('Default');
+  await expect(page.locator('[data-package-id="visual-ariel-1000"] .ir-opened')).toHaveText('—');
   expect(collapsed.scrollHeight).toBeGreaterThan(collapsed.clientHeight);
-  await page.screenshot({path:path.join(evidence,'packaged-collapsed-1097x634.png')});
+  await page.screenshot({path:path.join(evidence,'by-packaging-1097x634.png')});
   const before=await page.evaluate(()=>({heading:document.querySelector('.ir-heading').getBoundingClientRect().y,toolbar:document.querySelector('.ir-toolbar').getBoundingClientRect().y,tableHead:document.querySelector('.ir-table-head').getBoundingClientRect().y,documentScroll:document.scrollingElement.scrollTop,list:document.querySelector('.ir-list-scroll')}));
   await page.evaluate(()=>document.querySelector('.ir-list-scroll').scrollTop=90);
   const after=await page.evaluate(()=>({heading:document.querySelector('.ir-heading').getBoundingClientRect().y,toolbar:document.querySelector('.ir-toolbar').getBoundingClientRect().y,tableHead:document.querySelector('.ir-table-head').getBoundingClientRect().y,documentScroll:document.scrollingElement.scrollTop,firstRow:document.querySelector('.ir-product').getBoundingClientRect().y}));
   expect(after.heading).toBe(before.heading);expect(after.toolbar).toBe(before.toolbar);expect(after.tableHead).toBe(before.tableHead);expect(after.documentScroll).toBe(before.documentScroll);expect(after.firstRow).toBeLessThan(before.tableHead);
   await page.evaluate(()=>document.querySelector('.ir-list-scroll').scrollTop=0);
 
-  await choosePresentation(page,'expanded');
+  await chooseView(page,'by-product');
+  const productLayout=await assertLayout(page,'packaged',1097,634);
+  expect(productLayout.headCells).toHaveLength(6);expect(productLayout.rowCells).toHaveLength(6);
   const expanded=page.locator('[data-product-id="visual-ariel"]');
+  await expect(expanded.locator('.ir-breakdown')).toHaveCount(0);
+  await expanded.locator('[data-ir-expand]').click();
   await expect(expanded.locator('.ir-breakdown')).toBeVisible();
   const parentBox=await expanded.locator('.ir-row').boundingBox(),detailBox=await expanded.locator('.ir-breakdown').boundingBox();
   expect(detailBox.y).toBeGreaterThanOrEqual(parentBox.y+parentBox.height-1);
   expect(detailBox.x).toBeGreaterThan(parentBox.x+20);
-  await page.screenshot({path:path.join(evidence,'packaged-expanded-1097x634.png')});
-
-  await choosePresentation(page,'compact');
-  await expect(page.locator('[data-product-id="visual-ariel"] .ir-packages')).toContainText('1 L bottle × 2');
-  await expect(page.locator('[data-product-id="visual-ariel"] .ir-opened')).toContainText('350 mL');
-  await page.screenshot({path:path.join(evidence,'packaged-compact-1097x634.png')});
+  await page.screenshot({path:path.join(evidence,'by-product-expanded-1097x634.png')});
+  await expanded.locator('[data-ir-expand]').click();
+  await expect(expanded.locator('.ir-breakdown')).toHaveCount(0);
+  await page.screenshot({path:path.join(evidence,'by-product-collapsed-1097x634.png')});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1097);
 
   await mode(page,'basic');
   await page.locator('#nav [data-screen="inventory"]').click();
   const basic=await assertLayout(page,'basic',1097,634);
   expect(await page.locator('.ir-expand').count()).toBe(0);
-  expect(await page.locator('[data-ir-presentation]').count()).toBe(0);
+  expect(await page.locator('[data-ir-view]').count()).toBe(0);
   expect(await page.locator('.ir-product[data-product-id="visual-tape"]').count()).toBe(1);
   await page.screenshot({path:path.join(evidence,'basic-1097x634.png')});
 
@@ -171,6 +176,54 @@ test('inventory presentations, Basic mode and all main controls use full-width a
   expect(phone.tableHead).toBe('none');
   await expect(page.locator('[data-ir-add]')).toBeVisible();
   await page.screenshot({path:path.join(evidence,'packaged-phone-390x844.png')});
+});
+
+test('package-selection, preferred-unavailable, stock-alert and reconciliation visuals remain usable',async({page})=>{
+  await mkdir(evidence,{recursive:true});await owner(page,1097,634);await mode(page,'packaged');await seedVisualProducts(page);
+  const setup=await page.evaluate(()=>{
+    const e=window.lndInventoryEngineV2.engine(),E=window.LNDInventoryEngine;
+    const add=(id,name)=>{const r=e.addProduct({operationId:`visual-extra:add:${id}`,actor:'Synthetic Owner',reason:'Synthetic visual fixture'},{id,name,category:'Detergent',baseUnit:'mL',openingStockTicks:0,lowStockTicks:0,approachingLowTicks:100,consumption:{usagePerLoad:0,automaticDeduction:false}});if(!r.ok)throw Error(r.message||r.code)};
+    add('visual-initial','Initial Preference Detergent');
+    for(const [id,label,size] of [['visual-initial:p500','500 mL pouch',500],['visual-initial:p1000','1 L bottle',1000]]){const r=e.definePackage({operationId:`visual-extra:pkg:${id}`,actor:'Synthetic Owner'},'visual-initial',{id,label,size});if(!r.ok)throw Error(r.message||r.code)}
+    let r=e.replenish({operationId:'visual-extra:stock-initial',actor:'Synthetic Owner',reason:'Synthetic fixture'},'visual-initial',{packageCounts:{'visual-initial:p500':1,'visual-initial:p1000':1}});if(!r.ok)throw Error(r.message||r.code);
+    add('visual-short','Preferred Unavailable Detergent');
+    for(const [id,label,size] of [['visual-short:p500','500 mL pouch',500],['visual-short:p1000','1 L bottle',1000]]){r=e.definePackage({operationId:`visual-extra:pkg:${id}`,actor:'Synthetic Owner'},'visual-short',{id,label,size});if(!r.ok)throw Error(r.message||r.code)}
+    r=e.replenish({operationId:'visual-extra:stock-short',actor:'Synthetic Owner',reason:'Synthetic fixture'},'visual-short',{packageCounts:{'visual-short:p500':2}});if(!r.ok)throw Error(r.message||r.code);
+    r=e.setPreferredPackage({operationId:'visual-extra:preferred-short',actor:'Synthetic Owner',reason:'Synthetic fixture'},'visual-short','visual-short:p1000');if(!r.ok)throw Error(r.message||r.code);
+    r=e.setPreferredPackage({operationId:'visual-extra:preferred-ariel',actor:'Synthetic Owner',reason:'Synthetic fixture'},'visual-ariel','visual-ariel-1000');if(!r.ok)throw Error(r.message||r.code);
+    state.inventory.defaults.detergent='visual-ariel';localStorage.setItem('lndPublicDemo',JSON.stringify(state));
+    return {policy:e.snapshot().packageOpeningPolicy,initial:e.totalTicks('visual-initial'),short:e.totalTicks('visual-short')};
+  });
+  expect(setup.policy).toBe('remember-preferred');
+  await page.locator('#nav [data-screen="inventory"]').click();
+  await expect(page.locator('[data-package-id="visual-ariel-1000"]')).toContainText('Default');
+  await expect(page.locator('[data-package-id="visual-ariel-500"] .ir-opened')).toHaveText('350 mL');
+  await page.screenshot({path:path.join(evidence,'by-packaging-preferred-and-opened-1097x634.png')});
+
+  await page.evaluate(()=>window.applyInventoryDeduction({id:'VISUAL-INITIAL-OPEN',inventoryPlan:[{productId:'visual-initial',quantity:100,unit:'mL'}]},'stage_start'));
+  const initial=page.locator('#genericModal');await expect(initial).toContainText('Choose an initial preference');await expect(page.locator('[data-remember-package="visual-initial"]')).toBeChecked();
+  await page.screenshot({path:path.join(evidence,'initial-preferred-package-selection-1097x634.png')});
+  await page.locator('[data-open-select="visual-initial"][data-package="visual-initial:p500"]').fill('0');await page.locator('[data-open-select="visual-initial"][data-package="visual-initial:p1000"]').fill('1');
+  await page.locator('#irSelectOpenConfirm').click();await expect(initial).toBeHidden();
+  expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().snapshot().products.find(p=>p.id==='visual-initial').preferredPackageId)).toBe('visual-initial:p1000');
+  await page.evaluate(()=>window.applyInventoryDeduction({id:'VISUAL-PREFERRED-TEMPORARY-ALTERNATIVE',inventoryPlan:[{productId:'visual-initial',quantity:1000,unit:'mL'}]},'stage_start'));
+  const alternative=page.locator('#genericModal');await expect(alternative).toContainText('Preferred: 1 L bottle');await expect(alternative).toContainText('Preferred stock: 0 unopened');
+  await page.screenshot({path:path.join(evidence,'preferred-alternative-review-1097x634.png')});await page.locator('#irSelectOpenConfirm').click();await expect(alternative).toBeHidden();
+  expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().snapshot().products.find(p=>p.id==='visual-initial').preferredPackageId)).toBe('visual-initial:p1000');
+
+  await page.evaluate(()=>window.applyInventoryDeduction({id:'VISUAL-PREFERRED-UNAVAILABLE',inventoryPlan:[{productId:'visual-short',quantity:600,unit:'mL'}]},'stage_start'));
+  const unavailable=page.locator('#genericModal');await expect(unavailable).toContainText('Preferred: 1 L bottle');await expect(unavailable).toContainText('500 mL pouch · 2 available');
+  await page.screenshot({path:path.join(evidence,'preferred-packaging-unavailable-1097x634.png')});
+  await page.locator('#irSelectOpenCancel').click();expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().totalTicks('visual-short'))).toBe(setup.short);
+
+  await page.locator('[data-ir-actions="visual-ariel"]').click();await page.getByRole('button',{name:'Reconcile packaging'}).click();
+  await expect(page.locator('#genericModal')).toContainText('Total stock remains');
+  await page.screenshot({path:path.join(evidence,'packaging-reconciliation-1097x634.png')});await page.locator('#irCancel').click();
+
+  await page.locator('#nav [data-screen="pos"]').click();
+  await page.evaluate(()=>{state.inventory.defaults.detergent='visual-ariel';window.renderOrderSupplySummary?.();});
+  const alert=page.locator('.v26-order-stock-status');await expect(alert).toBeVisible();await expect(alert).toContainText('Preferred');await expect(alert).toContainText('1 L bottle');
+  await page.screenshot({path:path.join(evidence,'attendant-stock-alert-1097x634.png')});
 });
 
 test('custom-category stock item created through the compact modal appears immediately without legacy panels',async({page})=>{

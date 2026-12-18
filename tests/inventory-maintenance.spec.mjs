@@ -52,7 +52,7 @@ test('Reset Stock Quantities backs up first and zeros balances without removing 
   const after=await snapshot(page),model=after.inventoryCore;
   expect(model.products).toEqual(before.inventoryCore.products);
   expect(model.packageDefinitions).toEqual(before.inventoryCore.packageDefinitions);
-  expect(Object.values(model.balances).every(b=>b.looseTicks===0&&Object.values(b.unopenedCounts).every(n=>n===0))).toBe(true);
+  expect(Object.values(model.balances).every(b=>b.looseTicks===0&&b.openedLots.length===0&&Object.values(b.unopenedCounts).every(n=>n===0))).toBe(true);
   expect(model.movements.length).toBeGreaterThan(before.inventoryCore.movements.length);
   expect(model.movements.at(-1).kind).toBe('stock_quantities_reset');
   expect(after.transactions).toEqual(before.transactions);expect(after.customers).toEqual(before.customers);
@@ -72,7 +72,7 @@ test('Reset Inventory Configuration archives referenced products and package def
   expect(model.products.every(p=>p.active===false&&p.archived===true)).toBe(true);
   expect(model.packageDefinitions).toHaveLength(before.inventoryCore.packageDefinitions.length);
   expect(model.packageDefinitions.every(p=>p.active===false)).toBe(true);
-  expect(Object.values(model.balances).every(b=>b.looseTicks===0&&Object.values(b.unopenedCounts).every(n=>n===0))).toBe(true);
+  expect(Object.values(model.balances).every(b=>b.looseTicks===0&&b.openedLots.length===0&&Object.values(b.unopenedCounts).every(n=>n===0))).toBe(true);
   expect(model.movements.length).toBeGreaterThan(before.inventoryCore.movements.length);
   expect(model.automaticDeduction).toBe(false);expect(model.configurationNeedsSetup).toBe(true);
   expect(after.inventory.defaults.detergent).toBe('');expect(after.inventory.defaults.fabcon).toBe('');

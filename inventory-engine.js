@@ -7,6 +7,8 @@
   'use strict';
 
   const MODES = new Set(['disabled', 'basic', 'packaged']);
+  const PACKAGE_POLICIES = new Set(['always-confirm', 'remember-preferred', 'fully-automatic']);
+  const MODEL_VERSION = 2;
   const UNITS = new Set(['mL', 'g', 'pc', 'serving']);
   const SCALE = 1000;
   const clone = value => structuredClone(value);
@@ -22,21 +24,31 @@
   function fromTicks(ticks) {
     return ticks / SCALE;
   }
-  function emptyInventory({ mode = 'basic', automaticDeduction = true, packageOpeningPolicy = 'automatic' } = {}) {
+  function normalizePackagePolicy(value) {
+    if (PACKAGE_POLICIES.has(value)) return value;
+    if (value === 'attendant') return 'always-confirm';
+    if (value === 'automatic' || value == null) return 'remember-preferred';
+    return null;
+  }
+  function emptyInventory({ mode = 'basic', automaticDeduction = true, packageOpeningPolicy = 'remember-preferred' } = {}) {
     if (!MODES.has(mode)) throw new TypeError(`Unsupported inventory mode: ${mode}`);
+    const policy = normalizePackagePolicy(packageOpeningPolicy);
+    if (!policy) throw new TypeError(`Unsupported package opening policy: ${packageOpeningPolicy}`);
     return {
-      modelVersion: 1,
+      modelVersion: MODEL_VERSION,
       mode,
       automaticDeduction: automaticDeduction !== false,
       configurationNeedsSetup: false,
-      packageOpeningPolicy: packageOpeningPolicy === 'attendant' ? 'attendant' : 'automatic',
+      packageOpeningPolicy: policy,
+      nextOpenedSequence: 0,
       products: [],
       packageDefinitions: [],
       balances: {},
       movements: [],
       legacyMovements: [],
       operations: {},
-      returnedConsumptions: {}
+      returnedConsumptions: {},
+      migrations: []
     };
   }
 
@@ -44,6 +56,7 @@
     const balance = data.balances[productId];
     if (!balance) return null;
     let total = balance.looseTicks;
+    for (const lot of balance.openedLots || []) total += lot.quantityTicks;
     for (const definition of data.packageDefinitions) {
       if (definition.productId !== productId) continue;
       total += definition.sizeTicks * (balance.unopenedCounts[definition.id] || 0);
@@ -52,8 +65,13 @@
   }
 
   function validateInventory(data) {
-    if (!data || data.modelVersion !== 1 || !MODES.has(data.mode)) return 'Inventory model or mode is invalid';
+    if (!data || data.modelVersion !== MODEL_VERSION || !MODES.has(data.mode)) return 'Inventory model or mode is invalid';
+    if (!PACKAGE_POLICIES.has(data.packageOpeningPolicy)) return 'Package opening policy is invalid';
+    if (!Number.isSafeInteger(data.nextOpenedSequence) || data.nextOpenedSequence < 0) return 'Opened-stock sequence is invalid';
+    if (!Array.isArray(data.products) || !Array.isArray(data.packageDefinitions) || !data.balances || typeof data.balances !== 'object') return 'Inventory product or balance data is invalid';
     const productIds = new Set();
+    const lotIds = new Set();
+    let maxOpenedSequence = 0;
     for (const product of data.products) {
       if (!product.id || productIds.has(String(product.id))) return `Duplicate or missing product ID: ${product.id || '(empty)'}`;
       productIds.add(String(product.id));
@@ -61,6 +79,7 @@
       if (!Number.isSafeInteger(product.approachingLowTicks) || !Number.isSafeInteger(product.lowStockTicks)
         || product.approachingLowTicks < 0 || product.lowStockTicks < 0) return `Invalid threshold for ${product.id}`;
       if (product.approachingLowTicks < product.lowStockTicks) return `Approaching-low threshold is below low threshold for ${product.id}`;
+      if (product.preferredPackageId != null && !data.packageDefinitions.some(item => item.id === product.preferredPackageId && item.productId === product.id)) return `Preferred package is invalid for ${product.id}`;
     }
     const packageIds = new Set();
     for (const definition of data.packageDefinitions) {
@@ -71,8 +90,9 @@
     }
     for (const product of data.products) {
       const balance = data.balances[product.id];
-      if (!balance || !Number.isSafeInteger(balance.looseTicks) || balance.looseTicks < 0) return `Invalid shared stock balance for ${product.id}`;
+      if (!balance || !Number.isSafeInteger(balance.looseTicks) || balance.looseTicks < 0) return `Invalid loose stock balance for ${product.id}`;
       if (!balance.unopenedCounts || typeof balance.unopenedCounts !== 'object') return `Missing package counts for ${product.id}`;
+      if (!Array.isArray(balance.openedLots)) return `Missing opened stock lots for ${product.id}`;
       for (const definition of data.packageDefinitions.filter(item => item.productId === product.id)) {
         const count = balance.unopenedCounts[definition.id] ?? 0;
         if (!Number.isSafeInteger(count) || count < 0) return `Invalid unopened count for ${definition.id}`;
@@ -83,9 +103,20 @@
       }
       const total = balance.looseTicks + data.packageDefinitions
         .filter(item => item.productId === product.id)
-        .reduce((sum, item) => sum + item.sizeTicks * (balance.unopenedCounts[item.id] || 0), 0);
+        .reduce((sum, item) => sum + item.sizeTicks * (balance.unopenedCounts[item.id] || 0), 0)
+        + balance.openedLots.reduce((sum, lot) => sum + lot.quantityTicks, 0);
       if (!Number.isSafeInteger(total)) return `Stock total exceeds safe fixed-point range for ${product.id}`;
+      for (const lot of balance.openedLots) {
+        const packageDefinition = data.packageDefinitions.find(item => item.id === lot.packageId && item.productId === product.id);
+        if (!lot.id || !packageDefinition || !Number.isSafeInteger(lot.quantityTicks) || lot.quantityTicks <= 0
+          || !Number.isSafeInteger(lot.fifoOrder) || lot.fifoOrder < 0
+          || !(lot.openedAt === null || (Number.isSafeInteger(lot.openedAt) && lot.openedAt >= 0))) return `Invalid opened stock lot for ${product.id}`;
+        if (lotIds.has(lot.id)) return `Duplicate opened stock lot ID ${lot.id}`;
+        lotIds.add(lot.id);
+        maxOpenedSequence = Math.max(maxOpenedSequence, lot.fifoOrder);
+      }
     }
+    if (data.nextOpenedSequence < maxOpenedSequence) return 'Opened-stock sequence is behind recorded lots';
     for (const productId of Object.keys(data.balances)) {
       if (!productIds.has(String(productId))) return `Balance references missing product ${productId}`;
     }
@@ -100,6 +131,84 @@
     return data.packageDefinitions.filter(item => item.productId === productId)
       .map(item => ({ id: String(item.id), sizeTicks: item.sizeTicks, count: balance?.unopenedCounts?.[item.id] || 0 }))
       .filter(item => item.count > 0);
+  }
+
+  function openedTicksByPackage(balance, packageId = null) {
+    return (balance?.openedLots || []).reduce((sum, lot) => sum + (packageId == null || lot.packageId === packageId ? lot.quantityTicks : 0), 0);
+  }
+
+  function migrationOpeningEvidence(data, productId, definitions) {
+    const openings = (data.movements || []).map((movement, index) => ({ movement, index }))
+      .filter(({ movement }) => movement.productId === productId && movement.kind === 'package_opening')
+      .sort((a, b) => Number(b.movement.timestamp ?? b.movement.ts ?? -Infinity) - Number(a.movement.timestamp ?? a.movement.ts ?? -Infinity) || b.index - a.index);
+    const latest = openings[0]?.movement;
+    if (!latest || !Number.isFinite(Number(latest.timestamp ?? latest.ts))) return null;
+    const before = new Map((latest.before?.packages || []).map(item => [String(item.id), Number(item.unopenedCount)]));
+    const after = new Map((latest.after?.packages || []).map(item => [String(item.id), Number(item.unopenedCount)]));
+    const decreased = definitions.filter(definition => Number.isFinite(before.get(definition.id))
+      && Number.isFinite(after.get(definition.id)) && before.get(definition.id) > after.get(definition.id));
+    return decreased.length === 1 ? { packageId: decreased[0].id, movementId: latest.id || latest.operationId || null } : null;
+  }
+
+  // Converts persisted model v1 balances to package-attributed opened lots.
+  // The legacy quantity is conserved exactly; no stock movement is invented.
+  function migrateInventoryModelV1ToV2(source, options = {}) {
+    try {
+      if (!source || typeof source !== 'object') throw new Error('Inventory model is missing');
+      if (source.modelVersion === MODEL_VERSION) return { ok: true, unchanged: true, inventory: clone(source), report: { from: MODEL_VERSION, to: MODEL_VERSION, unchanged: true } };
+      if (source.modelVersion !== 1 || !Array.isArray(source.products) || !Array.isArray(source.packageDefinitions)
+        || !source.balances || typeof source.balances !== 'object') throw new Error('Only a valid inventory model v1 can be upgraded');
+      const now = options.now || (() => Date.now());
+      const migrationAt = now();
+      const upgraded = clone(source);
+      const policy = normalizePackagePolicy(source.packageOpeningPolicy);
+      if (!policy) throw new Error('Unknown package opening policy; inventory needs review');
+      upgraded.packageOpeningPolicy = policy;
+      upgraded.modelVersion = MODEL_VERSION;
+      upgraded.nextOpenedSequence = 0;
+      upgraded.migrations = Array.isArray(upgraded.migrations) ? upgraded.migrations : [];
+      const effectiveMode = source.mode === 'disabled' ? source.resumeMode : source.mode;
+      const attributions = [];
+      for (const item of upgraded.products) {
+        const balance = upgraded.balances[item.id];
+        if (!balance || !Number.isSafeInteger(balance.looseTicks) || balance.looseTicks < 0) throw new Error(`Invalid v1 loose balance for ${item.id}`);
+        if (!balance.unopenedCounts || typeof balance.unopenedCounts !== 'object') throw new Error(`Invalid v1 unopened counts for ${item.id}`);
+        const beforeTotal = totalTicks(source, item.id);
+        balance.openedLots = [];
+        const definitions = upgraded.packageDefinitions.filter(definition => definition.productId === item.id && definition.active !== false);
+        if(item.preferredPackageId!=null&&!definitions.some(definition=>definition.id===item.preferredPackageId)){
+          upgraded.migrations.push({id:`invalid-preference:${item.id}`,type:'invalid_preferred_package_cleared',productId:item.id,originalPackageId:item.preferredPackageId,reason:'Preferred packaging did not match an active package definition'});
+          item.preferredPackageId=null;
+        }
+        if (effectiveMode === 'packaged' && definitions.length && balance.looseTicks > 0) {
+          let packageId = definitions.some(definition => definition.id === item.preferredPackageId) ? item.preferredPackageId : null;
+          let basis = packageId ? 'existing_valid_preferred_packaging' : null;
+          let movementId = null;
+          if (!packageId) {
+            const evidence = migrationOpeningEvidence(source, item.id, definitions);
+            if (evidence) { packageId = evidence.packageId; movementId = evidence.movementId; basis = 'most_recent_identifiable_package_opening'; }
+          }
+          if (!packageId) {
+            const selected = [...definitions].sort((a, b) => b.sizeTicks - a.sizeTicks || String(a.id).localeCompare(String(b.id)))[0];
+            packageId = selected.id;
+            basis = 'largest_configured_package_deterministic_tie_break';
+          }
+          const lotSequence = ++upgraded.nextOpenedSequence;
+          balance.openedLots.push({ id: `migration-v2:${item.id}`, packageId, quantityTicks: balance.looseTicks,
+            openedAt: null, fifoOrder: lotSequence, source: 'migration', attributionBasis: basis });
+          attributions.push({ productId: item.id, productName: item.name, quantityTicks: balance.looseTicks, packageId, basis, sourceMovementId: movementId });
+          balance.looseTicks = 0;
+        }
+        if (totalTicks(upgraded, item.id) !== beforeTotal) throw new Error(`Migration did not conserve stock for ${item.id}`);
+      }
+      upgraded.migrations.push({ id: 'inventory-model-v2', fromVersion: 1, toVersion: MODEL_VERSION, at: migrationAt,
+        openedStockAttributions: attributions });
+      const invalid = validateInventory(upgraded);
+      if (invalid) throw new Error(invalid);
+      return { ok: true, inventory: upgraded, report: { from: 1, to: MODEL_VERSION, at: migrationAt, openedStockAttributions: attributions } };
+    } catch (error) {
+      return { ok: false, code: 'INVENTORY_MODEL_MIGRATION_FAILED', message: error.message, inventory: clone(source) };
+    }
   }
 
   // Exact lexicographic optimization: minimum number, then minimum total size
@@ -180,10 +289,15 @@
   }
 
   function createEngine(initial, options = {}) {
+    const now = options.now || (() => Date.now());
     let data = clone(initial || emptyInventory());
+    if (data.modelVersion === 1) {
+      const upgraded = migrateInventoryModelV1ToV2(data, { now });
+      if (!upgraded.ok) throw new TypeError(upgraded.message);
+      data = upgraded.inventory;
+    }
     const persist = options.persist || (() => {});
     const authorize = options.authorize || (() => true);
-    const now = options.now || (() => Date.now());
     const idFactory = options.idFactory || (() => `inv-${now()}-${Math.random().toString(36).slice(2, 10)}`);
     const permission = (action, context) => authorize(action, context) !== false;
     const product = (draft, productId) => draft.products.find(item => item.id === productId && item.active !== false && !item.archived);
@@ -191,7 +305,10 @@
     const total = (draft, productId) => totalTicks(draft, productId);
     const breakdown = (draft, productId) => ({
       looseTicks: draft.balances[productId].looseTicks,
-      packages: defs(draft, productId).map(definition => ({ id: definition.id, unopenedCount: draft.balances[productId].unopenedCounts[definition.id] || 0 }))
+      packages: defs(draft, productId).map(definition => ({ id: definition.id,
+        unopenedCount: draft.balances[productId].unopenedCounts[definition.id] || 0,
+        openedTicks: openedTicksByPackage(draft.balances[productId], definition.id) })),
+      openedLots: clone(draft.balances[productId].openedLots || [])
     });
     function apply(op, change) {
       if (!op || !op.operationId || typeof op.operationId !== 'string') return resultError('OPERATION_ID_REQUIRED', 'A unique operation ID is required');
@@ -217,7 +334,7 @@
     function assertModeAllowsStock(dataValue) {
       return dataValue.mode !== 'disabled';
     }
-    function makeBalance() { return { looseTicks: 0, unopenedCounts: {} }; }
+    function makeBalance() { return { looseTicks: 0, unopenedCounts: {}, openedLots: [] }; }
     function requireActiveMode(draft) {
       return draft.mode !== 'disabled';
     }
@@ -232,8 +349,9 @@
           }
           if ('automaticDeduction' in changes) draft.automaticDeduction = changes.automaticDeduction === true;
           if ('packageOpeningPolicy' in changes) {
-            if (!['automatic','attendant'].includes(changes.packageOpeningPolicy)) return resultError('INVALID_PACKAGE_POLICY', 'Choose automatic or attendant package selection');
-            draft.packageOpeningPolicy = changes.packageOpeningPolicy;
+            const policy = normalizePackagePolicy(changes.packageOpeningPolicy);
+            if (!policy) return resultError('INVALID_PACKAGE_POLICY', 'Choose Always confirm, Remember preferred packaging, or Fully automatic');
+            draft.packageOpeningPolicy = policy;
           }
           return { ok:true, automaticDeduction:draft.automaticDeduction, packageOpeningPolicy:draft.packageOpeningPolicy };
         });
@@ -259,6 +377,7 @@
             const hadPackageCounts = Object.values(balance.unopenedCounts || {}).some(count => count > 0);
             if (before !== 0 || hadPackageCounts) changed++;
             balance.looseTicks = 0;
+            balance.openedLots = [];
             for (const definition of defs(draft,item.id)) balance.unopenedCounts[definition.id] = 0;
             const after = total(draft,item.id);
             if (before !== 0 || hadPackageCounts) appendMovement(draft,op,{productId:item.id,productName:item.name,kind:'stock_quantities_reset',quantityDeltaTicks:after-before,unit:item.baseUnit,beforeTotalTicks:before,afterTotalTicks:after,reason:String(op.reason).trim(),before:beforeData,after:breakdown(draft,item.id)});
@@ -274,6 +393,7 @@
             const balance = draft.balances[item.id], before = total(draft,item.id), beforeData = breakdown(draft,item.id);
             if (item.active !== false && !item.archived) activeIds.push(item.id);
             balance.looseTicks = 0;
+            balance.openedLots = [];
             for (const definition of defs(draft,item.id)) balance.unopenedCounts[definition.id] = 0;
             item.active = false; item.archived = true; item.archivedAt = now(); item.archivedBy = String(op.actor || 'Unknown');
             for (const definition of defs(draft,item.id)) definition.active = false;
@@ -304,7 +424,7 @@
           if (!UNITS.has(baseUnit)) return resultError('INVALID_UNIT', 'Choose a supported base unit');
           const low = config.lowStockTicks ?? 0, approaching = config.approachingLowTicks ?? 0;
           if (!Number.isSafeInteger(low) || low < 0 || !Number.isSafeInteger(approaching) || approaching < low) return resultError('INVALID_THRESHOLD', 'Stock thresholds are invalid');
-          const item = { id, name: String(config.name || '').trim(), category: String(config.category || 'Other').trim(), baseUnit, lowStockTicks: low, approachingLowTicks: approaching, active: true, consumption: clone(config.consumption || null) };
+          const item = { id, name: String(config.name || '').trim(), category: String(config.category || 'Other').trim(), baseUnit, lowStockTicks: low, approachingLowTicks: approaching, active: true, preferredPackageId: null, consumption: clone(config.consumption || null) };
           if (!item.name) return resultError('NAME_REQUIRED', 'Product name is required');
           if (draft.products.some(existing => existing.active !== false && normalizeName(existing.name) === normalizeName(item.name))) return resultError('DUPLICATE_PRODUCT_NAME', 'An active stock item already uses this product name');
           draft.products.push(item); draft.balances[id] = makeBalance();
@@ -333,8 +453,23 @@
           item.baseUnit = changes.baseUnit || item.baseUnit;
           item.lowStockTicks = low; item.approachingLowTicks = approaching;
           if ('consumption' in changes) item.consumption = clone(changes.consumption);
+          if (Object.hasOwn(changes, 'preferredPackageId')) {
+            const preferred = changes.preferredPackageId == null || changes.preferredPackageId === '' ? null : String(changes.preferredPackageId);
+            if (preferred && draft.mode !== 'packaged') return resultError('MODE_REQUIRES_PACKAGED', 'Preferred packaging can be set only in Packaged mode');
+            if (preferred && !draft.packageDefinitions.some(definition => definition.id === preferred && definition.productId === productId && definition.active !== false)) return resultError('INVALID_PACKAGE', 'Choose an active package definition for this product');
+            const previous = item.preferredPackageId || null;
+            if (previous !== preferred) {
+              item.preferredPackageId = preferred;
+              appendMovement(draft, op, { productId, kind: 'package_preference_changed', quantityDeltaTicks: 0, unit: item.baseUnit,
+                beforeTotalTicks: total(draft, productId), afterTotalTicks: total(draft, productId),
+                reason: String(op.reason || 'Preferred packaging updated'), before: { preferredPackageId: previous }, after: { preferredPackageId: preferred } });
+            }
+          }
           return { ok: true, productId };
         });
+      },
+      setPreferredPackage(op, productId, packageId) {
+        return api.updateProduct({ ...op, action: op?.action || 'inventory.configure' }, productId, { preferredPackageId: packageId || null });
       },
       archiveProduct(op, productId) {
         return apply({ ...op, action: op?.action || 'inventory.configure' }, draft => {
@@ -357,6 +492,20 @@
           draft.balances[productId].unopenedCounts[definition.id] = 0;
           appendMovement(draft, op, { productId, kind: 'package_configured', quantityDeltaTicks: 0, unit: item.baseUnit, beforeTotalTicks: total(draft, productId), afterTotalTicks: total(draft, productId), reason: String(op.reason || 'Package definition added'), before: breakdown(draft, productId), after: breakdown(draft, productId) });
           return { ok: true, packageId: String(definition.id) };
+        });
+      },
+      archivePackageDefinition(op, productId, packageId) {
+        return apply({ ...op, action: op?.action || 'inventory.configure' }, draft => {
+          const item=product(draft,productId),definition=draft.packageDefinitions.find(entry=>entry.id===packageId&&entry.productId===productId);
+          if(!item||!definition)return resultError('PACKAGE_NOT_FOUND','Package definition was not found');
+          const balance=draft.balances[productId];
+          if((balance.unopenedCounts[packageId]||0)>0||openedTicksByPackage(balance,packageId)>0)return resultError('PACKAGE_STOCK_REMAINS','Reconcile package stock before archiving this definition');
+          if(definition.active===false)return{ok:true,packageId,unchanged:true};
+          const beforeTotal=total(draft,productId),previousPreferred=item.preferredPackageId||null;
+          definition.active=false;
+          if(previousPreferred===packageId)item.preferredPackageId=null;
+          appendMovement(draft,op,{productId,packageId,kind:'package_definition_archived',quantityDeltaTicks:0,unit:item.baseUnit,beforeTotalTicks:beforeTotal,afterTotalTicks:total(draft,productId),reason:String(op.reason||'Packaging definition archived'),before:{package:clone(definition),preferredPackageId:previousPreferred},after:{package:clone(definition),preferredPackageId:item.preferredPackageId||null}});
+          return{ok:true,packageId,preferredCleared:previousPreferred===packageId};
         });
       },
       replenish(op, productId, input) {
@@ -389,14 +538,25 @@
           const selected = normalizePackageCounts(selection);
           if (!selected || !Object.values(selected).some(count => count > 0)) return resultError('INVALID_PACKAGE_SELECTION', 'Select one or more unopened packages');
           let transferred = 0;
+          const openings = [];
           for (const [packageId, count] of Object.entries(selected)) {
             const definition = draft.packageDefinitions.find(pack => pack.id === packageId && pack.productId === productId && pack.active !== false);
             if (!definition || balance.unopenedCounts[packageId] < count) return resultError('INSUFFICIENT_PACKAGES', 'Selected packages are unavailable');
-            balance.unopenedCounts[packageId] -= count; transferred += definition.sizeTicks * count;
+            for (let index = 0; index < count; index++) {
+              const beforeTotal = total(draft, productId), before = breakdown(draft, productId);
+              balance.unopenedCounts[packageId]--;
+              const fifoOrder = ++draft.nextOpenedSequence;
+              const lot = { id: `${op.operationId}:opened:${fifoOrder}`, packageId, quantityTicks: definition.sizeTicks,
+                openedAt: now(), fifoOrder, source: 'manual_open', operationId: op.operationId };
+              balance.openedLots.push(lot);
+              transferred += definition.sizeTicks;
+              openings.push(clone(lot));
+              appendMovement(draft, op, { productId, packageId, lotId: lot.id, kind: 'package_opening', quantityDeltaTicks: 0,
+                transferredTicks: definition.sizeTicks, unit: item.baseUnit, beforeTotalTicks: beforeTotal, afterTotalTicks: total(draft, productId),
+                reason: String(op.reason || 'Package opened'), before, after: breakdown(draft, productId) });
+            }
           }
-          balance.looseTicks += transferred;
-          appendMovement(draft, op, { productId, kind: 'package_opening', quantityDeltaTicks: 0, transferredTicks: transferred, unit: item.baseUnit, beforeTotalTicks: before, afterTotalTicks: total(draft, productId), reason: String(op.reason || 'Package opened'), before: beforeBreakdown, after: breakdown(draft, productId) });
-          return { ok: true, productId, transferredTicks: transferred, totalTicks: total(draft, productId) };
+          return { ok: true, productId, openings, transferredTicks: transferred, totalTicks: total(draft, productId) };
         });
       },
       reconcilePackaging(op, productId, target) {
@@ -405,14 +565,26 @@
           if (!String(op.reason || '').trim()) return resultError('REASON_REQUIRED', 'A reconciliation reason is required');
           const item = product(draft, productId); if (!item) return resultError('PRODUCT_NOT_FOUND', 'Product was not found');
           const balance = draft.balances[productId], before = total(draft, productId), beforeBreakdown = breakdown(draft, productId);
-          const looseTicks = target.looseTicks ?? toTicks(target.looseQuantity);
-          const counts = normalizePackageCounts(target.packageCounts);
-          if (!Number.isSafeInteger(looseTicks) || looseTicks < 0 || !counts) return resultError('INVALID_DISTRIBUTION', 'Loose stock and whole package counts must be non-negative');
-          if (Object.keys(counts).some(id => !defs(draft, productId).some(definition => definition.id === id))) return resultError('INVALID_PACKAGE', 'Packaging reconciliation references an unknown package');
-          const after = looseTicks + defs(draft, productId).reduce((sum, def) => sum + def.sizeTicks * (counts[def.id] || 0), 0);
+          const looseTicks = target.looseTicks ?? toTicks(target.looseQuantity ?? 0);
+          const counts = normalizePackageCounts(target.packageCounts || {});
+          const rawOpened = target.openedTicksByPackage ?? Object.fromEntries(Object.entries(target.openedQuantities || {}).map(([id, qty]) => [id, toTicks(qty)]));
+          if (!Number.isSafeInteger(looseTicks) || looseTicks < 0 || !counts || !rawOpened || typeof rawOpened !== 'object') return resultError('INVALID_DISTRIBUTION', 'Loose, opened, and unopened quantities must be non-negative');
+          if ([...Object.keys(counts), ...Object.keys(rawOpened)].some(id => !defs(draft, productId).some(definition => definition.id === id))) return resultError('INVALID_PACKAGE', 'Packaging reconciliation references an unknown package');
+          for (const [id, ticks] of Object.entries(rawOpened)) if (!Number.isSafeInteger(ticks) || ticks < 0) return resultError('INVALID_DISTRIBUTION', 'Opened quantities must use valid base-unit precision');
+          if (Object.entries(counts).some(([id, count]) => count > 0 && !defs(draft, productId).some(definition => definition.id === id && definition.active !== false))) return resultError('INVALID_PACKAGE', 'Inactive packaging cannot receive unopened stock');
+          if (Object.entries(rawOpened).some(([id, ticks]) => ticks > 0 && !defs(draft, productId).some(definition => definition.id === id && definition.active !== false))) return resultError('INVALID_PACKAGE', 'Inactive packaging cannot receive opened stock');
+          const after = looseTicks + defs(draft, productId).reduce((sum, def) => sum + def.sizeTicks * (counts[def.id] || 0) + (rawOpened[def.id] || 0), 0);
           if (after !== before) return resultError('TOTAL_MISMATCH', 'Packaging reconciliation must preserve total stock', { beforeTicks: before, afterTicks: after });
           balance.looseTicks = looseTicks;
           for (const definition of defs(draft, productId)) balance.unopenedCounts[definition.id] = counts[definition.id] || 0;
+          balance.openedLots = [];
+          for (const definition of defs(draft, productId)) {
+            const quantityTicks = rawOpened[definition.id] || 0;
+            if (!quantityTicks) continue;
+            const fifoOrder = ++draft.nextOpenedSequence;
+            balance.openedLots.push({ id: `${op.operationId}:reconciled:${definition.id}`, packageId: definition.id,
+              quantityTicks, openedAt: null, fifoOrder, source: 'reconciliation', attributionBasis: 'owner_reconciliation' });
+          }
           appendMovement(draft, op, { productId, kind: 'packaging_reconciliation', quantityDeltaTicks: 0, unit: item.baseUnit, beforeTotalTicks: before, afterTotalTicks: after, reason: String(op.reason).trim(), before: beforeBreakdown, after: breakdown(draft, productId) });
           return { ok: true, productId, totalTicks: after };
         });
@@ -426,11 +598,21 @@
           const looseTicks = actual.looseTicks ?? toTicks(actual.looseQuantity ?? 0);
           const counts = normalizePackageCounts(actual.packageCounts || {});
           if (!Number.isSafeInteger(looseTicks) || looseTicks < 0 || !counts) return resultError('INVALID_DISTRIBUTION', 'Actual quantities must be non-negative and package counts whole');
-          if (Object.keys(counts).some(id => !defs(draft, productId).some(definition => definition.id === id))) return resultError('INVALID_PACKAGE', 'Stock adjustment references an unknown package');
+          const rawOpened = actual.openedTicksByPackage ?? Object.fromEntries(Object.entries(actual.openedQuantities || {}).map(([id, qty]) => [id, toTicks(qty)]));
+          if (!rawOpened || typeof rawOpened !== 'object' || [...Object.keys(counts), ...Object.keys(rawOpened)].some(id => !defs(draft, productId).some(definition => definition.id === id))) return resultError('INVALID_PACKAGE', 'Stock adjustment references an unknown package');
+          for (const [id, ticks] of Object.entries(rawOpened)) if (!Number.isSafeInteger(ticks) || ticks < 0) return resultError('INVALID_DISTRIBUTION', 'Opened quantities must use valid base-unit precision');
           if (draft.mode !== 'packaged' && Object.values(counts).some(count => count > 0)) return resultError('MODE_REQUIRES_PACKAGED', 'Package distribution requires Packaged mode');
           for (const packageId of Object.keys(counts)) if (!draft.packageDefinitions.some(pack => pack.id === packageId && pack.productId === productId)) return resultError('INVALID_PACKAGE', 'Actual distribution references an unknown package');
           balance.looseTicks = looseTicks;
           for (const definition of defs(draft, productId)) balance.unopenedCounts[definition.id] = counts[definition.id] || 0;
+          balance.openedLots = [];
+          for (const definition of defs(draft, productId)) {
+            const quantityTicks = rawOpened[definition.id] || 0;
+            if (!quantityTicks) continue;
+            const fifoOrder = ++draft.nextOpenedSequence;
+            balance.openedLots.push({ id: `${op.operationId}:adjusted:${definition.id}`, packageId: definition.id,
+              quantityTicks, openedAt: null, fifoOrder, source: 'stock_adjustment', attributionBasis: 'physical_count' });
+          }
           const after = total(draft, productId);
           appendMovement(draft, op, { productId, kind: 'stock_adjustment', quantityDeltaTicks: after - before, unit: item.baseUnit, beforeTotalTicks: before, afterTotalTicks: after, reason: String(op.reason).trim(), before: beforeBreakdown, after: breakdown(draft, productId) });
           return { ok: true, productId, quantityDeltaTicks: after - before };
@@ -453,47 +635,72 @@
             const balance = draft.balances[productId], before = total(draft, productId);
             if (before < quantityTicks) return resultError('INSUFFICIENT_STOCK', `Insufficient stock for ${product(draft, productId).name}`, { productId, requiredTicks: quantityTicks, availableTicks: before });
             const looseUse = Math.min(balance.looseTicks, quantityTicks);
-            const need = quantityTicks - looseUse;
-            let selection = {};
+            let need = quantityTicks - looseUse;
+            const lots = [...balance.openedLots].sort((a,b) => a.fifoOrder-b.fifoOrder || String(a.id).localeCompare(String(b.id)));
+            const lotUse = [];
+            for (const lot of lots) {
+              if (!need) break;
+              const use = Math.min(lot.quantityTicks, need);
+              if (use) lotUse.push({ lotId: lot.id, packageId: lot.packageId, quantityTicks: use });
+              need -= use;
+            }
+            let selection = null;
             if (need > 0) {
               const available = availablePackages(draft, productId);
-              if (draft.packageOpeningPolicy === 'attendant') {
-                selection = normalizePackageCounts(selections?.[productId]);
-                if (!selection || !Object.values(selection).some(count => count > 0)) {
-                  deficits.push({ productId, needTicks: need, packages: available });
-                  continue;
+              const policy = draft.packageOpeningPolicy;
+              const preferred = product(draft, productId).preferredPackageId;
+              const preferredItem = available.find(pack => pack.id === preferred && pack.count > 0);
+              const chosen = preferredItem ? selectPackages([preferredItem], need) : { ok:false };
+              const submitted = normalizePackageCounts(selections?.[productId]?.packageCounts || selections?.[productId]);
+              if (submitted && Object.values(submitted).some(count => count > 0)) selection = submitted;
+              else {
+                const automaticSuggestion=selectPackages(available,need);
+                const suggested = chosen.ok ? chosen.selection : (automaticSuggestion.ok ? automaticSuggestion.selection : {});
+                if(!automaticSuggestion.ok)return resultError('INSUFFICIENT_PACKAGES', `Unopened packages cannot cover ${product(draft, productId).name}`, { productId, requiredTicks: need, packages: available });
+                deficits.push({ productId, needTicks: need, packages: available, policy, preferredPackageId: preferred || null,
+                  suggestedSelection: suggested, rememberDefault: !preferred, reviewRequired:true });
+              }
+              if (selection) {
+                let supplied = 0;
+                for (const [packageId, count] of Object.entries(selection)) {
+                  const definition = draft.packageDefinitions.find(pack => pack.id === packageId && pack.productId === productId && pack.active !== false);
+                  if (!definition || !Number.isSafeInteger(count) || count < 0 || balance.unopenedCounts[packageId] < count) return resultError('INVALID_PACKAGE_SELECTION', 'The selected package distribution is unavailable', { productId });
+                  supplied += definition.sizeTicks * count;
                 }
-              } else {
-                const chosen = selectPackages(available, need);
-                if (!chosen.ok) return resultError('INSUFFICIENT_PACKAGES', `Unopened packages cannot cover ${product(draft, productId).name}`, { productId, requiredTicks: need, packages: available });
-                selection = chosen.selection;
+                if (supplied < need) return resultError('INSUFFICIENT_PACKAGES', `Selected packages do not cover ${product(draft, productId).name}`, { productId, requiredTicks: need, suppliedTicks: supplied });
               }
-              let supplied = 0;
-              for (const [packageId, count] of Object.entries(selection)) {
-                const definition = draft.packageDefinitions.find(pack => pack.id === packageId && pack.productId === productId);
-                if (!definition || !Number.isSafeInteger(count) || count < 0 || balance.unopenedCounts[packageId] < count) return resultError('INVALID_PACKAGE_SELECTION', 'The selected package distribution is unavailable', { productId });
-                supplied += definition.sizeTicks * count;
-              }
-              if (supplied < need) return resultError('INSUFFICIENT_PACKAGES', `Selected packages do not cover ${product(draft, productId).name}`, { productId, requiredTicks: need, suppliedTicks: supplied });
             }
-            prepared.push({ productId, quantityTicks, looseUse, need, selection });
+            prepared.push({ productId, quantityTicks, looseUse, lotUse, need: quantityTicks-looseUse-lotUse.reduce((sum,line)=>sum+line.quantityTicks,0), selection, remember: selections?.[productId]?.remember === true });
           }
           if (deficits.length) return { ok: false, status: 'selection-required', code: 'PACKAGE_SELECTION_REQUIRED', message: 'Package selection is required', deficits };
           for (const item of prepared) {
             const balance = draft.balances[item.productId], p = product(draft, item.productId), beforeTotal = total(draft, item.productId), before = breakdown(draft, item.productId);
-            let openedTicks = 0;
-            for (const [packageId, count] of Object.entries(item.selection)) {
-              if (!count) continue;
+            const consumedLots = clone(item.lotUse);
+            let openingConsumption = item.need;
+            for (const [packageId, count] of Object.entries(item.selection || {})) for(let index=0;index<count;index++) {
               const definition = draft.packageDefinitions.find(pack => pack.id === packageId);
-              balance.unopenedCounts[packageId] -= count; openedTicks += definition.sizeTicks * count;
+              const openingBefore = breakdown(draft,item.productId), openingTotal = total(draft,item.productId);
+              balance.unopenedCounts[packageId]--;
+              const fifoOrder=++draft.nextOpenedSequence, lot={id:`${op.operationId}:opened:${fifoOrder}`,packageId,quantityTicks:definition.sizeTicks,openedAt:now(),fifoOrder,source:'consumption',operationId:op.operationId};
+              balance.openedLots.push(lot);
+              appendMovement(draft, op, { productId:item.productId,packageId,lotId:lot.id,kind:'package_opening',quantityDeltaTicks:0,transferredTicks:definition.sizeTicks,unit:p.baseUnit,beforeTotalTicks:openingTotal,afterTotalTicks:total(draft,item.productId),reason:'Package opened for order consumption',before:openingBefore,after:breakdown(draft,item.productId),related:clone(op.related||{}) });
+              const consumed=Math.min(openingConsumption,lot.quantityTicks);
+              if(consumed){consumedLots.push({lotId:lot.id,packageId,quantityTicks:consumed});openingConsumption-=consumed;}
             }
-            balance.looseTicks += openedTicks;
-            if (openedTicks) appendMovement(draft, op, { productId: item.productId, kind: 'package_opening', quantityDeltaTicks: 0, transferredTicks: openedTicks, unit: p.baseUnit, beforeTotalTicks: beforeTotal, afterTotalTicks: total(draft, item.productId), reason: 'Package opened for order consumption', before, after: breakdown(draft, item.productId), related: clone(op.related || {}) });
+            if(openingConsumption>0)return resultError('INSUFFICIENT_PACKAGES','Opened packages did not cover the planned consumption');
+            if (item.remember && !p.preferredPackageId) {
+              const selectedIds=Object.entries(item.selection||{}).filter(([,count])=>count>0).map(([id])=>id);
+              if(selectedIds.length===1){p.preferredPackageId=selectedIds[0];appendMovement(draft,op,{productId:item.productId,packageId:selectedIds[0],kind:'package_preference_changed',quantityDeltaTicks:0,unit:p.baseUnit,beforeTotalTicks:total(draft,item.productId),afterTotalTicks:total(draft,item.productId),reason:'Attendant established preferred packaging',before:{preferredPackageId:null},after:{preferredPackageId:p.preferredPackageId}});}
+            }
             const consumptionBeforeTotal = total(draft, item.productId), consumptionBefore = breakdown(draft, item.productId);
-            balance.looseTicks -= item.quantityTicks;
-            appendMovement(draft, op, { productId: item.productId, kind: 'consumption', quantityDeltaTicks: -item.quantityTicks, unit: p.baseUnit, beforeTotalTicks: consumptionBeforeTotal, afterTotalTicks: total(draft, item.productId), reason: String(op.reason || 'Order consumption'), before: consumptionBefore, after: breakdown(draft, item.productId), related: clone(op.related || {}) });
+            if(item.looseUse)balance.looseTicks-=item.looseUse;
+            for(const use of consumedLots){const lot=balance.openedLots.find(entry=>entry.id===use.lotId);if(!lot||lot.quantityTicks<use.quantityTicks)return resultError('OPENED_STOCK_CHANGED','Opened stock changed during consumption');lot.quantityTicks-=use.quantityTicks;}
+            balance.openedLots=balance.openedLots.filter(lot=>lot.quantityTicks>0);
+            item.committedAllocations=consumedLots;
+            const totalConsumed=item.quantityTicks;
+            appendMovement(draft, op, { productId: item.productId, kind: 'consumption', quantityDeltaTicks: -totalConsumed, allocations:consumedLots, unit: p.baseUnit, beforeTotalTicks: consumptionBeforeTotal, afterTotalTicks: total(draft, item.productId), reason: String(op.reason || 'Order consumption'), before: consumptionBefore, after: breakdown(draft, item.productId), related: clone(op.related || {}) });
           }
-          return { ok: true, status: 'applied', plan: [...combined].map(([productId, quantityTicks]) => ({ productId, quantityTicks })) };
+          return { ok: true, status: 'applied', plan: [...combined].map(([productId, quantityTicks]) => ({ productId, quantityTicks, allocations: prepared.find(item=>item.productId===productId)?.committedAllocations||[] })) };
         });
       },
       returnConsumption(op, originalOperationId) {
@@ -506,7 +713,14 @@
           for (const line of plan) if (!product(draft, line.productId)) return resultError('PRODUCT_NOT_FOUND', `Returned stock product ${line.productId} was not found`);
           for (const line of plan) {
             const p = product(draft, line.productId), balance = draft.balances[line.productId], before = total(draft, line.productId), beforeData = breakdown(draft, line.productId);
-            balance.looseTicks += line.quantityTicks;
+            const allocations=Array.isArray(line.allocations)?line.allocations:[];
+            const allocated=allocations.reduce((sum,item)=>sum+item.quantityTicks,0);
+            if(allocated>line.quantityTicks)return resultError('INVALID_RETURN_PLAN','Consumption allocation exceeds the recorded quantity');
+            if(line.quantityTicks>allocated)balance.looseTicks+=line.quantityTicks-allocated;
+            for(const allocation of allocations){
+              if(!defs(draft,line.productId).some(definition=>definition.id===allocation.packageId)||!Number.isSafeInteger(allocation.quantityTicks)||allocation.quantityTicks<=0)return resultError('INVALID_RETURN_PLAN','Consumption package attribution is invalid');
+              balance.openedLots.push({id:`${op.operationId}:returned:${balance.openedLots.length+1}`,packageId:allocation.packageId,quantityTicks:allocation.quantityTicks,openedAt:null,fifoOrder:++draft.nextOpenedSequence,source:'return',attributionBasis:'returned_consumption'});
+            }
             appendMovement(draft, op, { productId: line.productId, kind: 'stock_return', quantityDeltaTicks: line.quantityTicks, unit: p.baseUnit, beforeTotalTicks: before, afterTotalTicks: total(draft, line.productId), reason: String(op.reason).trim(), before: beforeData, after: breakdown(draft, line.productId), related: { originalOperationId } });
           }
           original.returnedBy = op.operationId;
@@ -547,17 +761,19 @@
             for (const line of lines) {
               const productId=line.productId, quantityTicks=line.quantityTicks??toTicks(line.qty);
               if (!product(draft,productId)||!Number.isSafeInteger(quantityTicks)||quantityTicks<=0) return resultError('INVALID_RETURN_PLAN','A returned quantity is invalid');
-              combined.set(productId,(combined.get(productId)||0)+quantityTicks);
+              const entry=combined.get(productId)||{quantityTicks:0,allocations:[]};entry.quantityTicks+=quantityTicks;entry.allocations.push(...(Array.isArray(line.allocations)?line.allocations:[]));combined.set(productId,entry);
             }
           }
-          for (const [productId,quantityTicks] of combined) {
-            const p=product(draft,productId),balance=draft.balances[productId],before=total(draft,productId),beforeData=breakdown(draft,productId);
-            balance.looseTicks+=quantityTicks;
+          for (const [productId,entry] of combined) {
+            const quantityTicks=entry.quantityTicks,p=product(draft,productId),balance=draft.balances[productId],before=total(draft,productId),beforeData=breakdown(draft,productId),allocated=entry.allocations.reduce((sum,line)=>sum+line.quantityTicks,0);
+            if(allocated>quantityTicks)return resultError('INVALID_RETURN_PLAN','Consumption allocations exceed the recorded return quantity');
+            balance.looseTicks+=quantityTicks-allocated;
+            for(const allocation of entry.allocations){if(!defs(draft,productId).some(definition=>definition.id===allocation.packageId)||!Number.isSafeInteger(allocation.quantityTicks)||allocation.quantityTicks<=0)return resultError('INVALID_RETURN_PLAN','Returned package attribution is invalid');balance.openedLots.push({id:`${op.operationId}:returned:${balance.openedLots.length+1}`,packageId:allocation.packageId,quantityTicks:allocation.quantityTicks,openedAt:null,fifoOrder:++draft.nextOpenedSequence,source:'return',attributionBasis:'returned_consumption'});}
             appendMovement(draft,op,{productId,kind:'stock_return',quantityDeltaTicks:quantityTicks,unit:p.baseUnit,beforeTotalTicks:before,afterTotalTicks:total(draft,productId),reason:String(op.reason).trim(),before:beforeData,after:breakdown(draft,productId),related:{sourceIds:sources.map(x=>x.originId)}});
           }
           draft.returnedConsumptions=draft.returnedConsumptions||{};
           for (const source of sources) { draft.returnedConsumptions[source.originId]=op.operationId;const original=draft.operations[source.originId];if(original){original.returnedBy=op.operationId;original.returnedAt=now();} }
-          return {ok:true,sourceIds:sources.map(x=>x.originId),returned:[...combined].map(([productId,quantityTicks])=>({productId,quantityTicks}))};
+          return {ok:true,sourceIds:sources.map(x=>x.originId),returned:[...combined].map(([productId,entry])=>({productId,quantityTicks:entry.quantityTicks}))};
         });
       },
       setMode(op, nextMode) {
@@ -570,6 +786,7 @@
             for (const item of draft.products) {
               const balance = draft.balances[item.id];
               balance.looseTicks = total(draft, item.id);
+              balance.openedLots = [];
               for (const definition of defs(draft, item.id)) balance.unopenedCounts[definition.id] = 0;
             }
           }
@@ -624,18 +841,16 @@
     if (stockTicks === null) throw new Error(`Invalid legacy loose quantity for ${product.id}`);
     let packageTotal = validPackages.reduce((sum, item) => sum + item.sizeTicks * item.count + item.openedTicks, 0);
     let looseTicks = 0;
-    if (managed) looseTicks = stockTicks + containerTicks + validPackages.reduce((sum, item) => sum + item.openedTicks, 0);
-    else if (unit === 'mL') looseTicks = containerTicks + validPackages.reduce((sum, item) => sum + item.openedTicks, 0);
+    if (managed) looseTicks = stockTicks + containerTicks;
+    else if (unit === 'mL') looseTicks = containerTicks;
     else looseTicks = stockTicks;
-    const total = looseTicks + validPackages.reduce((sum, item) => sum + item.sizeTicks * item.count, 0);
+    const total = looseTicks + validPackages.reduce((sum, item) => sum + item.sizeTicks * item.count + item.openedTicks, 0);
     const explicitGeneratedPackage = rawPackages.length > 0 && rawPackages.every(item =>
       String(item.id || '').startsWith(`basic-stock-${product.id}`) ||
       (String(item.id || '') === `${product.id}-pkg` && String(item.label || '') === '5 L package'));
     const packagingIsPhysical = inventory.mode === 'advanced' || inventory.mode === 'packaged';
     const preserveCounts = inventory.mode !== 'basic' && !explicitGeneratedPackage;
-    if (preserveCounts) {
-      return { unit, totalTicks: total, looseTicks, packages: validPackages };
-    }
+    if (preserveCounts) return { unit, totalTicks: total, looseTicks, packages: validPackages };
     return { unit, totalTicks: total, looseTicks: total, packages: validPackages.map(item => ({ ...item, count: 0, openedTicks: 0 })) };
   }
 
@@ -669,6 +884,7 @@
           lowStockTicks: low,
           approachingLowTicks: Math.max(low, approaching),
           active: old.archived !== true,
+          preferredPackageId: old.preferredPackageId || old.defaultPackageId || null,
           ...(old.archived ? { archivedAt: old.archivedAt || null } : {}),
           consumption: clone(old.consumptionRule || old.basicUsagePerLoad || old.usagePerLoad || null)
         });
@@ -680,7 +896,18 @@
           output.packageDefinitions.push({ id: packageId, productId: id, label: String(item.pack.label || item.pack.name || `${fromTicks(item.sizeTicks)} ${balance.unit}`), sizeTicks: item.sizeTicks, active: true });
           counts[packageId] = item.count;
         }
-        output.balances[id] = { looseTicks: balance.looseTicks, unopenedCounts: counts };
+        const migratedProduct=output.products.find(item=>item.id===id);
+        if(migratedProduct.preferredPackageId&&!output.packageDefinitions.some(definition=>definition.id===migratedProduct.preferredPackageId&&definition.productId===id)){
+          output.migrations.push({id:`invalid-preference:${id}`,type:'invalid_preferred_package_cleared',productId:id,originalPackageId:migratedProduct.preferredPackageId,reason:'Legacy preferred packaging did not match a product package definition'});
+          migratedProduct.preferredPackageId=null;
+        }
+        const openedLots=[];
+        for(const item of balance.packages){
+          if(!item.openedTicks)continue;
+          const fifoOrder=++output.nextOpenedSequence;
+          openedLots.push({id:`legacy-opened:${id}:${item.pack.id}`,packageId:String(item.pack.id),quantityTicks:item.openedTicks,openedAt:null,fifoOrder,source:'legacy_migration',attributionBasis:'legacy_package_record'});
+        }
+        output.balances[id] = { looseTicks: balance.looseTicks, unopenedCounts: counts, openedLots };
       }
       // Keep exact historical objects as read-only compatibility records. They are
       // not used in current balance calculations and are never rewritten.
@@ -713,5 +940,5 @@
     }
   }
 
-  return { MODES: [...MODES], UNITS: [...UNITS], SCALE, toTicks, fromTicks, emptyInventory, totalTicks, validateInventory, selectPackages, createEngine, migrateLegacyInventory };
+  return { MODES: [...MODES], UNITS: [...UNITS], SCALE, toTicks, fromTicks, emptyInventory, totalTicks, validateInventory, selectPackages, createEngine, migrateInventoryModelV1ToV2, migrateLegacyInventory };
 });
