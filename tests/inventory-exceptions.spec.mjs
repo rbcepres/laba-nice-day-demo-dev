@@ -6,6 +6,8 @@ const evidence='artifacts/tablet-ux/v16.5.12-dev.2.2.35/visual';
 
 const key = 'lndPublicDemo';
 
+test.use({ deviceScaleFactor: 1.75 });
+
 async function owner(page,width=1097,height=634) {
   await page.setViewportSize({width,height});
   await page.goto('/');
@@ -35,7 +37,7 @@ test('out-of-stock confirmation requires explicit physical-stock confirmation an
     return { reset: reset.ok, mode: engine.snapshot().mode, automatic: engine.snapshot().automaticDeduction, detergent: detergent.name, total: engine.total(detergent.id), defaultDetergent: state.inventory.defaults.detergent, plan: window.buildInventoryPlan({ id: 'synthetic-probe', serviceId: 'wash', workflow: ['wash'], consumables: { detergent: detergent.id, fabcon: 'customer' } }) };
   });
   expect(setup.reset).toBeTruthy();
-  console.log('INV-13 .34 baseline reproduction setup', JSON.stringify(setup));
+  console.log('INV-13 corrected-flow scenario setup', JSON.stringify(setup));
   await page.locator('#nav [data-screen="pos"]').click();
   const service = page.locator('#services .svc').filter({ hasText: 'Standard Full Service' }).first();
   await expect(service).toBeVisible();
@@ -70,7 +72,7 @@ test('out-of-stock confirmation requires explicit physical-stock confirmation an
       checkStockDialogVisible: !!document.querySelector('#inventoryExceptionDialog')
     };
   });
-  console.log('INV-13 .34 baseline reproduction result', JSON.stringify(result));
+  console.log('INV-13 corrected-flow scenario result', JSON.stringify(result));
   expect(result.transactionConfirmed).toBeTruthy();
   expect(result.inventoryTrigger).toBe('confirm_order');
   expect(result.totalRecordedStock).toBe(0);
@@ -81,7 +83,7 @@ test('out-of-stock confirmation requires explicit physical-stock confirmation an
   expect(result.exception.requiredTicks).toBeGreaterThan(result.exception.recordedDeductionTicks);
   expect(result.exception.unaccountedTicks).toBe(result.exception.requiredTicks-result.exception.recordedDeductionTicks);
   expect(result.exception.actor).toBeTruthy();expect(result.auditException).toBeTruthy();
-  await page.reload();await owner(page);await page.locator('#nav [data-screen="inventory"]').click();await expect(page.locator('[data-ir-exception-review]')).toContainText('Exceptions 1');await page.locator('[data-ir-exception-review]').click();await expect(page.locator('#genericModal')).toContainText('Unaccounted use');await page.screenshot({path:path.join(evidence,'owner-exception-review-1097x634.png')});await page.locator('[data-ir-resolve]').click();await page.locator('#irExceptionResolveConfirm').click();await expect(page.locator('#irExceptionResolutionError')).toBeVisible();await page.locator('#irExceptionResolutionReason').fill('Synthetic physical stock verified; no further correction');await page.screenshot({path:path.join(evidence,'exception-resolution-1097x634.png')});await page.locator('#irExceptionResolveConfirm').click();await expect(page.locator('#genericModal')).toContainText('Inventory Exceptions');expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().snapshot().exceptions[0].status)).toBe('resolved');
+  await page.reload();await owner(page);await page.locator('#nav [data-screen="inventory"]').click();await expect(page.locator('[data-ir-exception-review]')).toContainText('Exceptions 1');await page.locator('[data-ir-exception-review]').click();await expect(page.locator('#genericModal')).toContainText('Unaccounted use');await page.screenshot({path:path.join(evidence,'owner-exception-review-1097x634.png')});await page.locator('[data-ir-resolve]').click();await page.locator('#irExceptionResolveConfirm').click();await expect(page.locator('#irExceptionResolutionError')).toBeVisible();await page.locator('#irExceptionResolutionReason').fill('Synthetic physical stock verified; no further correction');await expect(page.locator('#irExceptionResolutionError')).toBeHidden();await page.screenshot({path:path.join(evidence,'exception-resolution-1097x634.png')});await page.locator('#irExceptionResolveConfirm').click();await expect(page.locator('#genericModal')).toContainText('Inventory Exceptions');expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().snapshot().exceptions[0].status)).toBe('resolved');
 });
 
 test('inventory overflow is an anchored contextual menu and stock reason validation keeps the form open', async ({page}) => {
@@ -108,6 +110,18 @@ test('multiple-product physical stock confirmation groups all shortages and canc
   await page.locator('#nav [data-screen="pos"]').click();await page.locator('#services .svc').filter({hasText:'Standard Full Service'}).first().click();await page.locator('#customerIdentityDetails').evaluate(element=>element.open=true);await page.locator('#custName').fill('Synthetic multiple shortage');await page.locator('#custPhone').fill('09170003505');if(await page.locator('#selectUnpaidPayment').isVisible())await page.locator('#selectUnpaidPayment').click();const before=await page.evaluate(()=>({transactions:state.transactions.length,movements:window.lndInventoryEngineV2.engine().snapshot().movements.length}));
   await page.locator('#checkout').click();await expect(page.locator('#genericModal')).toContainText('Check Available Stock');await expect(page.locator('#genericModal')).toContainText('Ariel Liquid Detergent');await expect(page.locator('#genericModal')).toContainText('Downy Fabric Conditioner');await page.screenshot({path:path.join(evidence,'multiple-product-shortage-1097x634.png')});
   await page.locator('#irStockBack').click();await expect(page.locator('#genericModal')).toBeHidden();expect(await page.evaluate(()=>({transactions:state.transactions.length,movements:window.lndInventoryEngineV2.engine().snapshot().movements.length}))).toEqual(before);
+});
+
+test('inventory changes while shortage confirmation is open require renewed confirmation and deduct only current recorded stock',async({page})=>{
+  await owner(page,1097,634);
+  await page.evaluate(()=>{const e=window.lndInventoryEngineV2.engine(),snapshot=e.snapshot(),p=snapshot.products.find(item=>item.id==='det-default');e.adjust({operationId:'inv35-revalidate-zero',actor:'Owner',reason:'Synthetic revalidation fixture'},p.id,{looseQuantity:0,packageCounts:Object.fromEntries(snapshot.packageDefinitions.filter(definition=>definition.productId===p.id).map(definition=>[definition.id,0])),openedTicksByPackage:{}});state.uiSettings.operationsTracking=false;save();});
+  await page.locator('#nav [data-screen="pos"]').click();await page.locator('#services .svc').filter({hasText:'Standard Full Service'}).first().click();await page.locator('#customerIdentityDetails').evaluate(element=>element.open=true);await page.locator('#custName').fill('Synthetic shortage revalidation');await page.locator('#custPhone').fill('09170003506');if(await page.locator('#selectUnpaidPayment').isVisible())await page.locator('#selectUnpaidPayment').click();
+  await page.locator('#checkout').click();await expect(page.locator('#genericModal')).toContainText('Recorded available: 0 mL');await page.locator('#irPhysicalStockConfirmed').check();await expect(page.locator('#irStockContinue')).toBeEnabled();
+  await page.evaluate(()=>window.lndInventoryEngineV2.engine().replenish({operationId:'inv35-revalidate-restock',actor:'Owner',reason:'Synthetic stock changed while confirmation open'},'det-default',{looseQuantity:20}));
+  await page.locator('#irStockContinue').click();await expect(page.locator('#genericModal')).toContainText('Recorded available: 20 mL');await expect(page.locator('#genericModal')).toContainText('Shortage: 60 mL');await expect(page.locator('#irPhysicalStockConfirmed')).not.toBeChecked();await expect(page.locator('#irStockContinue')).toBeDisabled();
+  await page.locator('#irPhysicalStockConfirmed').check();await page.locator('#irStockContinue').click();await expect.poll(async()=>(await state(page)).transactions.length).toBe(1);
+  const committed=await page.evaluate(()=>{const e=window.lndInventoryEngineV2.engine(),load=state.transactions.at(-1).loads[0],exception=e.snapshot().exceptions[0];return{stock:e.total('det-default'),deducted:load.inventoryDeduction.deductedPlan.find(item=>item.productId==='det-default')?.qty,required:exception.requiredTicks,recorded:exception.recordedDeductionTicks,unaccounted:exception.unaccountedTicks,movements:e.snapshot().movements.filter(item=>item.operationId===load.inventoryDeduction.id&&item.kind==='consumption').length,exceptions:e.snapshot().exceptions.length};});
+  expect(committed.stock).toBe(0);expect(committed.deducted).toBe(20);expect(committed.required-committed.recorded).toBe(committed.unaccounted);expect(committed.unaccounted).toBe(60000);expect(committed.movements).toBe(2);expect(committed.exceptions).toBe(1);
 });
 
 test('auto deduction disabled permits an unpaid order without a shortage exception',async({page})=>{
@@ -166,8 +180,8 @@ test('package-choice cancellation is mutation-free and confirmed multi-product s
 
 test('inventory exception records survive supported JSON backup and restore',async({page})=>{
   await owner(page);
-  const created=await page.evaluate(()=>{const e=window.lndInventoryEngineV2.engine(),r=e.consume({operationId:'inv35-backup-exception',actor:'Owner',related:{transactionId:99035,stage:'confirm_order'}},[{productId:'det-default',quantity:5000,unit:'mL'}],null,{physicalStockConfirmed:true});return{ok:r.ok,exception:r.exceptions?.[0]};});
-  expect(created.ok).toBeTruthy();await page.locator('#nav [data-screen="dashboard"]').click();
+  const created=await page.evaluate(()=>{const e=window.lndInventoryEngineV2.engine(),p=e.snapshot().products.find(item=>item.id==='det-default'),snapshot=e.snapshot(),zero=e.adjust({operationId:'inv35-backup-zero-stock',actor:'Owner',reason:'Synthetic backup exception fixture'},p.id,{looseQuantity:0,packageCounts:Object.fromEntries(snapshot.packageDefinitions.filter(definition=>definition.productId===p.id).map(definition=>[definition.id,0])),openedTicksByPackage:{}});if(!zero.ok)return{ok:false,error:zero.message||zero.code};const r=e.consume({operationId:'inv35-backup-exception',actor:'Owner',related:{transactionId:99035,stage:'confirm_order'}},[{productId:p.id,quantity:5000,unit:p.baseUnit}],null,{physicalStockConfirmed:true});return{ok:r.ok,exception:r.exceptions?.[0],error:r.message||r.code};});
+  expect(created.ok,created.error).toBeTruthy();expect(created.exception).toBeTruthy();await page.locator('#nav [data-screen="dashboard"]').click();
   const started=page.waitForEvent('download');await page.locator('#exportBackup').click();const download=await started;const payload=JSON.parse(await readFile(await download.path(),'utf8'));
   expect(payload.appVersion).toBe('16.5.12-dev.2.2.35');expect(payload.data.inventoryCore.exceptions).toContainEqual(created.exception);
   await page.evaluate(()=>{state.inventoryCore.exceptions=[];save();});await page.reload();await owner(page);expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().snapshot().exceptions.length)).toBe(0);

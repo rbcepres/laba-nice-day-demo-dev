@@ -320,3 +320,7 @@ Do not begin .35 physical acceptance yet: browser regression and DEV publication
 ## .35 retest status
 
 Physical retest is not ready: the browser fixture smoke failed for both installed and bundled Chromium, so `.35` has not passed automated browser acceptance or been published. Do not treat the local checkpoint `79dc762` as an accepted release. Once published, the focused owner retest will cover only corrected INV-10–14 workflows and affected package-opening/exception cases; retain exception-based reporting and do not repeat unaffected physical checks.
+
+## .35 physical retest status
+
+The focused 17-test suite and visual review passed at the emulated Infinix CSS viewport 1097×634, DPR 1.75. This is not physical acceptance. After successful DEV publication, retest only the changes: contextual inventory actions and product terminology; required Stock Adjustment reason behavior; zero/partial/multiple shortage confirmation, cancel and changed-stock revalidation; exception dashboard/review/resolution; and initial/preferred/unavailable package-opening instructions. Also confirm exception records survive backup/restore. Report only failures or additional comments; do not repeat unrelated previously accepted checks.

@@ -5,6 +5,8 @@ import { test, expect } from './chrome-cdp-fixtures.mjs';
 const key='lndPublicDemo';
 const evidence=process.env.LND_UX_RELEASE_EVIDENCE_DIR||'artifacts/tablet-ux/v16.5.12-dev.2.2.35';
 
+test.use({ deviceScaleFactor: 1.75 });
+
 async function owner(page,width=1097,height=634){
   await page.setViewportSize({width,height});
   await page.goto('/');

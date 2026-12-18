@@ -309,3 +309,9 @@ Verification is incomplete: inventory engine tests pass **40/40**. Playwright fi
 ## .35 browser verification blocker update — 2026-12-18
 
 Implementation checkpoint `79dc762` is local and explicitly unverified. The CDP fixture now uses a 45-second bounded startup, checks Chrome process health and the HTTP `/json/version` endpoint, captures stdout/stderr/profile/port diagnostics, and cleans up only its task-owned process/profile. A minimal standalone smoke still failed: installed Google Chrome remained alive for 45 seconds without `DevToolsActivePort` or output; Playwright-bundled Chromium also timed out after 20 seconds before its pipe transport became ready. Therefore no focused or consolidated browser regression was run and no DEV release is authorized by evidence yet.
+
+## .35 verification progress — 2026-12-18
+
+The local `.35` candidate now includes a tested restore reinitialization fix and clearer owner exception validation. The original `.34` INV-13 path is confirmed: the deduction routine returned `pending` when recorded stock was insufficient, while New Order ignored that result and continued committing the order. The strict deduction itself made no partial stock movement; the order proceeded with a pending marker and no explicit physical-stock confirmation/exception record. The owner’s tablet observation matches this control-flow defect.
+
+Focused browser acceptance now passes **17/17** with one worker. Inventory screenshot specs use the target 1097×634 CSS viewport at DPR 1.75; required workflow screenshots were visually inspected. The complete retained regression and fresh engine suite remain required before DEV publication.

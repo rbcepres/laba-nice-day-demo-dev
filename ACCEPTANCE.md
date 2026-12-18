@@ -435,3 +435,9 @@ No .35 deployment or physical acceptance is claimed. Published DEV `.34` remains
 ## .35 browser fixture — BLOCKED
 
 Unverified local implementation checkpoint: `79dc762`. A fresh Node engine run previously passed 40/40, but browser acceptance has not run on the current tree. A minimal data-URL smoke failed for installed Chrome after 45 seconds with no DevToolsActivePort and empty stdout/stderr; a second bounded comparison failed for bundled Chromium after 20 seconds before remote-debugging-pipe startup. Both task-owned profiles/processes were cleaned up. Port 4174 was free. This is infrastructure startup evidence, not an application regression result. Do not publish or claim browser acceptance until a minimal smoke and complete retained suite pass.
+
+## .35 focused evidence — full suite pending
+
+A minimal isolated Chrome 159 CDP smoke passed (645 ms). Focused browser acceptance passed **17/17** with one worker. Target tablet screenshot specs use 1097×634 CSS pixels and DPR 1.75; required images were visually inspected. Coverage includes order confirmation shortage, renewed confirmation after a stock change, cancellation without mutation, exception review/resolution, backup/restore, package selection and persisted settings/branding upgrade.
+
+The `.34` root cause was confirmed from the published source path: insufficient deduction returned `pending`; New Order discarded that result and persisted the order. No partial stock deduction occurred. Full one-worker retained Playwright regression and a fresh 40-test inventory-engine run remain release gates. No `.35` publication or physical acceptance is claimed.

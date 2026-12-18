@@ -839,15 +839,17 @@ async function restoreBackupFile(event){
     const repaired=reconcileState(false);
     audit('BACKUP_RESTORED','system','browser',`Backup restored from ${payload.exportedAt||'historical file'}`);
     if(repaired.repairs)audit('DATA_RECONCILED','system','browser',`${repaired.repairs} load state${repaired.repairs===1?'':'s'} repaired during restore`);
-    renderAll();
     const serialized=JSON.stringify(state);
     if(!serialized)throw new Error('Restored data could not be serialized');
     localStorage.setItem('lndPublicDemo',serialized);
+    if(typeof window.reinitializeLNDInventoryAfterRestore!=='function')throw new Error('Inventory restore integration is unavailable');
+    window.reinitializeLNDInventoryAfterRestore();
+    renderAll();
     toast(`Backup restored${repaired.repairs?' · '+repaired.repairs+' load state(s) repaired':''}`);
   }catch(error){
     state=previousState;
     try{if(previousStored===null)localStorage.removeItem('lndPublicDemo');else localStorage.setItem('lndPublicDemo',previousStored)}catch(rollbackError){console.error('[LND backup restore rollback]',rollbackError)}
-    try{renderAll()}catch(renderError){console.error('[LND backup restore redraw]',renderError)}
+    try{window.reinitializeLNDInventoryAfterRestore?.();renderAll()}catch(renderError){console.error('[LND backup restore redraw]',renderError)}
     console.error('[LND backup restore]',error);
     toast('Backup restore failed; existing data was preserved');
   }

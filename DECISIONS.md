@@ -116,3 +116,9 @@ Implementation and 40/40 engine tests are present in the isolated `.35` worktree
 ## .35 checkpoint and browser-fixture diagnosis — 2026-12-18
 
 The approved code/docs/tests are preserved locally at checkpoint commit `79dc762`, labeled unverified. The Playwright Chrome fixture was updated to a bounded 45-second wait with health checks and launch diagnostics. Standalone smoke tests failed for both installed Chrome (45 seconds, no DevToolsActivePort, empty stdout/stderr, child remained alive until task cleanup) and bundled Chromium (20-second Playwright launch timeout using remote-debugging-pipe). This evidence indicates a host/browser-process startup problem rather than an LND application failure; the underlying host cause remains undetermined. No full suite or publication is permitted until a minimal browser smoke passes.
+
+## .35 verification findings — 2026-12-18
+
+Published `.34` source confirms INV-13: insufficient stock caused `deduction()` to return `pending` without committing the all-or-nothing stock movement. The New Order confirmation path invoked that function but discarded its result, then persisted the order anyway. Thus the defect was an order/stock workflow split, not partial stock deduction or a completed-consumption marker. The owner observed successful order confirmation without an exception prompt. `.35` now gates confirmation on explicit physical-stock confirmation and atomically records available stock deductions plus an exception for the shortfall.
+
+During `.35` verification, JSON restore also exposed a stale in-memory inventory engine after replacing state. Restore now reinitializes the engine only after persisted state replacement; rollback reinitializes from the preserved state. Regression verifies immediate engine and persisted restoration. The focused suite passes 17/17; full regression remains pending.

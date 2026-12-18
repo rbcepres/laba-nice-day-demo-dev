@@ -126,3 +126,9 @@ Independent inventory engine tests: **40/40 PASS**. Browser acceptance remains p
 ## .35 verification checkpoint
 
 Implementation checkpoint `79dc762` is local and unverified. Inventory engine tests had passed 40/40 before the fixture update. Browser verification is blocked independently of inventory logic: installed Chrome did not create its CDP port file within 45 seconds, and bundled Chromium did not become ready over Playwright's pipe transport within 20 seconds. Captured diagnostics showed empty browser output and no endpoint; fixture cleanup removed the task-owned profiles/processes. Do not claim browser acceptance or publish until the minimal smoke passes.
+
+## .35 integration verification
+
+The `.35` exception ledger is included in supported JSON backup/restore. A focused browser test exposed that restore updated persisted `state` but left the long-lived inventory engine bound to its pre-restore model. Successful restore now reinitializes the engine from imported state; restore failure reinitializes it from the preserved prior state. This preserves immediate UI consistency as well as persisted data.
+
+The shortage confirmation captures product availability/requirements and reopens with renewed confirmation when the plan materially changes before commit. A browser regression verifies a 20 mL restock while an 80 mL shortage dialog is open: the new 60 mL shortfall requires a second explicit confirmation, only current recorded stock is deducted, and the remainder is an exception.
