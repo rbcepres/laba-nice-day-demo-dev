@@ -316,3 +316,7 @@ Report exceptions and additional comments only. Unmentioned items follow the exi
 ## .35 owner retest — not ready
 
 Do not begin .35 physical acceptance yet: browser regression and DEV publication have not passed. The .34 reported INV-10–14 findings remain the scoped correction target; no .35 physical result is claimed. After verified publication, use the focused retest list in the release handover covering Product terminology/contextual actions, required-reason validation, all insufficient-stock confirmation paths, owner exception review/resolution, and the simplified package-opening choices. Retain the exception-based reporting policy and do not repeat unaffected physical checks.
+
+## .35 retest status
+
+Physical retest is not ready: the browser fixture smoke failed for both installed and bundled Chromium, so `.35` has not passed automated browser acceptance or been published. Do not treat the local checkpoint `79dc762` as an accepted release. Once published, the focused owner retest will cover only corrected INV-10–14 workflows and affected package-opening/exception cases; retain exception-based reporting and do not repeat unaffected physical checks.

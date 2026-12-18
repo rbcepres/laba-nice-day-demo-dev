@@ -431,3 +431,7 @@ No deployment occurred. Published DEV .34 is the rollback target; Stable v16.5.1
 Inventory engine: **40/40 PASS** (fresh run). JS syntax checks and source diff whitespace checks passed. Targeted Playwright coverage has **not** completed against the final tree: the latest attempt was blocked before test startup by Chrome CDP fixture startup exceeding 10 seconds with empty stderr. A prior partial focused run predates the final backup/restore case and does not establish acceptance. Full retained Playwright regression, final package-opening visual captures and immutable-candidate verification remain outstanding.
 
 No .35 deployment or physical acceptance is claimed. Published DEV `.34` remains the immediate rollback target; Stable v16.5.11 is unchanged.
+
+## .35 browser fixture — BLOCKED
+
+Unverified local implementation checkpoint: `79dc762`. A fresh Node engine run previously passed 40/40, but browser acceptance has not run on the current tree. A minimal data-URL smoke failed for installed Chrome after 45 seconds with no DevToolsActivePort and empty stdout/stderr; a second bounded comparison failed for bundled Chromium after 20 seconds before remote-debugging-pipe startup. Both task-owned profiles/processes were cleaned up. Port 4174 was free. This is infrastructure startup evidence, not an application regression result. Do not publish or claim browser acceptance until a minimal smoke and complete retained suite pass.
