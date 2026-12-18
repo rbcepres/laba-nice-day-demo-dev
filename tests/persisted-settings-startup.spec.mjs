@@ -2,7 +2,7 @@ import { test, expect } from './chrome-cdp-fixtures.mjs';
 import { mkdir } from 'node:fs/promises';
 
 const key = 'lndPublicDemo';
-const evidenceDir = 'artifacts/tablet-ux/v16.5.12-dev.2.2.34/focused-dpr-1.75';
+const evidenceDir = 'artifacts/tablet-ux/v16.5.12-dev.2.2.35/focused-dpr-1.75';
 
 test.use({ deviceScaleFactor: 1.75 });
 

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 
 const key='lndPublicDemo';
-const evidence=process.env.LND_UX_RELEASE_EVIDENCE_DIR||'artifacts/tablet-ux/v16.5.12-dev.2.2.34';
+const evidence=process.env.LND_UX_RELEASE_EVIDENCE_DIR||'artifacts/tablet-ux/v16.5.12-dev.2.2.35';
 
 async function owner(page,width=1097,height=634){
   await page.setViewportSize({width,height});
@@ -153,9 +153,9 @@ test('By Packaging and By Product, Basic mode and all main controls use full-wid
   await page.screenshot({path:path.join(evidence,'add-stock-item-modal-1097x634.png')});
   await page.locator('#irCancel').click();
   await page.locator('[data-ir-actions="visual-bags"]').click();
-  await expect(page.locator('#genericModal')).toBeVisible();
+  const overflow=page.locator('#irContextMenu');await expect(overflow).toBeVisible();await expect(overflow).toContainText('Add Stock');await expect(overflow).toContainText('Manage Product');
   await page.screenshot({path:path.join(evidence,'product-overflow-menu-1097x634.png')});
-  await page.locator('#irActionClose').click();
+  await page.keyboard.press('Escape');await expect(overflow).toHaveCount(0);
 
   await mode(page,'packaged');
   await page.locator('#nav [data-screen="inventory"]').click();
@@ -216,7 +216,7 @@ test('package-selection, preferred-unavailable, stock-alert and reconciliation v
   await page.screenshot({path:path.join(evidence,'preferred-packaging-unavailable-1097x634.png')});
   await page.locator('#irSelectOpenCancel').click();expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().totalTicks('visual-short'))).toBe(setup.short);
 
-  await page.locator('[data-ir-actions="visual-ariel"]').click();await page.getByRole('button',{name:'Reconcile packaging'}).click();
+  await page.locator('[data-ir-actions="visual-ariel"]').click();await page.locator('[data-ir-submenu="correct"]').click();await page.locator('[data-ir-menu="reconcile"]').click();
   await expect(page.locator('#genericModal')).toContainText('Total stock remains');
   await page.screenshot({path:path.join(evidence,'packaging-reconciliation-1097x634.png')});await page.locator('#irCancel').click();
 

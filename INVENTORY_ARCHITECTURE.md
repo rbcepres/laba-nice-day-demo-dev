@@ -108,3 +108,17 @@ The engine's minimum-package selection has an independently calculated exhaustiv
 ### Candidate .29 validation result
 
 The immutable .29 app/service-worker source commit is `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`. `npm run test:all` passed **27/27 independent engine tests and 141/141 Playwright tests** with one worker. The explicit incompatible-unit integration check is covered. Previous suite failures that exposed stale retired-UI selectors were reconciled; the full current suite passes. This is automated evidence only, not physical device acceptance. Test trace/evidence is recorded in `ACCEPTANCE.md`.
+
+## .35 stock exception extension — implementation under verification
+
+The shared engine model remains v2. `exceptions` is an additive ledger array; a `.34` persisted inventory receives an empty array and migration marker on first `.35` open. Exception records snapshot product identity, operation/order/load/stage, required/available/recorded-deduction/unaccounted quantities, packaging observation, physical-availability confirmation, actor/time and resolution. No package or product balance is synthesized for unaccounted consumption.
+
+At the adapter boundary, the candidate inventory, movement records, order or stage marker, package openings, preference updates, exception rows and audit entry are written together as one localStorage transaction. A persistence error restores the previous in-memory state. Exceptions survive mode transitions and inventory resets. JSON backup exports the full application state, including `inventoryCore.exceptions`; a focused export/restore test is added.
+
+Rollback note: `.34` is the application rollback target, but it predates the exception workflow. Do not assume that reverting code reverses persisted records. The additive field is intended to remain in saved state, but `.34` cannot present or resolve exceptions and does not implement the revised shortage flow. Prefer fix-forward; before any rollback after exceptions exist, preserve a fresh backup and verify the exception ledger is retained and visible after restoration. No migration that deletes exception records is allowed.
+
+## .35 exception ledger and verification checkpoint
+
+The `.35` candidate extends the shared inventory model additively with an exception ledger. An explicitly confirmed physical shortage atomically commits available recorded deductions plus an exception for the unaccounted remainder and the originating operation marker. Exceptions survive mode changes, inventory resets and supported JSON backup/restore. Returns reverse only recorded deductions. Owner resolution records a reason and references to any separately committed correction; it never deducts replenished stock a second time.
+
+Independent inventory engine tests: **40/40 PASS**. Browser acceptance remains pending because the installed Chrome CDP fixture could not start within its 10-second bound (empty stderr); the local web server port bind was also denied in sandbox and succeeded only far enough under approved elevation for the Chrome startup attempt. Do not treat browser checks or package-flow screenshots as complete.

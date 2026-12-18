@@ -417,3 +417,17 @@ At this checkpoint the immutable candidate and consolidated regression were comp
 No inventory-only reset action exists in the candidate. The existing `Reset Demo Data` control is a whole-application reset and also removes the payment-proof IndexedDB database; it must not be used to prepare inventory. The engine has archival and conversion operations but no inventory reset.
 
 Recommended, not implemented: add owner/admin-only **Reset Stock Quantities** and **Reset Inventory Configuration** actions under Settings → Inventory. Both should require a current JSON backup, explicit confirmation of affected item counts, a reason, and engine-enforced authorization; commit stock/movements atomically and append audit entries. Stock reset zeroes loose quantities and unopened package counts while retaining product/package configuration and all prior movements. Configuration reset should archive products and deactivate package definitions rather than delete referenced IDs, retain historical order/movement references and pricing, and clear only live consumable mappings tied to archived products so no stale mapping can trigger deductions. Require reconfiguration before automatic deductions resume. Preserve orders, payments, customers, service pricing, and unrelated settings. No reset was executed.
+
+## DEV .35 acceptance record — pending — 2026-12-18
+
+Reported .34 findings INV-10–INV-14 are defects under correction. Existing unmentioned .34 checks are not reclassified by this partial feedback; the remaining .34 physical items and deferred non-inventory .27 items remain open. No .35 physical acceptance is claimed.
+
+Automated evidence to date: 40/40 independent Node engine tests pass. Six targeted Playwright exception/package workflows passed in one focused run; the first of the retained inventory visual tests also passed. The run later failed at fixture startup (no LND localStorage initialization) and a later Chrome CDP startup exceeded 10 seconds. This is recorded as browser-fixture infrastructure, not as a product pass or confirmed product failure. Full retained Playwright acceptance is pending. Captures/visual review are under `artifacts/tablet-ux/v16.5.12-dev.2.2.35/visual/`; package-selection states are pending a fresh successful capture run.
+
+No deployment occurred. Published DEV .34 is the rollback target; Stable v16.5.11 is unchanged.
+
+## .35 acceptance status — NOT RELEASE-VERIFIED
+
+Inventory engine: **40/40 PASS** (fresh run). JS syntax checks and source diff whitespace checks passed. Targeted Playwright coverage has **not** completed against the final tree: the latest attempt was blocked before test startup by Chrome CDP fixture startup exceeding 10 seconds with empty stderr. A prior partial focused run predates the final backup/restore case and does not establish acceptance. Full retained Playwright regression, final package-opening visual captures and immutable-candidate verification remain outstanding.
+
+No .35 deployment or physical acceptance is claimed. Published DEV `.34` remains the immediate rollback target; Stable v16.5.11 is unchanged.

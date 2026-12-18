@@ -98,3 +98,17 @@ The first immutable redesign candidate .28 was not release-ready. Candidate .29 
 - Preferred packaging is a shared product preference. Remember Preferred is the default policy; Always Confirm and Fully Automatic remain available. Existing opened stock is consumed FIFO before package selection. Package plans are validated before commit and preserve atomic shortage/cancellation/idempotency behavior.
 - Packaged presentation is simplified to By Packaging (default on .34 upgrade/new user) and By Product; view preference is per user. Basic and Disabled modes and their safe conversions remain.
 - This approval authorizes the stated .34 DEV implementation/publication only. Stable v16.5.11 is unchanged; no LND Online, Hybrid Lab, Printer Bridge or other project scope is included.
+
+## DEV .35 — physical-stock exception rule — 2026-12-18
+
+The owner approved explicit attendant confirmation of sufficient physical stock as the only exception to the prior strict recorded-stock shortage block. A shortage dialog must show every affected product's required, recorded available and shortage amounts, optional packaging observation, and require a checked confirmation before continuing. No owner PIN is required. Cancel leaves order/stage and stock unchanged. The engine deducts only recorded stock, stores the unaccounted remainder in an auditable exception, never invents stock, and commits records/markers atomically. Owner review resolves with a reason and optional references to real corrective movements; replenishment alone never resolves or causes deferred deduction. Returns may reverse only recorded deductions, never unaccounted use.
+
+Package-opening choice remains separate from physical stock confirmation. Existing opened stock is consumed first; package choices are committed only with the consumption operation. A canceled stage package prompt clears pending confirmation/observation state.
+
+The owner-facing reconciliation permission was missing from the owner role despite the engine action being present; `.35` adds the existing reconcile permission for Owner. No permission is added for attendants. Inventory exceptions are additive to the existing model v2 (`exceptions: []`); first-open migration is versioned and preserves existing records. Reset/mode conversion and supported JSON backup/restore must retain exception history.
+
+## 2026-12-18 — .35 insufficient-stock exception verification status
+
+Owner-approved rule: an attendant may proceed through a recorded shortage only after confirming they checked physical stock and it is sufficient. The engine deducts only recorded availability and records the remainder as unaccounted consumption in a linked exception. No stock is invented and an unconfirmed/cancelled attempt makes no changes. Owner review is an audited resolution, not a deferred deduction.
+
+Implementation and 40/40 engine tests are present in the isolated `.35` worktree. Browser verification is blocked by local fixture startup (port 4174 denied in sandbox; elevated Chrome CDP fixture exceeded its 10-second startup bound with no stderr). This is not an application failure or a passing browser result. DEV publication is withheld pending browser regression.

@@ -459,3 +459,44 @@ test('packaging reconciliation preserves stock and package archiving rejects rem
   const reconciled=engine.reconcilePackaging({operationId:'recon-run',reason:'Physical package differed',actor:'Owner'},'det',{packageCounts:{small:1,large:1},openedTicksByPackage:{small:ticks(500)}});assert.equal(reconciled.ok,true);assert.equal(engine.totalTicks('det'),before);assert.equal(engine.snapshot().balances.det.openedLots[0].openedAt,null);
   assert.equal(engine.archivePackageDefinition({operationId:'archive-block'},'det','small').code,'PACKAGE_STOCK_REMAINS');assert.equal(engine.snapshot().movements.filter(m=>m.kind==='package_opening'&&m.operationId==='recon-run').length,0);
 });
+
+test('confirmed physical shortage deducts only recorded stock, records an idempotent exception, and resolves without deferred deduction',()=>{
+  const {engine,add}=fixture({mode:'basic'});add('det');
+  engine.replenish({operationId:'exception:seed',actor:'Owner',reason:'Synthetic opening stock'},'det',{looseQuantity:20});
+  const plan=[{productId:'det',quantity:50}],before=engine.snapshot();
+  const blocked=engine.consume({operationId:'exception:consume',actor:'Attendant',related:{transactionId:42,loadId:'42-1',stage:'confirm_order'}},plan);
+  assert.equal(blocked.code,'INSUFFICIENT_STOCK');assert.deepEqual(engine.snapshot(),before);
+  const result=engine.consume({operationId:'exception:consume',actor:'Attendant',related:{transactionId:42,loadId:'42-1',stage:'confirm_order'}},plan,null,{physicalStockConfirmed:true});
+  assert.equal(result.ok,true);assert.equal(result.status,'applied_with_exception');assert.equal(engine.totalTicks('det'),0);
+  assert.equal(result.exceptions[0].requiredTicks,ticks(50));assert.equal(result.exceptions[0].recordedAvailableTicks,ticks(20));assert.equal(result.exceptions[0].recordedDeductionTicks,ticks(20));assert.equal(result.exceptions[0].unaccountedTicks,ticks(30));
+  assert.equal(engine.snapshot().movements.filter(m=>m.operationId==='exception:consume'&&m.kind==='consumption').reduce((n,m)=>n-m.quantityDeltaTicks,0),ticks(20));
+  const again=engine.consume({operationId:'exception:consume',actor:'Attendant'},plan,null,{physicalStockConfirmed:true});assert.equal(again.duplicate,true);assert.equal(engine.snapshot().exceptions.length,1);
+  assert.equal(engine.resolveException({operationId:'exception:resolve-missing',actor:'Owner'},result.exceptions[0].id,{reason:'   '}).code,'REASON_REQUIRED');
+  const resolved=engine.resolveException({operationId:'exception:resolve',actor:'Owner'},result.exceptions[0].id,{reason:'Physical count included prior use; no further stock correction'});assert.equal(resolved.ok,true);assert.equal(engine.snapshot().exceptions[0].status,'resolved');assert.equal(engine.totalTicks('det'),0);
+});
+
+test('exceptions survive mode changes and inventory resets without historical stock recreation',()=>{
+  const {engine,add}=fixture({mode:'basic'});add('det');
+  engine.replenish({operationId:'exception-preserve:seed',actor:'Owner',reason:'Synthetic stock'},'det',{looseQuantity:10});
+  const applied=engine.consume({operationId:'exception-preserve:consume',actor:'Attendant',related:{transactionId:91}},[{productId:'det',quantity:30}],null,{physicalStockConfirmed:true});
+  assert.equal(applied.status,'applied_with_exception');const record=engine.snapshot().exceptions[0];
+  assert.equal(engine.setMode({operationId:'exception-preserve:packaged'},'packaged').ok,true);
+  assert.deepEqual(engine.snapshot().exceptions,[record]);
+  assert.equal(engine.setMode({operationId:'exception-preserve:disabled'},'disabled').ok,true);
+  assert.deepEqual(engine.snapshot().exceptions,[record]);
+  assert.equal(engine.resetStockQuantities({operationId:'exception-preserve:reset-stock',actor:'Owner',reason:'Synthetic setup'}).ok,true);
+  assert.deepEqual(engine.snapshot().exceptions,[record]);assert.equal(engine.totalTicks('det'),0);
+  assert.equal(engine.resetInventoryConfiguration({operationId:'exception-preserve:reset-config',actor:'Owner',reason:'Synthetic setup'}).ok,true);
+  assert.deepEqual(engine.snapshot().exceptions,[record]);assert.equal(engine.snapshot().movements.filter(move=>move.operationId==='exception-preserve:consume').length,1);
+});
+
+test('confirmed multi-product shortage is one atomic operation and failure retains prior stock and exception state',()=>{
+  let fail=false;const {engine,add}=fixture({mode:'basic',persist:()=>{if(fail)throw new Error('synthetic quota failure');}});add('det');add('fab');
+  engine.replenish({operationId:'exception:multi-seed',actor:'Owner',reason:'Synthetic stock'},'det',{looseQuantity:20});engine.replenish({operationId:'exception:multi-seed-2',actor:'Owner',reason:'Synthetic stock'},'fab',{looseQuantity:100});
+  const before=engine.snapshot();fail=true;
+  const rejected=engine.consume({operationId:'exception:multi-fail',actor:'Attendant'},[{productId:'det',quantity:50},{productId:'fab',quantity:50}],null,{physicalStockConfirmed:true});
+  assert.equal(rejected.code,'PERSIST_FAILED');assert.deepEqual(engine.snapshot(),before);
+  fail=false;const result=engine.consume({operationId:'exception:multi-success',actor:'Attendant',related:{transactionId:88}},[{productId:'det',quantity:50},{productId:'fab',quantity:50}],null,{physicalStockConfirmed:true});
+  assert.equal(result.status,'applied_with_exception');assert.equal(engine.totalTicks('det'),0);assert.equal(engine.totalTicks('fab'),ticks(50));assert.equal(result.exceptions.length,1);assert.equal(result.exceptions[0].productId,'det');
+  assert.equal(engine.snapshot().movements.filter(m=>m.operationId==='exception:multi-success'&&m.kind==='consumption').length,2);
+});

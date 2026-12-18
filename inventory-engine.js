@@ -48,7 +48,8 @@
       legacyMovements: [],
       operations: {},
       returnedConsumptions: {},
-      migrations: []
+      migrations: [],
+      exceptions: []
     };
   }
 
@@ -69,6 +70,20 @@
     if (!PACKAGE_POLICIES.has(data.packageOpeningPolicy)) return 'Package opening policy is invalid';
     if (!Number.isSafeInteger(data.nextOpenedSequence) || data.nextOpenedSequence < 0) return 'Opened-stock sequence is invalid';
     if (!Array.isArray(data.products) || !Array.isArray(data.packageDefinitions) || !data.balances || typeof data.balances !== 'object') return 'Inventory product or balance data is invalid';
+    if (data.exceptions != null && !Array.isArray(data.exceptions)) return 'Inventory exception data is invalid';
+    const exceptionIds=new Set();
+    for(const exception of data.exceptions||[]){
+      if(!exception?.id||exceptionIds.has(String(exception.id)))return 'Inventory exception ID is missing or duplicated';
+      exceptionIds.add(String(exception.id));
+      if(!exception.operationId||!exception.productId||!Number.isSafeInteger(exception.requiredTicks)||exception.requiredTicks<=0
+        ||!Number.isSafeInteger(exception.recordedAvailableTicks)||exception.recordedAvailableTicks<0
+        ||!Number.isSafeInteger(exception.recordedDeductionTicks)||exception.recordedDeductionTicks<0
+        ||!Number.isSafeInteger(exception.unaccountedTicks)||exception.unaccountedTicks<=0
+        ||exception.recordedDeductionTicks>exception.recordedAvailableTicks
+        ||exception.recordedDeductionTicks+exception.unaccountedTicks!==exception.requiredTicks
+        ||!Number.isSafeInteger(exception.timestamp)||exception.timestamp<0
+        ||!['unresolved','resolved'].includes(exception.status))return `Inventory exception ${exception.id} is malformed`;
+    }
     const productIds = new Set();
     const lotIds = new Set();
     let maxOpenedSequence = 0;
@@ -618,7 +633,7 @@
           return { ok: true, productId, quantityDeltaTicks: after - before };
         });
       },
-      consume(op, requestedPlan, selections = null) {
+      consume(op, requestedPlan, selections = null, options = {}) {
         return apply({ ...op, action: op?.action || 'inventory.consume' }, draft => {
           if (draft.mode === 'disabled' || !draft.automaticDeduction) return { ok: true, status: 'skipped', plan: [] };
           const combined = new Map();
@@ -631,11 +646,17 @@
           if (!combined.size) return resultError('EMPTY_CONSUMPTION_PLAN', 'Consumption plan is empty');
           const prepared = [];
           const deficits = [];
+          const shortages = [];
+          const packageOpenings = [];
           for (const [productId, quantityTicks] of combined) {
             const balance = draft.balances[productId], before = total(draft, productId);
-            if (before < quantityTicks) return resultError('INSUFFICIENT_STOCK', `Insufficient stock for ${product(draft, productId).name}`, { productId, requiredTicks: quantityTicks, availableTicks: before });
-            const looseUse = Math.min(balance.looseTicks, quantityTicks);
-            let need = quantityTicks - looseUse;
+            if (before < quantityTicks) {
+              if (options.physicalStockConfirmed !== true) return resultError('INSUFFICIENT_STOCK', `Insufficient stock for ${product(draft, productId).name}`, { productId, requiredTicks: quantityTicks, availableTicks: before });
+              shortages.push({productId,requiredTicks:quantityTicks,availableTicks:before,shortageTicks:quantityTicks-before});
+            }
+            const recordedUseTicks = Math.min(before, quantityTicks);
+            const looseUse = Math.min(balance.looseTicks, recordedUseTicks);
+            let need = recordedUseTicks - looseUse;
             const lots = [...balance.openedLots].sort((a,b) => a.fifoOrder-b.fifoOrder || String(a.id).localeCompare(String(b.id)));
             const lotUse = [];
             for (const lot of lots) {
@@ -653,11 +674,12 @@
               const chosen = preferredItem ? selectPackages([preferredItem], need) : { ok:false };
               const submitted = normalizePackageCounts(selections?.[productId]?.packageCounts || selections?.[productId]);
               if (submitted && Object.values(submitted).some(count => count > 0)) selection = submitted;
+              else if(policy==='remember-preferred'&&chosen.ok)selection=chosen.selection;
               else {
                 const automaticSuggestion=selectPackages(available,need);
                 const suggested = chosen.ok ? chosen.selection : (automaticSuggestion.ok ? automaticSuggestion.selection : {});
-                if(!automaticSuggestion.ok)return resultError('INSUFFICIENT_PACKAGES', `Unopened packages cannot cover ${product(draft, productId).name}`, { productId, requiredTicks: need, packages: available });
-                deficits.push({ productId, needTicks: need, packages: available, policy, preferredPackageId: preferred || null,
+                if(!automaticSuggestion.ok){if(options.physicalStockConfirmed===true)selection=Object.fromEntries(available.filter(pack=>pack.count>0).map(pack=>[pack.id,pack.count]));else return resultError('INSUFFICIENT_PACKAGES', `Unopened packages cannot cover ${product(draft, productId).name}`, { productId, requiredTicks: need, packages: available });}
+                if(!selection)deficits.push({ productId, needTicks: need, packages: available, policy, preferredPackageId: preferred || null,
                   suggestedSelection: suggested, rememberDefault: !preferred, reviewRequired:true });
               }
               if (selection) {
@@ -670,7 +692,7 @@
                 if (supplied < need) return resultError('INSUFFICIENT_PACKAGES', `Selected packages do not cover ${product(draft, productId).name}`, { productId, requiredTicks: need, suppliedTicks: supplied });
               }
             }
-            prepared.push({ productId, quantityTicks, looseUse, lotUse, need: quantityTicks-looseUse-lotUse.reduce((sum,line)=>sum+line.quantityTicks,0), selection, remember: selections?.[productId]?.remember === true });
+            prepared.push({ productId, quantityTicks:recordedUseTicks, requiredTicks:quantityTicks, looseUse, lotUse, need: recordedUseTicks-looseUse-lotUse.reduce((sum,line)=>sum+line.quantityTicks,0), selection, remember: selections?.[productId]?.remember === true });
           }
           if (deficits.length) return { ok: false, status: 'selection-required', code: 'PACKAGE_SELECTION_REQUIRED', message: 'Package selection is required', deficits };
           for (const item of prepared) {
@@ -682,6 +704,7 @@
               const openingBefore = breakdown(draft,item.productId), openingTotal = total(draft,item.productId);
               balance.unopenedCounts[packageId]--;
               const fifoOrder=++draft.nextOpenedSequence, lot={id:`${op.operationId}:opened:${fifoOrder}`,packageId,quantityTicks:definition.sizeTicks,openedAt:now(),fifoOrder,source:'consumption',operationId:op.operationId};
+              packageOpenings.push({productId:item.productId,packageId,label:definition.label,count:1});
               balance.openedLots.push(lot);
               appendMovement(draft, op, { productId:item.productId,packageId,lotId:lot.id,kind:'package_opening',quantityDeltaTicks:0,transferredTicks:definition.sizeTicks,unit:p.baseUnit,beforeTotalTicks:openingTotal,afterTotalTicks:total(draft,item.productId),reason:'Package opened for order consumption',before:openingBefore,after:breakdown(draft,item.productId),related:clone(op.related||{}) });
               const consumed=Math.min(openingConsumption,lot.quantityTicks);
@@ -698,20 +721,37 @@
             balance.openedLots=balance.openedLots.filter(lot=>lot.quantityTicks>0);
             item.committedAllocations=consumedLots;
             const totalConsumed=item.quantityTicks;
-            appendMovement(draft, op, { productId: item.productId, kind: 'consumption', quantityDeltaTicks: -totalConsumed, allocations:consumedLots, unit: p.baseUnit, beforeTotalTicks: consumptionBeforeTotal, afterTotalTicks: total(draft, item.productId), reason: String(op.reason || 'Order consumption'), before: consumptionBefore, after: breakdown(draft, item.productId), related: clone(op.related || {}) });
+            if(totalConsumed)appendMovement(draft, op, { productId: item.productId, kind: 'consumption', quantityDeltaTicks: -totalConsumed, allocations:consumedLots, unit: p.baseUnit, beforeTotalTicks: consumptionBeforeTotal, afterTotalTicks: total(draft, item.productId), reason: String(op.reason || 'Order consumption'), before: consumptionBefore, after: breakdown(draft, item.productId), related: clone(op.related || {}) });
           }
-          return { ok: true, status: 'applied', plan: [...combined].map(([productId, quantityTicks]) => ({ productId, quantityTicks, allocations: prepared.find(item=>item.productId===productId)?.committedAllocations||[] })) };
+          const exceptionRecords=shortages.map(shortage=>{
+            const item=product(draft,shortage.productId),record={id:`${op.operationId}:exception:${shortage.productId}`,operationId:op.operationId,origin:clone(op.related||{}),productId:item.id,productName:item.name,category:item.category,unit:item.baseUnit,requiredTicks:shortage.requiredTicks,recordedAvailableTicks:shortage.availableTicks,recordedDeductionTicks:shortage.availableTicks,unaccountedTicks:shortage.shortageTicks,confirmedPhysicalAvailability:true,packagingObservation:clone(options.packagingObservations?.[item.id]||null),actor:String(op.actor||'Unknown'),timestamp:now(),status:'unresolved',resolution:null};
+            draft.exceptions=draft.exceptions||[];draft.exceptions.push(record);return record;
+          });
+          return { ok: true, status: exceptionRecords.length?'applied_with_exception':'applied', plan: [...combined].map(([productId, quantityTicks]) => ({ productId, quantityTicks:prepared.find(item=>item.productId===productId)?.quantityTicks||0, requiredTicks:quantityTicks, recordedQuantityTicks:prepared.find(item=>item.productId===productId)?.quantityTicks||0, allocations: prepared.find(item=>item.productId===productId)?.committedAllocations||[] })), packageOpenings, exceptions:exceptionRecords };
+        });
+      },
+      resolveException(op, exceptionId, { reason, linkedOperationIds = [] } = {}) {
+        return apply({ ...op, action: op?.action || 'inventory.exception.resolve' }, draft => {
+          const exception=(draft.exceptions||[]).find(item=>item.id===exceptionId);
+          if(!exception)return resultError('EXCEPTION_NOT_FOUND','Inventory exception was not found');
+          if(exception.status==='resolved')return resultError('EXCEPTION_ALREADY_RESOLVED','Inventory exception has already been resolved');
+          if(!String(reason||'').trim())return resultError('REASON_REQUIRED','A resolution reason is required');
+          const refs=[...new Set(linkedOperationIds||[])];
+          if(refs.some(id=>!draft.operations[id]&&!draft.movements.some(movement=>movement.id===id)))return resultError('CORRECTION_REFERENCE_NOT_FOUND','A linked stock correction reference was not found');
+          exception.status='resolved';exception.resolution={actor:String(op.actor||'Unknown'),timestamp:now(),reason:String(reason).trim(),linkedOperationIds:refs};
+          return {ok:true,exceptionId,status:'resolved'};
         });
       },
       returnConsumption(op, originalOperationId) {
         return apply({ ...op, action: op?.action || 'inventory.return' }, draft => {
           if (!String(op.reason || '').trim()) return resultError('REASON_REQUIRED', 'A stock return reason is required');
           const original = draft.operations[originalOperationId];
-          if (!original || original.action !== 'inventory.consume' || original.result?.status !== 'applied') return resultError('ORIGINAL_CONSUMPTION_NOT_FOUND', 'Original consumption was not found');
+          if (!original || original.action !== 'inventory.consume' || !['applied','applied_with_exception'].includes(original.result?.status)) return resultError('ORIGINAL_CONSUMPTION_NOT_FOUND', 'Original consumption was not found');
           if (original.returnedBy) return resultError('ALREADY_RETURNED', 'This consumption was already returned');
           const plan = original.result.plan || [];
           for (const line of plan) if (!product(draft, line.productId)) return resultError('PRODUCT_NOT_FOUND', `Returned stock product ${line.productId} was not found`);
           for (const line of plan) {
+            if(!line.quantityTicks)continue;
             const p = product(draft, line.productId), balance = draft.balances[line.productId], before = total(draft, line.productId), beforeData = breakdown(draft, line.productId);
             const allocations=Array.isArray(line.allocations)?line.allocations:[];
             const allocated=allocations.reduce((sum,item)=>sum+item.quantityTicks,0);
@@ -734,7 +774,7 @@
           const ids=[...new Set(originalOperationIds||[])];
           if (!ids.length) return resultError('ORIGINAL_CONSUMPTION_NOT_FOUND','No consumption operations were selected');
           const originals=ids.map(operationId=>draft.operations[operationId]);
-          if (originals.some(original=>!original||original.action!=='inventory.consume'||original.result?.status!=='applied')) return resultError('ORIGINAL_CONSUMPTION_NOT_FOUND','One or more original consumption operations were not found');
+          if (originals.some(original=>!original||original.action!=='inventory.consume'||!['applied','applied_with_exception'].includes(original.result?.status))) return resultError('ORIGINAL_CONSUMPTION_NOT_FOUND','One or more original consumption operations were not found');
           if (originals.some(original=>original.returnedBy)) return resultError('ALREADY_RETURNED','One or more consumption operations were already returned');
           const combined=new Map();
           originals.forEach(original=>(original.result.plan||[]).forEach(line=>combined.set(line.productId,(combined.get(line.productId)||0)+line.quantityTicks)));
@@ -756,10 +796,11 @@
           for (const source of sources) {
             if (!source?.originId || draft.returnedConsumptions?.[source.originId]) return resultError('ALREADY_RETURNED','A consumption plan was already returned');
             const original=draft.operations[source.originId];
-            const lines=original?.action==='inventory.consume'&&original.result?.status==='applied'?(original.result.plan||[]):source.plan;
+            const lines=original?.action==='inventory.consume'&&['applied','applied_with_exception'].includes(original.result?.status)?(original.result.plan||[]):source.plan;
             if (!Array.isArray(lines)||!lines.length) return resultError('ORIGINAL_CONSUMPTION_NOT_FOUND',`Consumption plan ${source.originId} is unavailable`);
             for (const line of lines) {
               const productId=line.productId, quantityTicks=line.quantityTicks??toTicks(line.qty);
+              if(quantityTicks===0)continue;
               if (!product(draft,productId)||!Number.isSafeInteger(quantityTicks)||quantityTicks<=0) return resultError('INVALID_RETURN_PLAN','A returned quantity is invalid');
               const entry=combined.get(productId)||{quantityTicks:0,allocations:[]};entry.quantityTicks+=quantityTicks;entry.allocations.push(...(Array.isArray(line.allocations)?line.allocations:[]));combined.set(productId,entry);
             }
@@ -767,6 +808,7 @@
           for (const [productId,entry] of combined) {
             const quantityTicks=entry.quantityTicks,p=product(draft,productId),balance=draft.balances[productId],before=total(draft,productId),beforeData=breakdown(draft,productId),allocated=entry.allocations.reduce((sum,line)=>sum+line.quantityTicks,0);
             if(allocated>quantityTicks)return resultError('INVALID_RETURN_PLAN','Consumption allocations exceed the recorded return quantity');
+            if(quantityTicks===0)continue;
             balance.looseTicks+=quantityTicks-allocated;
             for(const allocation of entry.allocations){if(!defs(draft,productId).some(definition=>definition.id===allocation.packageId)||!Number.isSafeInteger(allocation.quantityTicks)||allocation.quantityTicks<=0)return resultError('INVALID_RETURN_PLAN','Returned package attribution is invalid');balance.openedLots.push({id:`${op.operationId}:returned:${balance.openedLots.length+1}`,packageId:allocation.packageId,quantityTicks:allocation.quantityTicks,openedAt:null,fifoOrder:++draft.nextOpenedSequence,source:'return',attributionBasis:'returned_consumption'});}
             appendMovement(draft,op,{productId,kind:'stock_return',quantityDeltaTicks:quantityTicks,unit:p.baseUnit,beforeTotalTicks:before,afterTotalTicks:total(draft,productId),reason:String(op.reason).trim(),before:beforeData,after:breakdown(draft,productId),related:{sourceIds:sources.map(x=>x.originId)}});

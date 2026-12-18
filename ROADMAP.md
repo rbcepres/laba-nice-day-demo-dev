@@ -287,3 +287,21 @@ The Classic adoption and feedback-refinement plan remains in force. Do not start
 ### Inventory redesign candidate .29 consolidated checkpoint
 
 Candidate `d4c3079708b7a165266b7f69d87d9aa8e8dd8fc5`, v16.5.12-dev.2.2.29, passed **27/27 independent engine tests and 141/141 Playwright tests** with no skips/flakes. I1–I7 implementation/automated verification are complete for this candidate; I8 requires owner-reviewed physical acceptance and subsequent release preparation. No DEV deployment is authorized yet. Preserve .27 as the current published DEV reference and Stable v16.5.11 as production baseline. Do not begin v17 or infrastructure work.
+
+## DEV .35 — inventory usability and stock exceptions (in progress) — 2026-12-18
+
+Owner-reported .34 findings INV-10–INV-14 are being addressed in isolated branch `feature/inventory-exceptions-v16.5.12-dev.2.2.35`, based on published DEV .34 (`19b0753d7de02f908964e08ad51f8c60b857eea6`). Scope is inventory terminology/context menus, required-reason validation, explicit physical-stock shortage exceptions, owner exception review, and plain-language package-opening selection. Stable v16.5.11 is unchanged.
+
+The former absolute shortage-blocking rule is superseded only when an attendant explicitly confirms that checked physical stock is sufficient. Recorded balances remain nonnegative; available recorded stock is consumed, the remainder is recorded as unaccounted consumption, and an owner-review exception is linked to the operation. Automatic deductions remain at Confirm Order when Operations Tracking is off and stage start when it is on. With automatic deduction disabled or Inventory Disabled, inventory does not block order processing. Payment, release and printing do not consume stock. Cancellation and retries remain atomic/idempotent.
+
+Confirmed .34 reproduction: Basic inventory, Operations Tracking off, Ariel at zero and automatic deduction on allowed Confirm Order without a stock dialog; the load remained `pending`, no deduction/exception was written, and stock remained zero. The corrected flow now requires an explicit physical-stock confirmation and records an exception. One checkout package-selection continuation deadlock was found and corrected while adding an end-to-end test.
+
+Verification so far: 40/40 independent inventory-engine tests pass. The six targeted exception/package workflows passed before the final backup-restore regression was added. The retained layout test's initial screens passed, and candidate screenshots were visually inspected. The consolidated Playwright run is not complete: Chrome fixture setup later failed to initialize app localStorage; a subsequent bounded installed-Chrome CDP startup exceeded 10 seconds with no stderr. System memory reported 38% free. Process inspection found a separate isolated Playwright Chrome whose working directory is another project; it was left untouched. This is an unresolved test infrastructure blocker, not a confirmed application failure. Do not publish .35 until the complete retained suite and required visual checks pass.
+
+Next: resume from this branch after the independent browser workload permits the LND installed-Chrome fixture to start reliably; finish focused tests/screenshots (including package-selection and backup/restore), then run the immutable-candidate full regression. Published .34 remains the rollback target; no Stable promotion is authorized.
+
+## DEV .35 status — inventory exceptions and usability
+
+The scoped implementation is present in the isolated `.35` worktree based on published DEV `.34`. It covers INV-10–14, explicit physically confirmed stock exceptions, owner exception review, package-opening wording and idempotent exception records. The new shortage rule intentionally replaces absolute shortage blocking only when an attendant explicitly confirms physical stock; other atomicity and nonnegative balance protections remain.
+
+Verification is incomplete: inventory engine tests pass **40/40**. Playwright fixture setup is currently blocked before test execution (sandbox port bind denial; elevated focused retry then Chrome CDP startup timeout with empty stderr). Do not publish until the targeted and retained consolidated browser suites pass. `.34` remains published DEV rollback; Stable `.11` is unchanged.
