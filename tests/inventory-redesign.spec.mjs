@@ -208,11 +208,11 @@ test('new stock item opening balance is immediately listed and duplicate normali
 test('Packaged mode adds optional package sizes without altering existing stock and receives integer packages',async({page})=>{
   await owner(page);await page.locator('#nav [data-screen="servicesAdmin"]').click();await page.locator('[data-settings-tab="inventory"]').click();await page.locator('#inventoryModeSelect').selectOption('packaged');
   const id='det-default',before=await page.evaluate(pid=>window.lndInventoryEngineV2.engine().totalTicks(pid),id);
-  await page.locator('#nav [data-screen="inventory"]').click();await page.locator(`[data-ir-actions="${id}"]`).click();await page.getByRole('button',{name:'Package definitions'}).click();
+  await page.locator('#nav [data-screen="inventory"]').click();await page.locator(`[data-ir-actions="${id}"]`).click();await page.locator('#irContextMenu [data-ir-submenu="manage"]').click();await page.locator('#irContextMenu [data-ir-menu="manage-packages"]').click();
   await page.locator('#irPackageLabel').fill('Synthetic 500 mL bottle');await page.locator('#irPackageSize').fill('500');await page.locator('#irPackageSave').click();
   const afterDefine=await page.evaluate(pid=>({total:window.lndInventoryEngineV2.engine().totalTicks(pid),defs:window.lndInventoryEngineV2.model().packageDefinitions.filter(d=>d.productId===pid)}),id);
   expect(afterDefine.total).toBe(before);expect(afterDefine.defs.some(d=>d.label==='Synthetic 500 mL bottle')).toBeTruthy();
-  await page.locator(`[data-ir-actions="${id}"]`).click();await page.getByRole('button',{name:'Replenish'}).click();await page.locator('[data-package-count]').last().fill('2');await page.locator('#irSubmit').click();
+  await page.locator(`[data-ir-actions="${id}"]`).click();await page.locator('#irContextMenu [data-ir-menu="add-stock"]').click();await page.locator('[data-package-count]').last().fill('2');await page.locator('#irSubmit').click();
   expect(await page.evaluate(pid=>window.lndInventoryEngineV2.engine().totalTicks(pid),id)).toBe(before+1000000);
 });
 
