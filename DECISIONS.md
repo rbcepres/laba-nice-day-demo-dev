@@ -5,6 +5,12 @@
 - Maintain temporary integration branch/checkout /private/tmp/lnd-auth-integration-v16.5.13, integration/v16.5.13-local-auth. Keep INT-01 open until integrated automated/physical acceptance and verified merge-back into canonical DEV main.
 - .36 owner physical inventory acceptance Sections A–D is PASS. Earlier non-inventory .27 physical deferrals and Stable production physical smoke remain open. Stable v16.5.12 is unchanged.
 
+## INT-01 integrated candidate verification — 2026-12-19
+
+- Integrated application/test candidate `f95343538d5139d4494fe6a8c8b73d265bec96d9`, version `v16.5.13-dev.2.2.14`, combines approved auth checkpoint `7ed8f4db18fab945058f0eec4dfb976cbd05ce15` with owner-accepted .36. It preserves the inventory engine and workflows.
+- The integrated candidate passed 40/40 inventory-engine tests and 184/184 full Playwright regressions using one worker. Final focused integration checks passed 4/4. Auth and scoped approval dialogs were captured and visually inspected at tablet dimensions.
+- Publication follows existing standing DEV authorization after exact app/SW equivalence and release safeguards. .36 remains immediate rollback. Owner physical acceptance and merge-back remain required before INT-01 can close. Stable is not modified or promoted.
+
 
 # DEV .36 approved inventory UX refinement — 2026-12-19
 

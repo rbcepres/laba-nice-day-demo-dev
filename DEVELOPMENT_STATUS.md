@@ -5,13 +5,15 @@
 - Owner confirms all inventory physical acceptance Sections A–D passed without exceptions. Accepted application candidate `29f02fd528ef115c60b4e0373c14ba2005963d08`; published release `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`; documentation checkpoint `35bb9cb36046e8dafb7de226ef90e9cedc644a10`. Inventory engine 40/40 and Playwright 170/170 passed. `.36` is the accepted inventory development baseline and immediate DEV rollback target. Non-inventory physical acceptance deferred from `.27` and Stable production physical smoke remain open.
 - Stable remains v16.5.12, release `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c`; no Stable changes are in this integration.
 
-## INT-01 — v16.5.13 Local Authentication integration — active
+## INT-01 — v16.5.13 Local Authentication integration — candidate verified; physical acceptance pending
 
 - Approved AUTH-01–AUTH-07 implementation checkpoint `7ed8f4db18fab945058f0eec4dfb976cbd05ce15` on `feature/v16.5.13-local-auth`, original worktree `/private/tmp/lnd-local-auth`, base `bd24465dcfadb892af08fcc527b185b224b458a5`. Prior isolated regression was 176/176.
 - Integration branch `integration/v16.5.13-local-auth`, isolated checkout `/private/tmp/lnd-auth-integration-v16.5.13`, starts from accepted `.36` docs checkpoint `35bb9cb36046e8dafb7de226ef90e9cedc644a10`. Shared DEV and Stable checkouts remain untouched during reconciliation.
-- Current status: reconciled implementation in progress. The branch combines the .36 inventory UI/engine and authentication action-boundary/session/credential changes. Next: resolve and verify combined behavior, run engine/auth/full browser coverage and visual upgrade checks, then publish an integrated DEV candidate. INT-01 remains open until owner physical acceptance and verified merge-back to DEV main.
-- Current candidate version planned: v16.5.13-dev.2.2.14. No automatic inactivity/background lock, new inventory rules, payment changes, Printer Bridge work, or Stable promotion.
-- **Awaiting owner:** no immediate action. Physical integrated auth acceptance follows publication. **Awaiting Planner/Codex:** combined verification and release safeguards.
+- Verified candidate: `f95343538d5139d4494fe6a8c8b73d265bec96d9` (`v16.5.13-dev.2.2.14`), on `integration/v16.5.13-local-auth`. It reconciles approved auth checkpoint `7ed8f4d` with the accepted .36 app tree while preserving .36 inventory behavior.
+- Integrated verification passed: inventory engine **40/40**; full Playwright **184/184** on one worker; final focused integration tests **4/4**. Persisted signed-in .36 migration, auth, permission, recovery, backup/restore and inventory behavior are covered. Tablet auth/approval screenshots were visually inspected at 1097×634 under `artifacts/auth-integration-visual/`.
+- Next: publish DEV .14 under standing authorization and verify the live app, cache, manifest/assets, worker control, offline reload and DEV/Stable storage isolation. Preserve .36 as immediate rollback. Stable v16.5.12 is unchanged.
+- INT-01 stays open until physical acceptance and verified merge-back to canonical DEV main. No automatic inactivity/background lock, new inventory rules, payment changes, Printer Bridge work, or Stable promotion.
+- **Awaiting owner:** focused physical acceptance after publication. **Awaiting Planner/Codex:** live publication verification.
 
 
 ## DEV .35 — published and live verification passed — 2026-12-18

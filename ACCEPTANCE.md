@@ -9,11 +9,11 @@
 - Owner confirms all physical inventory acceptance Sections A–D passed without exception. DEV .36 is the accepted inventory development baseline; .35 remains the rollback target for the .36 deployment. Stable production physical smoke and non-inventory checks deferred from .27 remain open.
 - Pages deployment `50447374376` succeeded against release commit `94356d6`. Live DEV reports app version `v16.5.12-dev.2.2.36` and cache `lnd-demo-dev-v16.5.12-dev.2.2.36`. Live SHA-256 matches local `index.html` (`1469854f19b0476d7a05d3a87d7d2b1a696370f44ba7a9962caea25499efca98`), `sw.js` (`6014cf39fcac9be7fca776b29124d996122402cc3d4e60c181bd0b9cfa7059f7`), manifest (`eaa1111dbab63b67cca59c8822e4b59252fc5388511d0457966c175fb0de6b1f`) and inventory UI (`e4169817c6e80e51bbb7ddba20c9dfe21b4f90b7dfeb2e4bff7811a542ad25a8`). Fresh-profile live Chrome verified worker control, offline reload, DEV standalone manifest and isolation from Stable v16.5.12/cache `lnd-demo-v16.5.12`; no uncaught browser errors. .35 remains immediate rollback.
 
-## INT-01 — integrated Local Authentication verification (pending)
+## INT-01 — integrated Local Authentication candidate (.14 automated verification passed; physical acceptance pending)
 
-- Authorized AUTH-01–AUTH-07 work is being reconciled from checkpoint 7ed8f4db18fab945058f0eec4dfb976cbd05ce15 onto owner-accepted .36. Prior isolated authentication regression: 176/176. Integrated acceptance is not yet established.
-- Required before DEV release: retained inventory-engine suite; authentication-specific suite; complete one-worker Playwright suite; persisted .36-to-.13 upgrade and legacy credential migration; authorization bypass, scoped approvals/attribution, recovery, backup/restore, offline/service-worker/origin checks; inspected authentication and approval dialogs at tablet dimensions.
-- Owner physical acceptance is required after publication. INT-01 remains open until physical acceptance and verified merge-back into canonical DEV main.
+- Integrated candidate `f95343538d5139d4494fe6a8c8b73d265bec96d9`, `v16.5.13-dev.2.2.14`: inventory engine **40/40 PASS**, complete Playwright **184/184 PASS** on one worker, final focused integration checks **4/4 PASS**. Tests include persisted signed-in .36 migration, legacy credential migration, authorization boundaries, scoped approvals/attribution, recovery, account switching, backup/restore and preserved inventory behavior.
+- Authentication and approval screenshots were captured and visually inspected at 1097×634 CSS pixels. Browser evidence is not physical acceptance.
+- Live publication checks remain: Pages success; live version/cache/manifest/assets; worker control; offline reload; DEV/Stable storage isolation. Owner physical acceptance follows publication. INT-01 remains open until physical acceptance and verified merge-back into canonical DEV main.
 
 ## DEV .35 — automated and live deployment verification passed — 2026-12-18
 

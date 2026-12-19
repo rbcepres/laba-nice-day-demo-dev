@@ -1,18 +1,18 @@
 # v16.5.13 Local Authentication — Technical Assessment
 
-**Status:** design approved 2026-12-19; implementation in progress on the isolated feature branch.
+**Status:** design approved and implemented; integrated DEV candidate `.14` passed automated verification. Publication and physical acceptance are tracked separately below.
 **Scope:** LND Classic DEV. No application code, Stable, Printer Bridge, Hybrid Lab, LND Online, or other project was changed.
 
 ## Baseline and integration tracking
 
-- Published and tested DEV `.35` application candidate: `2b03a29c1e90e1016e4bf80b31f3209132c26915`.
-- DEV release/source commit: `84d8e2b0bdfc090cd1de6a809cf6cf221525ec56`.
-- Latest DEV `main` reference: `d0d49de321fb6171c7c500af20ddb583798a6c9f`; its descendants from the tested app candidate contain documentation changes only. The published .35 version and matching service-worker cache were live-verified in the preceding release record.
+- Accepted inventory baseline is DEV `.36`: app candidate `29f02fd528ef115c60b4e0373c14ba2005963d08`, release `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`, docs checkpoint `35bb9cb36046e8dafb7de226ef90e9cedc644a10`; owner accepted physical inventory Sections A–D.
+- Authentication implementation checkpoint: `7ed8f4db18fab945058f0eec4dfb976cbd05ce15` on `feature/v16.5.13-local-auth`; integrated candidate `f95343538d5139d4494fe6a8c8b73d265bec96d9` on `integration/v16.5.13-local-auth` (`v16.5.13-dev.2.2.14`).
+- Integrated regression: inventory engine 40/40 and complete Playwright 184/184, one worker. Tablet authentication/approval dialogs were visually inspected at 1097×634. See `ACCEPTANCE.md` and `RELEASE_READINESS.md` for evidence and remaining gates.
 - Feature branch: `feature/v16.5.13-local-auth`.
 - Isolated worktree: `/private/tmp/lnd-local-auth`.
 - Starting commit: `bd24465dcfadb892af08fcc527b185b224b458a5` (assessment checkpoint on the isolated feature branch).
 - Intended merge target: the DEV repository's `main` branch, after v16.5.12 is finalized and the owner accepts its baseline. Do not merge this assessment branch into Stable.
-- Integration state: open. This worktree is a temporary branch, not a permanent fork. Reconcile against the then-current accepted DEV baseline, run the complete required regression suite and owner physical acceptance, merge only accepted changes to DEV `main`, verify, then remove the worktree safely. The published `.35` and physical-acceptance environment remain untouched.
+- Integration state: candidate prepared, pending DEV live verification and owner physical acceptance. This temporary integration branch is not a permanent fork. After physical acceptance, merge the accepted changes to canonical DEV `main`, verify, then remove temporary worktrees safely. Stable v16.5.12 remains untouched.
 - The DEV repository's existing worktree has generated historical screenshot artifacts. They were left in place and were not copied, staged, or modified for this assessment.
 
 ## Current implementation
