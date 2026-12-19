@@ -1,5 +1,12 @@
 # LND Project Handover
 
+## v16.5.13 local authentication assessment and integration tracking — 2026-12-19
+
+- The current work is **technical assessment only**; implementation stops at owner design approval. See `LOCAL_AUTH_TECHNICAL_ASSESSMENT.md` for references, prioritized gaps, proposed architecture/workflows, alternatives, migration, effort and acceptance strategy.
+- DEV .35 baseline: tested app `2b03a29c1e90e1016e4bf80b31f3209132c26915`; release `84d8e2b0bdfc090cd1de6a809cf6cf221525ec56`; latest docs-only DEV `main` reference `d0d49de321fb6171c7c500af20ddb583798a6c9f`. .35 physical acceptance remains pending; Stable v16.5.11 is unchanged.
+- **Mandatory pending integration:** branch `feature/v16.5.13-local-auth`; isolated worktree `/private/tmp/lnd-local-auth`; starting baseline `d0d49de`; target DEV `main` after v16.5.12 finalization and design approval. No application implementation or merge exists. This is temporary isolation, not a permanent fork. Keep tracking until accepted changes are reconciled, fully tested, physically accepted, merged to DEV and verified; only then clean up the worktree.
+- The original DEV worktree and its pre-existing generated artifacts were preserved. The accepted Stable checkout, its untracked documents, current .35 app and physical-acceptance environment were not modified. No LND tests were run for this documentation-only assessment.
+
 ## Current handover — DEV .35 published; awaiting physical retest — 2026-12-18
 
 Worktree: `/private/tmp/lnd-inventory-redesign`, branch `feature/inventory-exceptions-v16.5.12-dev.2.2.35`. Published DEV `.34` remains the rollback target; Stable v16.5.11 unchanged.

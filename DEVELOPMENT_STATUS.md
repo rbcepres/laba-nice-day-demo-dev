@@ -1,5 +1,16 @@
 # LND Development Status
 
+## v16.5.13 local authentication — technical assessment complete; awaiting owner design approval — 2026-12-19
+
+- **Scope status:** assessment and documentation only. No application or Stable changes; no tests or deployment were run.
+- **DEV .35 baseline:** tested app `2b03a29c1e90e1016e4bf80b31f3209132c26915`; release/source `84d8e2b0bdfc090cd1de6a809cf6cf221525ec56`; latest DEV `main` reference `d0d49de321fb6171c7c500af20ddb583798a6c9f` is documentation-only after the tested candidate. .35 is published; its physical acceptance remains pending.
+- **Mandatory integration tracking:** branch `feature/v16.5.13-local-auth`; worktree `/private/tmp/lnd-local-auth`; based on `d0d49de`; intended merge target is DEV `main` only after v16.5.12 is finalized and the authentication design, regression and physical acceptance are approved. Status: isolated assessment open, no implementation, no merge. Do not close or remove this entry until accepted changes are merged and integrated verification passes.
+- Assessment document: `LOCAL_AUTH_TECHNICAL_ASSESSMENT.md`. Main findings: same-origin/localStorage authentication cannot resist a user with developer/storage access; weak unsalted SHA-256 PIN verifiers and persistent unlocked sessions; non-destructive credential migration risk; audit approval attribution is ambient; and General Settings exposes export/reset handlers without matching action-level permission checks. The full demo reset can erase local operational records. Restore UI approval roles do not match the permission matrix. The release-role policy is unspecified and is flagged as a decision, not assumed.
+- **Current focus:** owner review of protection level, PIN/password/bootstrap/recovery, lock timing, approval scope, backup credential handling, and role/action policy.
+- **Next task:** after written design approval, re-scope implementation against the then-current accepted DEV baseline. Until then, no auth implementation.
+- **Elapsed active assessment:** approximately 15 minutes, excluding all owner wait; exact timer was not captured. Blocker is the explicit design-approval gate, not a technical test/environment failure.
+- **Awaiting owner:** decisions 1–6 in `LOCAL_AUTH_TECHNICAL_ASSESSMENT.md`. **Awaiting Planner/Codex:** none.
+
 ## DEV .35 — published and live verification passed — 2026-12-18
 
 - Published DEV `.34` (`19b0753d7de02f908964e08ad51f8c60b857eea6`) remains the rollback target; Stable v16.5.11 is unchanged. `.35` application implementation is frozen at `2b03a29c1e90e1016e4bf80b31f3209132c26915` (`v16.5.12-dev.2.2.35`). Verification checkpoint `ce8f427f6134e2764b83d9c321c6ca5e1feaad6f` contains only two regression-test updates; application and service-worker files are byte-identical to `2b03a29`.

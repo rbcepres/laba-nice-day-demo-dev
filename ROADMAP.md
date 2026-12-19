@@ -1,5 +1,13 @@
 # LND Roadmap
 
+## v16.5.13 — Local Authentication (proposed; design approval pending)
+
+The owner authorized technical assessment and planning only while DEV .35 physical acceptance is pending. No implementation or publication is authorized by this entry. The assessment found that the current browser-local user/PIN scheme is operational UI gating, not a strong boundary against same-origin developer tools or profile access. P0 planning item: protect General Settings export/reset/restore handlers at the operation boundary; the current attendant-accessible Reset Demo Data can erase local app records. See `LOCAL_AUTH_TECHNICAL_ASSESSMENT.md` for remaining findings and design options.
+
+Temporary integration branch: `feature/v16.5.13-local-auth`; worktree `/private/tmp/lnd-local-auth`; baseline `d0d49de321fb6171c7c500af20ddb583798a6c9f`, following tested/published .35 app candidate `2b03a29c1e90e1016e4bf80b31f3209132c26915`. Intended merge target: DEV `main` after v16.5.12 finalization. Keep the integration tracking open until accepted changes are merged and full regression/physical acceptance pass. No implementation started. Estimated 28–48 active engineering hours after policy approval, plus 1–2 owner hours of physical acceptance; estimate excludes owner wait and must be refined after decisions.
+
+Owner design decisions are required for: threat level, credential/bootstrap/recovery model, idle/background/refresh lock behavior, action-role matrix (especially release and data management), backup verifier protection, and legacy audit/deactivation behavior. Do not start implementation before those decisions are approved. DEV .35 remains published with physical acceptance pending; Stable v16.5.11 is unchanged.
+
 ## DEV .34 — inventory refinement — published; awaiting physical acceptance
 
 The owner-approved .34 scope replaces shared product-level opened stock with package-attributed FIFO lots, an idempotent v1→v2 migration, preferred packaging policies and two Packaged views (By Packaging default; By Product expandable). Engine tests pass 37/37 and the full retained Playwright suite passes 156/156 on immutable commit `19b0753d7de02f908964e08ad51f8c60b857eea6`. The initial 155/156 run was a missing Stable fixture path, corrected without changing assertions. Published release commit `c2038feadb7dea0d65c845c5aba301dc5518af8f`; Pages build `1477225882` built. Live app/cache, manifest, assets, worker control, offline reload and DEV/Stable storage isolation verified. Await .34 physical acceptance; preserve .33 as rollback. Stable .11 unchanged. Do not close outstanding .33 or non-inventory .27 physical checks.
