@@ -18,7 +18,7 @@ async function signIn(page) {
   const overlay = page.locator('#authOverlay');
   if (await overlay.isVisible()) {
     await page.locator('#authUserList button').filter({ hasText: 'Sys Admin' }).first().click();
-    await page.locator('#authPin').fill('0987');
+    await page.locator('#authPin').fill('098765');
     await page.locator('#authSignIn').click();
     await expect(overlay).toBeHidden();
   }

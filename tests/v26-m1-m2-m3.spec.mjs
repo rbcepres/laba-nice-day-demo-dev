@@ -10,7 +10,7 @@ async function owner(page, viewport = { width: 1097, height: 634 }) {
   const overlay = page.locator('#authOverlay');
   if (await overlay.isVisible()) {
     await page.locator('#authUserList [data-auth-user="owner"]').click();
-    await page.locator('#authPin').fill('5678');
+    await page.locator('#authPin').fill('567890');
     await page.locator('#authSignIn').click();
     await expect(overlay).toBeHidden();
   }

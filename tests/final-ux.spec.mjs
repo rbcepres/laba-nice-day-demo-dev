@@ -12,7 +12,7 @@ async function ready(page,width=1097,height=634){
   const overlay=page.locator('#authOverlay');
   if(await overlay.isVisible()){
     await page.locator('#authUserList button').filter({hasText:'Sys Admin'}).first().click();
-    await page.locator('#authPin').fill('0987');
+    await page.locator('#authPin').fill('098765');
     await page.locator('#authSignIn').click();
     await expect(overlay).toBeHidden();
   }
@@ -58,7 +58,7 @@ test('transaction primary actions and overflow stay compact in Cards and List',a
   const auth=page.locator('#authOverlay');
   if(await auth.isVisible()){
     await page.locator('#authUserList button').filter({hasText:'Sys Admin'}).first().click();
-    await page.locator('#authPin').fill('0987');
+    await page.locator('#authPin').fill('098765');
     await page.locator('#authSignIn').click();
   }
   await createOrder(page);
@@ -68,7 +68,7 @@ test('transaction primary actions and overflow stay compact in Cards and List',a
   const overlay=page.locator('#authOverlay');
   if(await overlay.isVisible()){
     await page.locator('#authUserList button').filter({hasText:'Sys Admin'}).first().click();
-    await page.locator('#authPin').fill('0987');
+    await page.locator('#authPin').fill('098765');
     await page.locator('#authSignIn').click();
   }
   await page.locator('#nav [data-screen="orders"]').click();
@@ -122,7 +122,7 @@ test('navigation renders approved emoji and readable labels with Audit Log last'
   const overlay=page.locator('#authOverlay');
   if(await overlay.isVisible()){
     await page.locator('#authUserList button').filter({hasText:'Sys Admin'}).first().click();
-    await page.locator('#authPin').fill('0987');
+    await page.locator('#authPin').fill('098765');
     await page.locator('#authSignIn').click();
   }
   const expected={pos:'🧺',orders:'🧾',customers:'👥',operations:'🫧',servicesAdmin:'⚙️',inventory:'📦',dashboard:'📊',audit:'📋'};

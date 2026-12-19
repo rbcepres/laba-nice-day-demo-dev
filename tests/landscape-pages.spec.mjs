@@ -17,7 +17,7 @@ async function signInSysAdmin(page) {
   const overlay = page.locator('#authOverlay');
   if (await overlay.isVisible()) {
     await page.locator('#authUserList button').filter({ hasText: 'Sys Admin' }).first().click();
-    await page.locator('#authPin').fill('0987');
+    await page.locator('#authPin').fill('098765');
     await page.locator('#authSignIn').click();
     await expect(overlay).toBeHidden();
   }
@@ -141,18 +141,19 @@ test('enabled screens adapt to landscape, portrait and phone without horizontal 
 });
 
 test('tablet viewport diagnostic is read-only and reports keyboard-sized viewport changes', async ({ page }) => {
+  const initialStorageLength=await page.evaluate(()=>localStorage.length);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tablet-viewport-diagnostic.html');
   await expect(page.locator('#cssViewport')).toContainText('1280 × 800');
   await expect(page.locator('#dpr')).not.toBeEmpty();
   await expect(page.locator('#orientation')).toContainText('landscape');
   await expect(page.locator('#standalone')).toHaveText('No');
-  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  expect(await page.evaluate(() => localStorage.length)).toBe(initialStorageLength);
 
   await page.locator('#keyboardProbe').focus();
   await page.setViewportSize({ width: 1280, height: 420 });
   await expect(page.locator('#keyboardChange')).toContainText('Open · visible area reduced');
-  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  expect(await page.evaluate(() => localStorage.length)).toBe(initialStorageLength);
   await page.locator('#keyboardProbe').blur();
   await expect(page.locator('#keyboardChange')).toHaveText('Closed / not detected');
 });

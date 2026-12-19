@@ -15,7 +15,7 @@ async function owner(page,width=1097,height=634) {
   const overlay = page.locator('#authOverlay');
   if (await overlay.isVisible()) {
     await page.locator('#authUserList [data-auth-user="owner"]').click();
-    await page.locator('#authPin').fill('5678');
+    await page.locator('#authPin').fill('567890');
     await page.locator('#authSignIn').click();
     await expect(overlay).toBeHidden();
   }
@@ -23,6 +23,12 @@ async function owner(page,width=1097,height=634) {
 
 async function state(page) {
   return page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+}
+
+async function authorizeSensitiveAction(page, selector) {
+  await page.locator(selector).click();await expect(page.locator('#laApprover')).toBeVisible();
+  if(await page.locator('#laApprover option[value=owner]').count())await page.locator('#laApprover').selectOption('owner');
+  await page.locator('#laPin').fill('567890');await page.locator('#laOK').click();await expect(page.locator('#genericModal')).toBeHidden();
 }
 
 test('out-of-stock confirmation requires explicit physical-stock confirmation and records an exception', async ({ page }) => {
@@ -182,11 +188,10 @@ test('inventory exception records survive supported JSON backup and restore',asy
   await owner(page);
   const created=await page.evaluate(()=>{const e=window.lndInventoryEngineV2.engine(),p=e.snapshot().products.find(item=>item.id==='det-default'),snapshot=e.snapshot(),zero=e.adjust({operationId:'inv35-backup-zero-stock',actor:'Owner',reason:'Synthetic backup exception fixture'},p.id,{looseQuantity:0,packageCounts:Object.fromEntries(snapshot.packageDefinitions.filter(definition=>definition.productId===p.id).map(definition=>[definition.id,0])),openedTicksByPackage:{}});if(!zero.ok)return{ok:false,error:zero.message||zero.code};const r=e.consume({operationId:'inv35-backup-exception',actor:'Owner',related:{transactionId:99035,stage:'confirm_order'}},[{productId:p.id,quantity:5000,unit:p.baseUnit}],null,{physicalStockConfirmed:true});return{ok:r.ok,exception:r.exceptions?.[0],error:r.message||r.code};});
   expect(created.ok,created.error).toBeTruthy();expect(created.exception).toBeTruthy();await page.locator('#nav [data-screen="dashboard"]').click();
-  const started=page.waitForEvent('download');await page.locator('#exportBackup').click();const download=await started;const payload=JSON.parse(await readFile(await download.path(),'utf8'));
-  expect(payload.appVersion).toBe('16.5.12-dev.2.2.35');expect(payload.data.inventoryCore.exceptions).toContainEqual(created.exception);
+  const started=page.waitForEvent('download');await authorizeSensitiveAction(page,'#exportBackup');const download=await started;const payload=JSON.parse(await readFile(await download.path(),'utf8'));
+  expect(payload.appVersion).toBe('16.5.13-dev.2.2.13');expect(payload.data.inventoryCore.exceptions).toContainEqual(created.exception);
   await page.evaluate(()=>{state.inventoryCore.exceptions=[];save();});await page.reload();await owner(page);expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().snapshot().exceptions.length)).toBe(0);
-  await page.locator('#nav [data-screen="dashboard"]').click();await page.locator('#restoreBackup').click();
+  await page.locator('#nav [data-screen="dashboard"]').click();await authorizeSensitiveAction(page,'#restoreBackup');
   await page.locator('#restoreFile').setInputFiles({name:'synthetic-exception-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
-  await page.locator('#approvalUser').selectOption({label:'Demo Owner User · Owner'});await page.locator('#approvalPass').fill('5678');await page.locator('#approvalOk').click();
   await expect(page.locator('#toast')).toContainText('Backup restored');expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().snapshot().exceptions)).toContainEqual(created.exception);
 });

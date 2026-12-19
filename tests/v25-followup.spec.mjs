@@ -7,7 +7,7 @@ async function ready(page,width=1097,height=634,user='owner'){
   const overlay=page.locator('#authOverlay');
   if(await overlay.isVisible()){
     await page.locator(`#authUserList [data-auth-user="${user}"]`).click();
-    await page.locator('#authPin').fill(user==='owner'?'5678':'1234');
+    await page.locator('#authPin').fill(user==='owner'?'567890':'123456');
     await page.locator('#authSignIn').click();await expect(overlay).toBeHidden();
   }
   await page.waitForFunction(()=>window.__lndV25Ready===true);
@@ -88,7 +88,7 @@ test('Dashboard totals and both CSV exports share inclusive range boundaries',as
   const metric=selector=>page.locator(selector).evaluate(node=>Number(node.textContent.replace(/[^0-9.]/g,'')));
   await expect.poll(()=>metric('#salesMetric')).toBe(100);await expect.poll(()=>metric('#collectionsMetric')).toBe(70);
   async function csvFor(selector){
-    const pending=page.waitForEvent('download');await page.locator(selector).click();const download=await pending,stream=await download.createReadStream(),chunks=[];
+    const pending=page.waitForEvent('download');await page.locator(selector).click();await expect(page.locator('#laApprover')).toBeVisible();await page.locator('#laApprover').selectOption('owner');await page.locator('#laPin').fill('567890');await page.locator('#laOK').click();const download=await pending,stream=await download.createReadStream(),chunks=[];
     for await(const chunk of stream)chunks.push(chunk);return Buffer.concat(chunks).toString('utf8');
   }
   const sales=await csvFor('#exportSalesCsv'),collections=await csvFor('#exportCollectionsCsv');

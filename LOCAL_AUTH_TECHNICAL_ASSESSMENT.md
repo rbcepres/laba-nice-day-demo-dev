@@ -1,6 +1,6 @@
 # v16.5.13 Local Authentication — Technical Assessment
 
-**Status:** assessment only; implementation awaits owner design approval.
+**Status:** design approved 2026-12-19; implementation in progress on the isolated feature branch.
 **Scope:** LND Classic DEV. No application code, Stable, Printer Bridge, Hybrid Lab, LND Online, or other project was changed.
 
 ## Baseline and integration tracking
@@ -10,7 +10,7 @@
 - Latest DEV `main` reference: `d0d49de321fb6171c7c500af20ddb583798a6c9f`; its descendants from the tested app candidate contain documentation changes only. The published .35 version and matching service-worker cache were live-verified in the preceding release record.
 - Feature branch: `feature/v16.5.13-local-auth`.
 - Isolated worktree: `/private/tmp/lnd-local-auth`.
-- Starting commit: `d0d49de321fb6171c7c500af20ddb583798a6c9f`.
+- Starting commit: `bd24465dcfadb892af08fcc527b185b224b458a5` (assessment checkpoint on the isolated feature branch).
 - Intended merge target: the DEV repository's `main` branch, after v16.5.12 is finalized and the owner accepts its baseline. Do not merge this assessment branch into Stable.
 - Integration state: open. This worktree is a temporary branch, not a permanent fork. Reconcile against the then-current accepted DEV baseline, run the complete required regression suite and owner physical acceptance, merge only accepted changes to DEV `main`, verify, then remove the worktree safely. The published `.35` and physical-acceptance environment remain untouched.
 - The DEV repository's existing worktree has generated historical screenshot artifacts. They were left in place and were not copied, staged, or modified for this assessment.
@@ -120,7 +120,7 @@ Estimate after this assessment; active engineering only, excluding owner waits a
 | F — backup/restore and cross-workflow regression | Old/new backup tests, permissions, transactions, inventory, payments, printing, offline and upgrade tests | 5–8 h |
 | G — physical acceptance and handover | Shared-tablet scenarios, timeout/recovery, audit review, deployment preparation | 2–4 h engineering plus 1–2 h owner tablet time |
 
-Total: approximately **28–48 active engineering hours**, plus owner decision/wait time and **1–2 hours** physical acceptance. Re-estimate after the owner approves policies and after A/B confirms scope. No implementation has started.
+The original **28–48 active engineering hours** estimate is superseded by the approved simplified scope. Revised estimate: **20–30 active engineering hours**, plus **1–2 owner hours** for physical acceptance; owner waiting is excluded. Implementation began after the approval dated 2026-12-19.
 
 ## Acceptance strategy
 
@@ -139,4 +139,32 @@ No test suites were run for this documentation-only assessment to minimize resou
 5. Confirm whether backup files may contain salted credential verifiers or must use separately passphrase-encrypted credential data.
 6. Confirm how legacy display-name audit entries remain labeled and the policy for deactivating users referenced by historical records.
 
-Until these decisions are approved, the feature branch is assessment/documentation only.
+## Approved implementation direction — 2026-12-19
+
+The owner approved an interim operational-security implementation that will be replaced by v17 authentication. Scope is limited to the existing app's permissions, credentials, sessions, approvals, audit, account management, and backup/restore. No server, external identity, encrypted database, configurable permission framework, auto-timeout, or cryptographic audit chain.
+
+Approved requirements AUTH-01–AUTH-07 are the implementation acceptance source. In particular: six-digit-minimum PINs; salted/versioned PBKDF2 verifiers; progressive temporary lockouts; explicit replacement of legacy/default credentials; offline owner recovery code; persistent manual sessions with target-user PIN for switching; action-boundary authorization; scoped single-use approvals; verifier-free backups; matching-ID local credential preservation during restore; credential enrollment for imported accounts; non-destructive profile migration; actor/approver IDs and name snapshots; and protection against removal/deactivation of the last active owner.
+
+Revised estimate: **20–30 active engineering hours** for implementation, focused/full regression, and local release preparation; **1–2 owner hours** for physical acceptance, excluding owner wait. Milestones: (1) permissions/locked-session boundary; (2) verifier migration, setup, lockout, recovery; (3) switching, scoped approvals, audit; (4) backup/restore account handling; (5) focused and consolidated regression; (6) physical acceptance and later merge-back. Combine stages when safe; no intermediate publication is planned.
+
+Known permission-matrix gap: there is no reset permission today. A fixed `app.reset` permission will be assigned to Owner and System Administrator, consistent with the existing roles, without making permissions configurable. `backups.restore` will be enforced according to the existing matrix (Owner/System Administrator; SysAdmin wildcard). Existing release/payment/readiness rules stay unchanged.
+
+The workstream is isolated and unpublished while v16.5.12/.35 physical acceptance is pending. The current implementation is in `feature/v16.5.13-local-auth`, worktree `/private/tmp/lnd-local-auth`, based at assessment checkpoint `bd24465dcfadb892af08fcc527b185b224b458a5`. It must later be reconciled against finalized v16.5.12 and merged only after integrated regression and physical acceptance.
+
+
+## Implementation checkpoint — 2026-12-19
+
+Work remains local to `/private/tmp/lnd-local-auth` on `feature/v16.5.13-local-auth`; starting checkpoint `bd24465dcfadb892af08fcc527b185b224b458a5`. The current application version/cache markers are `.13` in the isolated branch only. No DEV or Stable publication occurred.
+
+Implemented to date: versioned PBKDF2-HMAC-SHA-256 PIN verifiers (600,000 rounds, independent 16-byte salts); forced replacement of legacy verifiers before business access; progressive lockouts; persistent/manual lock and account switching; owner setup and recovery-code rotation; role-checked sensitive action wrappers; scoped fresh-PIN approvals and actor/approver audit IDs; credential-free backup export; safe restore identity/credential merge and rollback; user credential administration; manager/owner reset safeguards; and fresh authorized approval for inventory-only reset.
+
+Focused browser evidence: 17/17 local-auth plus inventory-maintenance checks passed in the latest complete combined run before the final imported-account PIN-enrollment assertion was added; the changed restore enrollment check then passed independently. The focused group must be rerun before claiming a current aggregate. Earlier 10/12 combined checks exposed and corrected restore file-chooser synchronization; this was test synchronization, not weakened application validation. Full retained regression is not yet run. `local-auth.js` is included in the `.13` service-worker asset list.
+
+Known boundary: this is browser-local operational deterrence. Same-origin code/storage access can alter profiles and business data; backups remain unencrypted and contain sensitive business records. No automatic lock/timeout, remote revocation, server identity, full encryption, or audit cryptography is added.
+## Implementation verification checkpoint — 2026-12-19
+
+The owner-approved interim design has been implemented locally on `feature/v16.5.13-local-auth` in `/private/tmp/lnd-local-auth` from `bd24465dcfadb892af08fcc527b185b224b458a5`. Candidate markers are v16.5.13-dev.2.2.13. The full Playwright suite passed 176/176 (one worker); the independent inventory engine suite passed 40/40; focused authentication and inventory-maintenance checks passed 17/17. Syntax and whitespace checks passed. The implementation remains unpublished and not physically accepted.
+
+Current branch includes verifier migration/enrollment, recovery, lockout, persistent manual sessions, switch-PIN validation, action-boundary permission checks, scoped approvals, audit attribution, credential-free backup export, identity-safe restore, and account lifecycle safeguards. Existing payment/release policy was not redefined. The security limits remain unchanged: browser-local controls are not protection from a technically capable person with same-origin code or storage access, and backups still contain unencrypted sensitive business data.
+
+The integration/acceptance phase is still pending. Keep the branch isolated until v16.5.12 is finalized, then rebase/reconcile, run integrated regression, obtain physical acceptance, merge into main DEV, and verify before closing the integration tracker. No shared deployment has occurred.

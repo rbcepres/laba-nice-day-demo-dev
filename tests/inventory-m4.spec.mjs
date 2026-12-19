@@ -1,7 +1,7 @@
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 
 const key='lndPublicDemo';
-async function owner(page){await page.goto('/');await page.waitForFunction(k=>!!localStorage.getItem(k),key);const overlay=page.locator('#authOverlay');if(await overlay.isVisible()){await page.locator('#authUserList [data-auth-user="owner"]').click();await page.locator('#authPin').fill('5678');await page.locator('#authSignIn').click();await expect(overlay).toBeHidden();}}
+async function owner(page){await page.goto('/');await page.waitForFunction(k=>!!localStorage.getItem(k),key);const overlay=page.locator('#authOverlay');if(await overlay.isVisible()){await page.locator('#authUserList [data-auth-user="owner"]').click();await page.locator('#authPin').fill('567890');await page.locator('#authSignIn').click();await expect(overlay).toBeHidden();}}
 async function state(page){return page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)}
 async function settings(page){await page.locator('#nav [data-screen="servicesAdmin"]').click();await page.locator('[data-settings-tab="inventory"]').click();}
 async function mode(page,value){await settings(page);await page.locator('#inventoryModeSelect').selectOption(value)}

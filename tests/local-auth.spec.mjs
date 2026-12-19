@@ -1,0 +1,251 @@
+import { test, expect } from './chrome-cdp-fixtures.mjs';
+test.use({ authSeed: false });
+
+async function establishSyntheticOwner(page) {
+  await page.goto('/');
+  await page.waitForFunction(() => !!localStorage.getItem('lndPublicDemo'));
+  await page.evaluate(async () => {
+    const state = JSON.parse(localStorage.getItem('lndPublicDemo'));
+    const owner = state.users.find(user => user.role === 'owner');
+    owner.credential = await window.lndLocalAuthCrypto.makeVerifier('7654321');
+    delete owner.pinHash; delete owner.legacyPinHash;
+    owner.pinSetupRequired = false; owner.mustChangePin = false;
+    owner.authFailures = 0; owner.authLockedUntil = 0;
+    state.authDefaultsVersion = 6; state.authBootstrapRequired=false;
+    state.session = { userId: owner.id, shiftUserId: owner.id, shiftStart: Date.now(), locked: false };
+    localStorage.setItem('lndPublicDemo', JSON.stringify(state));
+  });
+  await page.reload();
+  await expect(page.locator('#authOverlay')).toBeHidden();
+}
+
+test('authenticated session survives refresh and locked action handlers deny access', async ({ page }) => {
+  await establishSyntheticOwner(page);
+  expect(await page.evaluate(() => window.currentUser()?.role)).toBe('owner');
+  await page.locator('#sessionMenuBtn').click();
+  await page.locator('#laLock').click();
+  await expect(page.locator('#authOverlay')).toBeVisible();
+  expect(await page.evaluate(() => window.currentUser())).toBeNull();
+  expect(await page.evaluate(() => window.hasPermission('app.reset'))).toBe(false);
+  const before = await page.evaluate(() => localStorage.getItem('lndPublicDemo'));
+  await page.evaluate(() => document.getElementById('resetDemo').onclick());
+  expect(await page.evaluate(() => localStorage.getItem('lndPublicDemo'))).toBe(before);
+});
+
+test('backup export requires fresh authorization and contains no credential/session secrets', async ({ page }) => {
+  await establishSyntheticOwner(page);
+  await page.locator('#nav [data-screen="dashboard"]').click();
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#exportBackup').click();
+  await expect(page.locator('#laApprover')).toBeVisible();
+  await page.locator('#laPin').fill('7654321');
+  await page.locator('#laOK').click();
+  const download = await downloadPromise;
+  const path = await download.path();
+  const { readFile } = await import('node:fs/promises');
+  const payload = JSON.parse(await readFile(path, 'utf8'));
+  expect(payload.data.session.locked).toBe(true);
+  expect(payload.data.session.userId).toBeNull();
+  for (const user of payload.data.users) {
+    expect(user).not.toHaveProperty('credential');
+    expect(user).not.toHaveProperty('pinHash');
+    expect(user).not.toHaveProperty('legacyPinHash');
+    expect(user).not.toHaveProperty('recoveryVerifier');
+  }
+});
+
+test('legacy credential migration preserves profile identity and requires a replacement PIN', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => !!localStorage.getItem('lndPublicDemo'));
+  await page.evaluate(async () => {
+    const state=JSON.parse(localStorage.getItem('lndPublicDemo'));
+    const owner=state.users.find(user=>user.role==='owner');
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('123456'));
+    owner.id='legacy-owner-42';owner.name='Shop Owner';owner.role='owner';owner.active=true;
+    owner.pinHash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
+    delete owner.credential;state.authDefaultsVersion=5;state.authBootstrapRequired=false;state.session={userId:null,locked:true};
+    localStorage.setItem('lndPublicDemo',JSON.stringify(state));
+  });
+  await page.reload();
+  await page.locator('#authUserList [data-auth-user="legacy-owner-42"]').click();
+  await page.locator('#authPin').fill('123456');await page.locator('#authSignIn').click();
+  await expect(page.locator('#authSetupPanel')).toBeVisible();
+  await page.locator('#authNewPin').fill('7654321');await page.locator('#authNewPinConfirm').fill('7654321');await page.locator('#authSetupSave').click();
+  await expect(page.locator('#authRecoverySave')).toBeVisible();
+  const recovery=await page.locator('#authRecoveryCode').innerText();expect(recovery.length).toBeGreaterThan(12);
+  await page.locator('#authRecoveryAck').check();await page.locator('#authSetupSave').click();
+  await expect(page.locator('#authOverlay')).toBeHidden();
+  const result=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo')),u=s.users.find(x=>x.id==='legacy-owner-42');return {u,session:s.session}});
+  expect(result.u.name).toBe('Shop Owner');expect(result.u.role).toBe('owner');expect(result.u.active).toBe(true);
+  expect(result.u).not.toHaveProperty('pinHash');expect(result.u.credential.algorithm).toBe('PBKDF2-HMAC-SHA-256');expect(result.u.credential.iterations).toBeGreaterThanOrEqual(600000);
+  expect(result.u.recoveryVerifier.verifier).not.toBe(recovery);
+  await page.reload();await expect(page.locator('#authOverlay')).toBeHidden();
+});
+
+test('incorrect PIN attempts impose a temporary lockout', async ({ page }) => {
+  await establishSyntheticOwner(page);
+  await page.evaluate(async () => {
+    const state=JSON.parse(localStorage.getItem('lndPublicDemo'));
+    const owner=state.users.find(user=>user.role==='owner'),salt=crypto.getRandomValues(new Uint8Array(16));
+    const bytes=btoa(String.fromCharCode(...salt)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    const key=await crypto.subtle.importKey('raw',new TextEncoder().encode('7654321'),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:100000},key,256);
+    const verifier=btoa(String.fromCharCode(...new Uint8Array(bits))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    owner.credential={version:1,algorithm:'PBKDF2-HMAC-SHA-256',iterations:100000,salt:bytes,verifier};
+    localStorage.setItem('lndPublicDemo',JSON.stringify(state));
+  });
+  await page.reload();
+  await page.locator('#sessionMenuBtn').click();await expect(page.locator('#laLock')).toBeVisible();await page.locator('#laLock').click();
+  await expect(page.locator('#authOverlay')).toBeVisible();
+  for(let i=1;i<=5;i++){
+    await page.locator('#authPin').fill('000000');await page.locator('#authSignIn').click();
+    await expect.poll(async()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo'));return s.users.find(x=>x.role==='owner').authFailures+s.users.find(x=>x.role==='owner').authLockLevel*5;})).toBe(i);
+    await expect(page.locator('#authOverlay')).toBeVisible();
+  }
+  const status=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo'));const u=s.users.find(x=>x.id==='owner');return {until:u.authLockedUntil,failures:u.authFailures,locked:s.session.locked}});
+  expect(status.until).toBeGreaterThan(Date.now());expect(status.failures).toBe(0);expect(status.locked).toBe(true);
+});
+
+test('owner recovery rotates the code, replaces the PIN, and preserves records', async ({ page }) => {
+  await establishSyntheticOwner(page);
+  const recovery='LND-OWNER-RECOVERY-TEST-CODE';
+  await page.evaluate(async recovery=>{
+    const state=JSON.parse(localStorage.getItem('lndPublicDemo'));
+    state.users.find(u=>u.role==='owner').recoveryVerifier=await window.lndLocalAuthCrypto.makeVerifier(recovery);
+    localStorage.setItem('lndPublicDemo',JSON.stringify(state));
+  },recovery);
+  await page.reload();
+  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('lndPublicDemo')).customers.length);
+  await page.locator('#sessionMenuBtn').click();await page.locator('#laLock').click();
+  await page.locator('#authRecoveryStart').click();
+  await page.locator('#authRecoveryInput').fill(recovery);await page.locator('#authRecoveryVerify').click();
+  await page.locator('#authNewPin').fill('246810');await page.locator('#authNewPinConfirm').fill('246810');await page.locator('#authSetupSave').click();
+  await expect(page.locator('#authRecoverySave')).toBeVisible();
+  const replacement=await page.locator('#authRecoveryCode').innerText();
+  await page.locator('#authRecoveryAck').check();await page.locator('#authSetupSave').click();
+  const result=await page.evaluate(async ({recovery,replacement})=>{
+    const s=JSON.parse(localStorage.getItem('lndPublicDemo')),u=s.users.find(x=>x.role==='owner');
+    return {oldCodeValid:await window.lndLocalAuthCrypto.verify(recovery,u.recoveryVerifier),newCodeValid:await window.lndLocalAuthCrypto.verify(replacement,u.recoveryVerifier),pinValid:await window.lndLocalAuthCrypto.verify('246810',u.credential),customers:s.customers.length,audit:s.audit.filter(x=>x.action==='OWNER_PIN_RECOVERED').at(-1)};
+  },{recovery,replacement});
+  expect(result.oldCodeValid).toBe(false);expect(result.newCodeValid).toBe(true);expect(result.pinValid).toBe(true);expect(result.customers).toBe(before);
+  expect(result.audit.actorId).toBe('owner');expect(result.audit.description).not.toContain(recovery);
+});
+
+test('manager can administer attendant credentials but cannot reset owner credentials', async ({ page }) => {
+  await establishSyntheticOwner(page);
+  await page.evaluate(async()=>{
+    const s=JSON.parse(localStorage.getItem('lndPublicDemo'));
+    for(const u of [{id:'manager-1',name:'Synthetic Manager',role:'manager'},{id:'attendant-1',name:'Synthetic Attendant',role:'attendant'}])
+      s.users.push({...u,active:true,credential:await window.lndLocalAuthCrypto.makeVerifier('135790'),pinSetupRequired:false,mustChangePin:false,authFailures:0,authLockLevel:0,authLockedUntil:0});
+    s.session={userId:'manager-1',shiftUserId:'manager-1',shiftStart:Date.now(),locked:false};
+    localStorage.setItem('lndPublicDemo',JSON.stringify(s));
+  });
+  await page.reload();
+  expect(await page.evaluate(()=>window.currentUser()?.id)).toBe('manager-1');
+  const before=await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('lndPublicDemo')).users.find(u=>u.id==='owner')));
+  await page.evaluate(()=>window.resetLndUserPin('owner'));
+  expect(await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('lndPublicDemo')).users.find(u=>u.id==='owner')))).toBe(before);
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();
+  await expect(page.locator('[data-settings-tab="access"]')).toBeVisible();
+  await page.locator('[data-settings-tab="access"]').click();
+  const row=page.locator('[data-user-row="attendant-1"]');
+  await row.locator('[data-user-reset]').click();
+  await page.locator('#laResetPin').fill('864209');await page.locator('#laResetReason').fill('Synthetic reset test');await page.locator('#laResetSave').click();
+  await expect(page.locator('#laApprover')).toBeVisible();await page.locator('#laApprover').selectOption('manager-1');await page.locator('#laPin').fill('135790');await page.locator('#laOK').click();
+  await expect.poll(async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('lndPublicDemo')).audit.some(x=>x.action==='USER_PIN_RESET'))).toBe(true);
+  const result=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo')),u=s.users.find(x=>x.id==='attendant-1'),a=s.audit.filter(x=>x.action==='USER_PIN_RESET').at(-1);return {u,a,hasManagerAccess:document.querySelector('#usersAccessSection').style.display==='grid'};});
+  expect(result).toMatchObject({u:{mustChangePin:true,credential:{iterations:expect.any(Number)}},a:{actorId:'manager-1',approverId:'manager-1',reason:'Synthetic reset test'},hasManagerAccess:true});expect(result.u.credential.iterations).toBeGreaterThanOrEqual(600000);
+});
+
+test('restricted approval is scoped to one audit event and records actor and approver IDs', async ({ page }) => {
+  await establishSyntheticOwner(page);
+  await page.evaluate(async()=>{
+    const s=JSON.parse(localStorage.getItem('lndPublicDemo'));
+    s.users.push({id:'manager-1',name:'Synthetic Manager',role:'manager',active:true,credential:await window.lndLocalAuthCrypto.makeVerifier('135790'),pinSetupRequired:false,mustChangePin:false,authFailures:0,authLockLevel:0,authLockedUntil:0},{id:'staff',name:'Synthetic Attendant',role:'attendant',active:true,credential:await window.lndLocalAuthCrypto.makeVerifier('123456'),pinSetupRequired:false,mustChangePin:false,authFailures:0,authLockLevel:0,authLockedUntil:0});
+    s.session={userId:'staff',shiftUserId:'staff',shiftStart:Date.now(),locked:false};
+    localStorage.setItem('lndPublicDemo',JSON.stringify(s));
+  });
+  await page.reload();
+  await page.evaluate(()=>{window.__testGrantPromise=window.lndFreshApproval('transactions.cancel','Synthetic cancellation approval')});
+  await expect(page.locator('#laApprover')).toBeVisible();await page.locator('#laApprover').selectOption('manager-1');await page.locator('#laPin').fill('135790');await page.locator('#laOK').click();
+  const grant=await page.evaluate(()=>window.__testGrantPromise);
+  expect(await page.evaluate(grant=>window.lndRecordApproval(grant,'TRANSACTION_CANCELLED'),grant)).toBe(true);
+  expect(await page.evaluate(grant=>window.lndRecordApproval(grant,'TRANSACTION_CANCELLED'),grant)).toBe(false);
+  const result=await page.evaluate(grant=>{
+    window.audit('TRANSACTION_CANCELLED','transaction','synthetic-1','Synthetic approved action');
+    window.audit('UNRELATED_EVENT','system','synthetic-2','Unrelated action');
+    localStorage.setItem('lndPublicDemo',JSON.stringify(state));
+    const rows=JSON.parse(localStorage.getItem('lndPublicDemo')).audit;
+    return {first:rows.at(-2),second:rows.at(-1)};
+  },grant);
+  expect(result.first.actorId).toBe('staff');expect(result.first.approverId).toBe('manager-1');
+  expect(result.second.actorId).toBe('staff');expect(result.second).not.toHaveProperty('approverId');
+});
+
+test('first-owner setup requires a six-digit PIN and a saved offline recovery code', async ({page})=>{
+  await page.goto('/');await page.waitForFunction(()=>!!localStorage.getItem('lndPublicDemo'));
+  await expect(page.locator('#authSetupPanel')).toBeVisible();
+  expect(await page.locator('#authPin').isVisible()).toBe(false);
+  await page.locator('#authNewPin').fill('246810');await page.locator('#authNewPinConfirm').fill('246810');await page.locator('#authSetupSave').click();
+  await expect(page.locator('#authRecoverySave')).toBeVisible();
+  const code=await page.locator('#authRecoveryCode').innerText();expect(code.length).toBeGreaterThan(12);
+  await page.locator('#authRecoveryAck').check();await page.locator('#authSetupSave').click();await expect(page.locator('#authOverlay')).toBeHidden();
+  const result=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo')),u=s.users[0];return{role:u.role,iterations:u.credential.iterations,hasRecovery:!!u.recoveryVerifier,bootstrap:s.authBootstrapRequired}});
+  expect(result).toMatchObject({role:'owner',hasRecovery:true,bootstrap:false});expect(result.iterations).toBeGreaterThanOrEqual(600000);
+});
+
+test('restore preserves matching local identities and credentials and requires setup for imported accounts', async ({page})=>{
+  await establishSyntheticOwner(page);
+  const backup=await page.evaluate(async()=>{
+    const state=JSON.parse(localStorage.getItem('lndPublicDemo')),owner=state.users.find(u=>u.role==='owner');
+    const importedVerifier=await window.lndLocalAuthCrypto.makeVerifier('998877');
+    const localManager={id:'manager-local',name:'Local Manager',role:'manager',active:true,credential:await window.lndLocalAuthCrypto.makeVerifier('135790'),pinSetupRequired:false,mustChangePin:false};
+    state.users.push(localManager);localStorage.setItem('lndPublicDemo',JSON.stringify(state));
+    const payload=structuredClone(state);const remoteOwner=payload.users.find(u=>u.id===owner.id);remoteOwner.name='Imported Role Change';remoteOwner.role='sysadmin';remoteOwner.credential=importedVerifier;
+    payload.users=payload.users.filter(u=>u.id!=='manager-local');payload.users.push({id:'imported-admin',name:'Imported Admin',role:'sysadmin',active:true,credential:importedVerifier,recoveryVerifier:importedVerifier,pinHash:'forged',pinSetupRequired:false,mustChangePin:false});
+    return{payload,localOwnerId:owner.id,localOwnerName:owner.name,localOwnerRole:owner.role};
+  });
+  await page.reload();await page.locator('#nav [data-screen="dashboard"]').click();
+  const chooserPromise=page.waitForEvent('filechooser');
+  await page.locator('#restoreBackup').click();await expect(page.locator('#laApprover')).toBeVisible();await page.locator('#laApprover').selectOption('owner');await page.locator('#laPin').fill('7654321');await page.locator('#laOK').click();
+  const chooser=await chooserPromise;await chooser.setFiles({name:'synthetic-auth-restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({schemaVersion:21,data:backup.payload}))});
+  await expect(page.locator('#toast')).toContainText('Backup restored');
+  const result=await page.evaluate(({id})=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo'));return{owner:s.users.find(u=>u.id===id),manager:s.users.find(u=>u.id==='manager-local'),imported:s.users.find(u=>u.id==='imported-admin'),session:s.session};},{id:backup.localOwnerId});
+  expect(result.owner.name).toBe(backup.localOwnerName);expect(result.owner.role).toBe(backup.localOwnerRole);expect(await page.evaluate(()=>window.lndLocalAuthCrypto.verify('7654321',JSON.parse(localStorage.getItem('lndPublicDemo')).users.find(u=>u.id===JSON.parse(localStorage.getItem('lndPublicDemo')).session.userId).credential))).toBe(true);
+  expect(result.manager.role).toBe('manager');expect(result.imported.role).toBe('sysadmin');expect(result.imported.pinSetupRequired).toBe(true);expect(result.imported).not.toHaveProperty('credential');expect(result.imported).not.toHaveProperty('recoveryVerifier');expect(result.imported).not.toHaveProperty('pinHash');
+  await page.evaluate(()=>{window.__importedPinSetup=window.resetLndUserPin('imported-admin')});
+  await page.locator('#laResetPin').fill('112233');await page.locator('#laResetReason').fill('Authorize restored account PIN setup');await page.locator('#laResetSave').click();
+  await page.locator('#laApprover').selectOption('owner');await page.locator('#laPin').fill('7654321');await page.locator('#laOK').click();
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('lndPublicDemo')).users.find(x=>x.id==='imported-admin').credential?.iterations)).toBeGreaterThanOrEqual(600000);
+  const enrolled=await page.evaluate(()=>{const u=JSON.parse(localStorage.getItem('lndPublicDemo')).users.find(x=>x.id==='imported-admin');return{role:u.role,setup:u.pinSetupRequired,restored:u.restorePinSetupRequired,verifier:u.credential?.iterations}});
+  expect(enrolled).toMatchObject({role:'sysadmin',setup:false,restored:undefined});expect(enrolled.verifier).toBeGreaterThanOrEqual(600000);
+});
+
+test('deactivated persisted session is locked on reload and has no effective permissions',async({page})=>{
+  await establishSyntheticOwner(page);
+  await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo'));s.users.find(u=>u.role==='owner').active=false;localStorage.setItem('lndPublicDemo',JSON.stringify(s));});
+  await page.reload();
+  await expect(page.locator('#authOverlay')).toBeVisible();
+  expect(await page.evaluate(()=>({user:window.currentUser(),canExport:window.hasPermission('backups.export'),session:state.session}))).toMatchObject({user:null,canExport:false,session:{userId:'owner',locked:true}});
+});
+
+test('switching accounts requires the selected account PIN and changes the active identity',async({page})=>{
+  await establishSyntheticOwner(page);
+  await page.evaluate(async()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo'));s.users.push({id:'staff-test',name:'Synthetic Attendant',role:'attendant',active:true,credential:await window.lndLocalAuthCrypto.makeVerifier('123456'),pinSetupRequired:false,mustChangePin:false,authFailures:0,authLockLevel:0,authLockedUntil:0});localStorage.setItem('lndPublicDemo',JSON.stringify(s));});
+  await page.reload();await page.locator('#sessionMenuBtn').click();await page.locator('#laSwitch').click();await expect(page.locator('#authOverlay')).toBeVisible();
+  await page.locator('[data-auth-user="staff-test"]').click();await page.locator('#authPin').fill('000000');await page.locator('#authSignIn').click();
+  await expect(page.locator('#authOverlay')).toBeVisible();expect(await page.evaluate(()=>window.currentUser())).toBeNull();
+  await page.locator('#authPin').fill('123456');await page.locator('#authSignIn').click();await expect(page.locator('#authOverlay')).toBeHidden();
+  expect(await page.evaluate(()=>window.currentUser()?.id)).toBe('staff-test');expect(await page.evaluate(()=>window.hasPermission('backups.export'))).toBe(false);
+});
+
+test('attendant cannot bypass backup, restore, repair, CSV export or application reset handlers',async({page})=>{
+  await establishSyntheticOwner(page);
+  await page.evaluate(async()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo')),staff={id:'staff-test',name:'Synthetic Attendant',role:'attendant',active:true,credential:await window.lndLocalAuthCrypto.makeVerifier('123456'),pinSetupRequired:false,mustChangePin:false,authFailures:0,authLockLevel:0,authLockedUntil:0};s.users.push(staff);s.session={userId:staff.id,shiftUserId:staff.id,shiftStart:Date.now(),locked:false};localStorage.setItem('lndPublicDemo',JSON.stringify(s));});
+  await page.reload();
+  const before=await page.evaluate(()=>localStorage.getItem('lndPublicDemo'));
+  await page.evaluate(async()=>{await window.exportSalesCsv();await document.getElementById('exportBackup').onclick();await document.getElementById('resetDemo').onclick();await document.getElementById('repairData').onclick();await document.getElementById('repairInstallation').onclick();await window.restoreBackupFile({target:{files:[new File(['{}'],'unauthorized.json')],value:''}})});
+  expect(await page.evaluate(()=>localStorage.getItem('lndPublicDemo'))).toBe(before);
+  await expect(page.locator('#toast')).toContainText('Restore authorization is required');
+  expect(await page.evaluate(()=>window.currentUser()?.role)).toBe('attendant');
+});

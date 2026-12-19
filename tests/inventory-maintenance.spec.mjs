@@ -7,7 +7,7 @@ async function owner(page){
   await page.waitForFunction(k=>!!localStorage.getItem(k),key);
   if(await page.locator('#authOverlay').isVisible()){
     await page.locator('#authUserList [data-auth-user="owner"]').click();
-    await page.locator('#authPin').fill('5678');await page.locator('#authSignIn').click();
+    await page.locator('#authPin').fill('567890');await page.locator('#authSignIn').click();
     await expect(page.locator('#authOverlay')).toBeHidden();
   }
   await page.locator('#nav [data-screen="servicesAdmin"]').click();
@@ -41,6 +41,10 @@ async function confirmReset(page,{kind,reason='Preparing synthetic inventory for
   await page.locator('#irResetPhrase').fill(phrase);
   await expect(page.locator('#irResetConfirm')).toBeEnabled();
   await page.locator('#irResetConfirm').click();
+  await expect(page.locator('#laApprover')).toBeVisible();
+  await page.locator('#laApprover').selectOption('owner');
+  await page.locator('#laPin').fill('567890');
+  await page.locator('#laOK').click();
   await expect(page.locator('#genericModal')).toBeHidden();
   return backup;
 }
@@ -49,6 +53,7 @@ test('Reset Stock Quantities backs up first and zeros balances without removing 
   await owner(page);const ids=await seedStock(page);const before=await snapshot(page);
   const backup=await confirmReset(page,{kind:'stock'});
   expect(backup.data.inventoryCore.balances[ids.productId].looseTicks).toBeGreaterThan(0);
+  expect(backup.data.users.every(user=>!('credential' in user)&&!('pinHash' in user)&&!('legacyPinHash' in user)&&!('recoveryVerifier' in user))).toBe(true);
   const after=await snapshot(page),model=after.inventoryCore;
   expect(model.products).toEqual(before.inventoryCore.products);
   expect(model.packageDefinitions).toEqual(before.inventoryCore.packageDefinitions);
@@ -59,6 +64,7 @@ test('Reset Stock Quantities backs up first and zeros balances without removing 
   expect(after.services).toEqual(before.services);
   expect(after.audit.at(-1).action).toBe('INVENTORY_STOCK_QUANTITIES_RESET');
   expect(after.audit.at(-1).reason).toBe('Preparing synthetic inventory for shop use');
+  expect(after.audit.at(-1).actorId).toBe('owner');expect(after.audit.at(-1).approverId).toBe('owner');
   await page.reload();await owner(page);
   expect((await snapshot(page)).inventoryCore.balances[ids.productId].looseTicks).toBe(0);
 });

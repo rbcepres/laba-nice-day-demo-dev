@@ -453,3 +453,8 @@ Unverified local implementation checkpoint: `79dc762`. A fresh Node engine run p
 A minimal isolated Chrome 159 CDP smoke passed (645 ms). Focused browser acceptance passed **17/17** with one worker. Target tablet screenshot specs use 1097×634 CSS pixels and DPR 1.75; required images were visually inspected. Coverage includes order confirmation shortage, renewed confirmation after a stock change, cancellation without mutation, exception review/resolution, backup/restore, package selection and persisted settings/branding upgrade.
 
 The `.34` root cause was confirmed from the published source path: insufficient deduction returned `pending`; New Order discarded that result and persisted the order. No partial stock deduction occurred. Full one-worker retained Playwright regression and a fresh 40-test inventory-engine run remain release gates. No `.35` publication or physical acceptance is claimed.
+## v16.5.13 Local Authentication — local verification only — 2026-12-19
+
+Isolated candidate: `feature/v16.5.13-local-auth`, `/private/tmp/lnd-local-auth`, based on `bd24465dcfadb892af08fcc527b185b224b458a5`; app/cache markers `.13`. Full one-worker Playwright: **176/176 PASS**. Independent inventory engine suite: **40/40 PASS**. Focused auth plus inventory-maintenance group: **17/17 PASS**. Syntax and `git diff --check` passed. The test run used synthetic fixtures, isolated installed Chrome/CDP profile, and port 4174.
+
+These are local automated results only. No DEV publication, physical authentication acceptance, integrated main-branch regression, or merge-back has occurred. Physical acceptance and merge-back remain pending after v16.5.12 is finalized. Keep the feature worktree isolated; DEV .35 and Stable v16.5.11 are unchanged.

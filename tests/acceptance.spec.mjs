@@ -9,6 +9,15 @@ const today = dateParts.year + '-' + dateParts.month + '-' + dateParts.day;
 const dayStart = Date.parse(today + 'T01:00:00Z');
 const phtDayTimestamp = Date.parse(today + 'T00:00:00Z') - (7.5 * 60 * 60 * 1000);
 
+async function authorizeSensitiveAction(page, selector, pin='567890') {
+  await page.locator(selector).click();
+  await expect(page.locator('#laApprover')).toBeVisible();
+  if (await page.locator('#laApprover option[value=owner]').count()) await page.locator('#laApprover').selectOption('owner');
+  await page.locator('#laPin').fill(pin);
+  await page.locator('#laOK').click();
+  await expect(page.locator('#genericModal')).toBeHidden();
+}
+
 async function waitForApp(page) {
   await page.goto('/');
   await page.waitForFunction(key => !!localStorage.getItem(key), storageKey);
@@ -17,7 +26,7 @@ async function waitForApp(page) {
 async function signInOwner(page) {
   const overlay = page.locator('#authOverlay');
   if (await overlay.isVisible()) {
-    await page.locator('#authPin').fill('5678');
+    await page.locator('#authPin').fill('567890');
     await page.locator('#authSignIn').click();
     await expect(overlay).toBeHidden();
   }
@@ -192,7 +201,8 @@ test('cancelling a partially paid order retains its payment as a separate collec
   await card.locator('[data-open-details]').click();
   await page.locator('#genericModalBox .txn-detail-actions').getByRole('button', { name: 'Cancel Order' }).click();
   await page.locator('#cancelReason').fill('Synthetic test cancellation');
-  await page.locator('#cancelPass').fill('5678');
+  await page.locator('#cancelApprover').selectOption('owner');
+  await page.locator('#cancelPass').fill('567890');
   await page.locator('#cancelApprove').click();
   await expect.poll(async () => (await state(page)).transactions.length).toBe(0);
   const current = await state(page);
@@ -315,7 +325,7 @@ test('synthetic order survives backup export, restore and reload', async ({ page
   await page.locator('#nav [data-screen="dashboard"]').click();
   await expect(page.locator('#exportBackup')).toBeVisible();
   const downloadStarted = page.waitForEvent('download');
-  await page.locator('#exportBackup').click();
+  await authorizeSensitiveAction(page, '#exportBackup');
   const download = await downloadStarted;
   const backup = JSON.parse(await readFile(await download.path(), 'utf8'));
   const candidateVersion = await page.evaluate(() => window.__lndCandidateVersion?.replace(/^v/, ''));
@@ -332,15 +342,12 @@ test('synthetic order survives backup export, restore and reload', async ({ page
   }, storageKey);
   await page.reload();
   await page.locator('#nav [data-screen="dashboard"]').click();
-  await page.locator('#restoreBackup').click();
+  await authorizeSensitiveAction(page, '#restoreBackup');
   await page.locator('#restoreFile').setInputFiles({
     name: 'synthetic-lnd-backup.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(backup))
   });
-  await page.locator('#approvalUser').selectOption({ label: 'Demo Owner User · Owner' });
-  await page.locator('#approvalPass').fill('5678');
-  await page.locator('#approvalOk').click();
   await expect(page.locator('#toast')).toContainText('Backup restored');
   await expect.poll(async () => (await state(page)).transactions.length).toBe(1);
   const restored=await state(page);
@@ -362,7 +369,7 @@ test('malformed and unsupported backups are rejected without changing existing d
   await page.locator('#nav [data-screen="dashboard"]').click();
 
   const choose = async file => {
-    await page.locator('#restoreBackup').click();
+    await authorizeSensitiveAction(page, '#restoreBackup');
     await page.locator('#restoreFile').setInputFiles(file);
   };
   await choose({ name: 'malformed.json', mimeType: 'application/json', buffer: Buffer.from('{not json') });
@@ -384,11 +391,11 @@ test('cancelling restore leaves persisted and visible app state unchanged', asyn
   backup.data.customers[0].name = 'Synthetic Cancelled Restore';
   await page.locator('#nav [data-screen="dashboard"]').click();
   await page.locator('#restoreBackup').click();
+  await page.locator('#laCancel').click();
+  await expect(page.locator('#genericModal')).toBeHidden();
   await page.locator('#restoreFile').setInputFiles({
     name: 'synthetic-cancelled-restore.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup))
   });
-  await page.locator('#approvalCancel').click();
-  await expect(page.locator('#genericModal')).toBeHidden();
   expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBe(before);
   expect((await state(page)).customers[0].name).not.toBe('Synthetic Cancelled Restore');
 });
@@ -406,14 +413,11 @@ test('restore migration failure preserves existing persisted and in-memory order
   backup.transactions[0].customer = 'Synthetic Candidate State';
   await page.evaluate(() => { window.LNDRestoreMigrations.inventoryV15 = () => { throw new Error('synthetic migration failure'); }; });
   await page.locator('#nav [data-screen="dashboard"]').click();
-  await page.locator('#restoreBackup').click();
+  await authorizeSensitiveAction(page, '#restoreBackup');
   await page.locator('#restoreFile').setInputFiles({
     name: 'synthetic-failing-restore.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({ schemaVersion: 21, data: backup }))
   });
-  await page.locator('#approvalUser').selectOption({ label: 'Demo Owner User · Owner' });
-  await page.locator('#approvalPass').fill('5678');
-  await page.locator('#approvalOk').click();
   await expect(page.locator('#toast')).toContainText('existing data was preserved');
   expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBe(before);
   expect((await state(page)).transactions[0].customer).not.toBe('Synthetic Candidate State');
@@ -433,13 +437,7 @@ test('storage write failure rolls back to the previous persisted and in-memory d
   const backup = JSON.parse(before);
   backup.transactions[0].customer = 'Synthetic Candidate Before Quota Error';
   await page.locator('#nav [data-screen="dashboard"]').click();
-  await page.locator('#restoreBackup').click();
-  await page.locator('#restoreFile').setInputFiles({
-    name: 'synthetic-quota-failure.json', mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify({ schemaVersion: 21, data: backup }))
-  });
-  await page.locator('#approvalUser').selectOption({ label: 'Demo Owner User · Owner' });
-  await page.locator('#approvalPass').fill('5678');
+  await authorizeSensitiveAction(page, '#restoreBackup');
   await page.evaluate(key => {
     const original = Storage.prototype.setItem;
     let failNextAppWrite = true;
@@ -451,7 +449,10 @@ test('storage write failure rolls back to the previous persisted and in-memory d
       return original.call(this, name, value);
     };
   }, storageKey);
-  await page.locator('#approvalOk').click();
+  await page.locator('#restoreFile').setInputFiles({
+    name: 'synthetic-quota-failure.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ schemaVersion: 21, data: backup }))
+  });
   await expect(page.locator('#toast')).toContainText('existing data was preserved');
   expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBe(before);
   expect((await state(page)).transactions[0].customer).not.toBe('Synthetic Candidate Before Quota Error');
@@ -474,13 +475,10 @@ test('restores the historical 16.4.4 schema 4 backup envelope and inventory item
   };
   const payload = { app: 'Laba Nice Day Demo', appVersion: '16.4.4', schemaVersion: 4, exportedAt: '2025-01-01T00:00:00.000Z', data: legacy };
   await page.locator('#nav [data-screen="dashboard"]').click();
-  await page.locator('#restoreBackup').click();
+  await authorizeSensitiveAction(page, '#restoreBackup');
   await page.locator('#restoreFile').setInputFiles({
     name: 'synthetic-16.4.4-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(payload))
   });
-  await page.locator('#approvalUser').selectOption({ label: 'Demo Owner User · Owner' });
-  await page.locator('#approvalPass').fill('5678');
-  await page.locator('#approvalOk').click();
   await expect(page.locator('#toast')).toContainText('Backup restored');
   const restored = await state(page);
   expect(restored.schemaVersion).toBe(21);

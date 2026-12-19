@@ -111,7 +111,8 @@
       if (record.action === 'inventory.resetStock' || record.action === 'inventory.resetConfiguration') {
         state.audit = state.audit || [];
         const configuration = record.action === 'inventory.resetConfiguration';
-        state.audit.push({ts:record.timestamp,actor:record.actor,action:configuration?'INVENTORY_CONFIGURATION_RESET':'INVENTORY_STOCK_QUANTITIES_RESET',entityType:'inventory',entityId:record.operationId,description:configuration?`Inventory configuration reset · ${record.result?.archivedProductCount||0} products archived · ${record.result?.packageDefinitionCount||0} package definitions deactivated`:`Inventory quantities reset · ${record.result?.changedProductCount||0} products with stock cleared`,reason:record.reason});
+        const actor=(state.users||[]).find(user=>user.id===record.authorization?.actorId),approver=(state.users||[]).find(user=>user.id===record.authorization?.approverId);
+        state.audit.push({ts:record.timestamp,actor:actor?.name||record.actor,actorId:actor?.id||null,actorName:actor?.name||record.actor,approverId:approver?.id||null,approverName:approver?.name||'',approvedBy:approver?.name||'',action:configuration?'INVENTORY_CONFIGURATION_RESET':'INVENTORY_STOCK_QUANTITIES_RESET',entityType:'inventory',entityId:record.operationId,description:configuration?`Inventory configuration reset · ${record.result?.archivedProductCount||0} products archived · ${record.result?.packageDefinitionCount||0} package definitions deactivated`:`Inventory quantities reset · ${record.result?.changedProductCount||0} products with stock cleared`,reason:record.reason});
       }
       if (record.action === 'inventory.setupComplete') {
         state.audit = state.audit || [];
@@ -347,10 +348,11 @@
     if(typeof window.initSettingsTabs==='function')window.initSettingsTabs();
   }
   function resetInventoryBackup(){
+    if(typeof window.lndCredentialFreeState!=='function')throw Error('Credential-safe backup export is unavailable');
     const stamp=new Date().toISOString();
     window.audit?.('INVENTORY_RESET_BACKUP_EXPORTED','inventory','inventory',`Full application backup exported before inventory reset · ${stamp}`);
     if(typeof save==='function')save();else localStorage.setItem('lndPublicDemo',JSON.stringify(state));
-    const payload={app:'Laba Nice Day Demo',appVersion:'16.5.12-dev.2.2.35',schemaVersion:state.schemaVersion||1,exportedAt:stamp,data:structuredClone(state)};
+    const payload={app:'Laba Nice Day Demo',appVersion:'16.5.13-dev.2.2.13',schemaVersion:state.schemaVersion||1,exportedAt:stamp,data:window.lndCredentialFreeState(state)};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;link.download=`laba-nice-day-pre-inventory-reset-${stamp.replace(/[:.]/g,'-')}.json`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
@@ -372,8 +374,11 @@
     },0);
     const answer=await confirmation;if(!answer)return;
     if(!canResetInventory()||!answer.backupAcknowledged||answer.phrase!==phrase||!answer.reason)return window.toast?.('Inventory reset confirmation is incomplete');
+    const grant=await window.lndFreshApproval?.('inventory.reset',`Re-authenticate to ${title.toLowerCase()}`);if(!grant||grant.actorId!==window.currentUser?.()?.id||!canResetInventory())return window.toast?.('Inventory reset was not authorized');
     const operation=op(config?'inventory-reset-configuration':'inventory-reset-stock',answer.reason);
     operation.action=config?'inventory.resetConfiguration':'inventory.resetStock';
+    operation.authorization={actorId:grant.actorId,approverId:grant.approverId};
+    window.lndRecordApproval?.(grant,config?'INVENTORY_CONFIGURATION_RESET':'INVENTORY_STOCK_QUANTITIES_RESET');
     const result=config?engine.resetInventoryConfiguration(operation):engine.resetStockQuantities(operation);
     if(resultToast(result,config?'Inventory configuration archived safely; automatic deductions are paused':'Stock quantities reset; product settings and history remain')){applyInventoryModeVisibility();renderInventory();settingsRender();}
   }
@@ -486,11 +491,11 @@
     const loads=(transaction.loads||[]).filter(load=>['applied','applied_with_exception'].includes(load.inventoryDeduction?.status)&&(load.inventoryDeduction?.deductedPlan||load.inventoryDeduction?.plan||[]).some(line=>Number(line.qty??line.quantity)>0));
     if(!loads.length)return previousCancel?.(transaction);
     if(!window.hasPermission?.('transactions.cancel'))return window.toast?.('Transaction cancellation permission required');
-    const prompt=window.openModal(`<div class="instruction-kicker">CANCEL TRANSACTION</div><h2>Cancel #${esc(transaction.id)}?</h2><p>Payment is non-refundable. Record whether supplies were physically used.</p><fieldset><legend>Consumables</legend><label><input type="radio" name="irCancelStock" value="used" checked> Used — retain deduction</label><label><input type="radio" name="irCancelStock" value="unused"> Unused — return stock</label></fieldset><label>Reason *<input id="irCancelReason" required></label><label>Approver passcode<input id="irCancelPin" type="password" inputmode="numeric"></label><div class="actions"><button class="primary danger" id="irCancelConfirm">Approve Cancellation</button><button class="secondary" id="irCancelKeep">Keep Order</button></div>`);
-    setTimeout(()=>{document.querySelector('#irCancelConfirm').onclick=()=>{const field=document.querySelector('#irCancelReason'),reason=field.value.trim();if(!reason){field.setAttribute('aria-invalid','true');let error=field.parentElement.querySelector('.ir-inline-error');if(!error){error=document.createElement('small');error.className='ir-inline-error';error.setAttribute('role','alert');field.insertAdjacentElement('afterend',error);}error.textContent='A cancellation reason is required.';field.focus();return;}window.closeModal({reason,pin:document.querySelector('#irCancelPin').value,unused:document.querySelector('[name="irCancelStock"]:checked')?.value==='unused'});};document.querySelector('#irCancelKeep').onclick=()=>window.closeModal(null);},0);
+    const prompt=window.openModal(`<div class="instruction-kicker">CANCEL TRANSACTION</div><h2>Cancel #${esc(transaction.id)}?</h2><p>Payment is non-refundable. Record whether supplies were physically used.</p><fieldset><legend>Consumables</legend><label><input type="radio" name="irCancelStock" value="used" checked> Used — retain deduction</label><label><input type="radio" name="irCancelStock" value="unused"> Unused — return stock</label></fieldset><label>Reason *<input id="irCancelReason" required></label><label>Approver${window.lndApprovalOptions?.('transactions.cancel','irCancelApprover')||''}</label><label>Approver PIN<input id="irCancelPin" type="password" inputmode="numeric"></label><div class="actions"><button class="primary danger" id="irCancelConfirm">Approve Cancellation</button><button class="secondary" id="irCancelKeep">Keep Order</button></div>`);
+    setTimeout(()=>{document.querySelector('#irCancelConfirm').onclick=()=>{const field=document.querySelector('#irCancelReason'),reason=field.value.trim();if(!reason){field.setAttribute('aria-invalid','true');let error=field.parentElement.querySelector('.ir-inline-error');if(!error){error=document.createElement('small');error.className='ir-inline-error';error.setAttribute('role','alert');field.insertAdjacentElement('afterend',error);}error.textContent='A cancellation reason is required.';field.focus();return;}window.closeModal({reason,pin:document.querySelector('#irCancelPin').value,approverId:document.querySelector('#irCancelApprover')?.value,unused:document.querySelector('[name="irCancelStock"]:checked')?.value==='unused'});};document.querySelector('#irCancelKeep').onclick=()=>window.closeModal(null);},0);
     const choice=await prompt;if(!choice)return;
     if(!choice.reason)return window.toast?.('Cancellation reason is required');
-    if(!(await window.validateApprovalPin?.(choice.pin)))return window.toast?.('Cancellation not approved');
+    if(!(await window.validateApprovalPin?.(choice.pin,'transactions.cancel',choice.approverId)))return window.toast?.('Cancellation not approved');
     const before=structuredClone(state);
     try{
       if(choice.unused){
