@@ -1,6 +1,6 @@
 # v16.5.13 Local Authentication — Technical Assessment
 
-**Status:** design approved and implemented; integrated DEV candidate `.14` passed automated verification. Publication and physical acceptance are tracked separately below.
+**Status:** design approved and implemented; integrated DEV `.14` published and runtime-verified. Owner physical acceptance and merge-back remain open.
 **Scope:** LND Classic DEV. No application code, Stable, Printer Bridge, Hybrid Lab, LND Online, or other project was changed.
 
 ## Baseline and integration tracking
@@ -12,7 +12,7 @@
 - Isolated worktree: `/private/tmp/lnd-local-auth`.
 - Starting commit: `bd24465dcfadb892af08fcc527b185b224b458a5` (assessment checkpoint on the isolated feature branch).
 - Intended merge target: the DEV repository's `main` branch, after v16.5.12 is finalized and the owner accepts its baseline. Do not merge this assessment branch into Stable.
-- Integration state: candidate prepared, pending DEV live verification and owner physical acceptance. This temporary integration branch is not a permanent fork. After physical acceptance, merge the accepted changes to canonical DEV `main`, verify, then remove temporary worktrees safely. Stable v16.5.12 remains untouched.
+- Integration state: candidate published and live-verified; owner physical acceptance pending. The tested integration is already on canonical DEV `main` via the fast-forward release. After physical acceptance, reverify the canonical ref/build, close INT-01, then remove temporary worktrees safely. Stable v16.5.12 remains untouched.
 - The DEV repository's existing worktree has generated historical screenshot artifacts. They were left in place and were not copied, staged, or modified for this assessment.
 
 ## Current implementation

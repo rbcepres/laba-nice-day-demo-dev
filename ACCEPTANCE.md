@@ -9,11 +9,13 @@
 - Owner confirms all physical inventory acceptance Sections A–D passed without exception. DEV .36 is the accepted inventory development baseline; .35 remains the rollback target for the .36 deployment. Stable production physical smoke and non-inventory checks deferred from .27 remain open.
 - Pages deployment `50447374376` succeeded against release commit `94356d6`. Live DEV reports app version `v16.5.12-dev.2.2.36` and cache `lnd-demo-dev-v16.5.12-dev.2.2.36`. Live SHA-256 matches local `index.html` (`1469854f19b0476d7a05d3a87d7d2b1a696370f44ba7a9962caea25499efca98`), `sw.js` (`6014cf39fcac9be7fca776b29124d996122402cc3d4e60c181bd0b9cfa7059f7`), manifest (`eaa1111dbab63b67cca59c8822e4b59252fc5388511d0457966c175fb0de6b1f`) and inventory UI (`e4169817c6e80e51bbb7ddba20c9dfe21b4f90b7dfeb2e4bff7811a542ad25a8`). Fresh-profile live Chrome verified worker control, offline reload, DEV standalone manifest and isolation from Stable v16.5.12/cache `lnd-demo-v16.5.12`; no uncaught browser errors. .35 remains immediate rollback.
 
-## INT-01 — integrated Local Authentication candidate (.14 automated verification passed; physical acceptance pending)
+## INT-01 — DEV .14 integrated Local Authentication (automated and live acceptance passed; physical pending)
 
 - Integrated candidate `f95343538d5139d4494fe6a8c8b73d265bec96d9`, `v16.5.13-dev.2.2.14`: inventory engine **40/40 PASS**, complete Playwright **184/184 PASS** on one worker, final focused integration checks **4/4 PASS**. Tests include persisted signed-in .36 migration, legacy credential migration, authorization boundaries, scoped approvals/attribution, recovery, account switching, backup/restore and preserved inventory behavior.
 - Authentication and approval screenshots were captured and visually inspected at 1097×634 CSS pixels. Browser evidence is not physical acceptance.
-- Live publication checks remain: Pages success; live version/cache/manifest/assets; worker control; offline reload; DEV/Stable storage isolation. Owner physical acceptance follows publication. INT-01 remains open until physical acceptance and verified merge-back into canonical DEV main.
+- Published as release commit `f4aecc4d56ea480fce66ada6946f1a30fc0e709c`, documentation-only relative to immutable tested candidate `f95343538d5139d4494fe6a8c8b73d265bec96d9`. Pages reports `built`; live URL is `https://rbcepres.github.io/laba-nice-day-demo-dev/`. Application/cache report `.14` / `lnd-demo-dev-v16.5.13-dev.2.2.14`.
+- Live index, service worker, manifest and checked app assets match by SHA-256. Isolated Chrome confirmed the DEV manifest identity, worker control and cache, offline reload, origin isolation from Stable and no page errors. `.36` remains the immediate rollback. Stable v16.5.12 is unchanged.
+- Owner physical acceptance remains pending; the focused checklist is in `OWNER_DEVICE_ACCEPTANCE.md`. INT-01 remains open until physical acceptance and final verification of the canonical DEV `main` integration (already published via fast-forward).
 
 ## DEV .35 — automated and live deployment verification passed — 2026-12-18
 
@@ -472,4 +474,4 @@ The `.34` root cause was confirmed from the published source path: insufficient 
 
 Isolated candidate: `feature/v16.5.13-local-auth`, `/private/tmp/lnd-local-auth`, based on `bd24465dcfadb892af08fcc527b185b224b458a5`; app/cache markers `.13`. Full one-worker Playwright: **176/176 PASS**. Independent inventory engine suite: **40/40 PASS**. Focused auth plus inventory-maintenance group: **17/17 PASS**. Syntax and `git diff --check` passed. The test run used synthetic fixtures, isolated installed Chrome/CDP profile, and port 4174.
 
-These are local automated results only. No DEV publication, physical authentication acceptance, integrated main-branch regression, or merge-back has occurred. Physical acceptance and merge-back remain pending after v16.5.12 is finalized. Keep the feature worktree isolated; DEV .35 and Stable v16.5.11 are unchanged.
+Historical note, superseded by the INT-01 record at the top of this file: those earlier results predate integration. The integrated `.14` candidate has since passed automated verification, been published to DEV `main`, and been live-verified. Owner physical authentication acceptance remains pending.

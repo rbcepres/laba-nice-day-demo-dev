@@ -11,9 +11,16 @@
 - Integration branch `integration/v16.5.13-local-auth`, isolated checkout `/private/tmp/lnd-auth-integration-v16.5.13`, starts from accepted `.36` docs checkpoint `35bb9cb36046e8dafb7de226ef90e9cedc644a10`. Shared DEV and Stable checkouts remain untouched during reconciliation.
 - Verified candidate: `f95343538d5139d4494fe6a8c8b73d265bec96d9` (`v16.5.13-dev.2.2.14`), on `integration/v16.5.13-local-auth`. It reconciles approved auth checkpoint `7ed8f4d` with the accepted .36 app tree while preserving .36 inventory behavior.
 - Integrated verification passed: inventory engine **40/40**; full Playwright **184/184** on one worker; final focused integration tests **4/4**. Persisted signed-in .36 migration, auth, permission, recovery, backup/restore and inventory behavior are covered. Tablet auth/approval screenshots were visually inspected at 1097×634 under `artifacts/auth-integration-visual/`.
-- Next: publish DEV .14 under standing authorization and verify the live app, cache, manifest/assets, worker control, offline reload and DEV/Stable storage isolation. Preserve .36 as immediate rollback. Stable v16.5.12 is unchanged.
-- INT-01 stays open until physical acceptance and verified merge-back to canonical DEV main. No automatic inactivity/background lock, new inventory rules, payment changes, Printer Bridge work, or Stable promotion.
-- **Awaiting owner:** focused physical acceptance after publication. **Awaiting Planner/Codex:** live publication verification.
+- DEV .14 is published on canonical `main` and live-verified. Release commit `f4aecc4d56ea480fce66ada6946f1a30fc0e709c` preserves the tested application candidate. `.36` remains immediate rollback. Stable v16.5.12 is unchanged.
+- INT-01 stays open for owner physical acceptance and final canonical `main` integration check. The candidate is already on `main` through the published fast-forward release. No automatic inactivity/background lock, new inventory rules, payment changes, Printer Bridge work, or Stable promotion.
+- **Awaiting owner:** focused physical authentication acceptance. **Awaiting Planner/Codex:** none before owner results.
+
+### DEV .14 publication — 2026-12-19
+
+- Immutable tested app/test candidate: `f95343538d5139d4494fe6a8c8b73d265bec96d9`. Release commit `f4aecc4d56ea480fce66ada6946f1a30fc0e709c` was pushed as a fast-forward to DEV `main`; it differs from the tested candidate by documentation only. The `.36` published release `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6` is retained as the immediate rollback target.
+- GitHub Pages reports the release commit `f4aecc4` as `built` (created 2026-12-19 07:36:59 UTC; updated 07:37:47 UTC). Live URL: https://rbcepres.github.io/laba-nice-day-demo-dev/. Live app/cache are `v16.5.13-dev.2.2.14` / `lnd-demo-dev-v16.5.13-dev.2.2.14`.
+- Live `index.html`, `sw.js`, manifest, inventory engine/UI, `local-auth.js`, `v27.js`, styles, and DEV icons match the published files by SHA-256. Isolated Chrome verified HTTP 200, DEV manifest name/short name and standalone identity, active worker control, expected cache, offline reload, separation from Stable `https://lnd.rbcepres.com/`, and no page errors.
+- Automated acceptance: inventory engine 40/40; complete Playwright 184/184 on one worker; final focused integration 4/4. Owner physical authentication acceptance is pending. INT-01 remains open until acceptance and final canonical DEV `main` verification; integration is already published on `main`. Stable v16.5.12 and all other projects remain unchanged.
 
 
 ## DEV .35 — published and live verification passed — 2026-12-18

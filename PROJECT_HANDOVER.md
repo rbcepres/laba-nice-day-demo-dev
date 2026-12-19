@@ -1,12 +1,14 @@
 # LND Project Handover
 
-## Current handover — INT-01 candidate verified; DEV publication and physical acceptance next — 2026-12-19
+## Current handover — DEV .14 published; focused physical acceptance next — 2026-12-19
 
 The owner accepted DEV .36 inventory physical acceptance Sections A–D without exceptions. Accepted inventory baseline: app candidate `29f02fd528ef115c60b4e0373c14ba2005963d08`, published release `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`, docs checkpoint `35bb9cb36046e8dafb7de226ef90e9cedc644a10`; 40/40 inventory-engine and 170/170 Playwright evidence retained. `.36` is the inventory rollback baseline. Stable v16.5.12 remains at `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c` and is unchanged. Stable production physical smoke and non-inventory physical checks deferred from .27 remain open.
 
 INT-01 candidate `f95343538d5139d4494fe6a8c8b73d265bec96d9` (`v16.5.13-dev.2.2.14`) combines approved auth checkpoint `7ed8f4db18fab945058f0eec4dfb976cbd05ce15` with accepted .36. The isolated checkout is `/private/tmp/lnd-auth-integration-v16.5.13`, branch `integration/v16.5.13-local-auth`, based on .36 docs checkpoint `35bb9cb`. A linked worktree could not use shared Git metadata outside writable paths, so the isolated clone preserves branch/checkpoint isolation. Original DEV, Stable and auth worktrees remain separate.
 
-The integration retains AUTH-01–AUTH-07 and .36 inventory modal, package-selection, shortage-exception, atomic deduction and audit behavior. Integrated verification passed: inventory engine 40/40, complete Playwright 184/184 on one worker, final focused integration checks 4/4, and visual inspection of auth/approval dialogs at 1097×634. Next: publish DEV .14 and verify live assets, manifest, service worker, offline reload and origin isolation. Owner physical acceptance remains pending. INT-01 stays open until physical acceptance, merge-back into canonical DEV main and integrated verification. No Stable promotion or other project changes.
+The integration retains AUTH-01–AUTH-07 and .36 inventory modal, package-selection, shortage-exception, atomic deduction and audit behavior. Immutable tested application/test candidate `f95343538d5139d4494fe6a8c8b73d265bec96d9` passed inventory engine 40/40 and full Playwright 184/184 on one worker; final focused checks passed 4/4. Tablet authentication and approval dialogs were inspected at 1097×634. DEV `.14` is published from release commit `f4aecc4d56ea480fce66ada6946f1a30fc0e709c`; Pages reports `built`. Live app/cache, manifest and asset hashes, service-worker control, offline reload, and DEV/Stable storage isolation passed. `.36` release `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6` remains rollback. Stable v16.5.12 is unchanged.
+
+Owner physical authentication acceptance is pending. Use the seven focused steps in `OWNER_DEVICE_ACCEPTANCE.md`; do not repeat accepted .36 inventory Sections A–D. The integration is already on canonical DEV `main` through the published fast-forward release. After physical acceptance, verify the canonical ref/build and close INT-01. No Stable promotion or other project changes.
 
 
 ## Current handover — DEV .35 published; awaiting physical retest — 2026-12-18
