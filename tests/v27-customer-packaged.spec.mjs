@@ -6,7 +6,7 @@ async function owner(page) {
   await page.waitForFunction(k => !!localStorage.getItem(k), key);
   if (await page.locator('#authOverlay').isVisible()) {
     await page.locator('#authUserList [data-auth-user="owner"]').click();
-    await page.locator('#authPin').fill('5678');
+    await page.locator('#authPin').fill('567890');
     await page.locator('#authSignIn').click();
     await expect(page.locator('#authOverlay')).toBeHidden();
   }

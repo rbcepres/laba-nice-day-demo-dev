@@ -1,10 +1,11 @@
 # LND Roadmap
 
-## DEV .36 — published; awaiting focused physical acceptance
+## INT-01 — v16.5.13 Local Authentication (approved; integration active)
 
-Owner-approved scope is a visual/interaction refinement of inventory dialogs and package selection, based on published DEV `.35` and accepted application tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`. Immutable candidate `29f02fd` passed inventory engine 40/40 and Playwright 170/170. It is published as release commit `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`; Pages run `50447374376` succeeded and live asset/version/cache, offline reload and DEV/Stable isolation checks passed. Physical acceptance is pending. Inventory accounting, permissions, exception handling and order/payment behavior are unchanged. See `DEVELOPMENT_STATUS.md`, `ACCEPTANCE.md` and `OWNER_DEVICE_ACCEPTANCE.md` for evidence and retest scope.
+AUTH-01–AUTH-07 are approved for interim Classic local operational security. Implementation checkpoint: `7ed8f4db18fab945058f0eec4dfb976cbd05ce15` on `feature/v16.5.13-local-auth`, originally based at `bd24465dcfadb892af08fcc527b185b224b458a5`. Integration is in isolated checkout `/private/tmp/lnd-auth-integration-v16.5.13`, branch `integration/v16.5.13-local-auth`, based on owner-accepted .36 documentation checkpoint `35bb9cb36046e8dafb7de226ef90e9cedc644a10`.
 
-Preserve `.35` as the DEV rollback target and Stable v16.5.12 as production. The .36 correction does not include Local Authentication changes; INT-01 integration remains open until the inventory baseline is physically accepted and finalized. Stable production physical smoke and non-inventory physical checks deferred from `.27` remain separately open. Automation does not establish physical acceptance.
+Required work: preserve action-boundary permissions; PIN enrollment/migration, lockouts and recovery; persistent manual sessions, locking and PIN-verified account switching; scoped single-use approval with actor/approver attribution; credential-free backup and identity-safe restoration; stable identities, audit attribution, account lifecycle and last-owner protection. No automatic timeout/background locking. Keep all accepted .36 inventory behavior. Combined automated and visual verification and owner physical acceptance are required. After acceptance, reconcile/merge to DEV main, verify, then close INT-01 and clean up the temporary worktree. Stable v16.5.12 remains unchanged; no Stable promotion is authorized.
+
 
 ## DEV .34 — inventory refinement — published; awaiting physical acceptance
 
@@ -321,3 +322,13 @@ Implementation checkpoint `79dc762` is local and explicitly unverified. The CDP 
 The local `.35` candidate now includes a tested restore reinitialization fix and clearer owner exception validation. The original `.34` INV-13 path is confirmed: the deduction routine returned `pending` when recorded stock was insufficient, while New Order ignored that result and continued committing the order. The strict deduction itself made no partial stock movement; the order proceeded with a pending marker and no explicit physical-stock confirmation/exception record. The owner’s tablet observation matches this control-flow defect.
 
 Focused browser acceptance now passes **17/17** with one worker. Inventory screenshot specs use the target 1097×634 CSS viewport at DPR 1.75; required workflow screenshots were visually inspected. The complete retained regression and fresh engine suite remain required before DEV publication.
+
+
+### Local authentication implementation checkpoint — 2026-12-19
+
+The owner approved AUTH-01–AUTH-07. Implementation is underway in `/private/tmp/lnd-local-auth`, branch `feature/v16.5.13-local-auth`, based at `bd24465dcfadb892af08fcc527b185b224b458a5`. Current candidate is local, version/cache `.13`, and unpublished. Focused auth/reset checks are in progress; full retained regression, physical acceptance, v16.5.12 reconciliation and merge-back remain open.
+### v16.5.13 Local Authentication — branch verification status (2026-12-19)
+
+Owner-approved AUTH-01–AUTH-07 implementation is complete locally on `feature/v16.5.13-local-auth` (`/private/tmp/lnd-local-auth`, baseline `bd24465dcfadb892af08fcc527b185b224b458a5`). Local verification: 176/176 Playwright and 40/40 independent inventory-engine tests passed; no shared deployment or physical acceptance has occurred. The branch remains isolated because v16.5.12/.35 physical acceptance/finalization is pending.
+
+Mandatory integration steps remain: reconcile onto latest accepted Classic baseline; rerun focused and complete regression; perform physical acceptance; merge into main DEV; verify integrated build and rollback; close branch/worktree only afterward. Do not treat the branch work as fully complete until these steps pass.

@@ -1,12 +1,13 @@
 # LND Project Handover
 
-## Current handover — DEV .36 published; awaiting focused physical retest — 2026-12-19
+## Current handover — .36 accepted; INT-01 integration active — 2026-12-19
 
-Worktree `/private/tmp/lnd-inventory-ux-v16.5.12-dev.2.2.36`, branch `feature/inventory-ux-v16.5.12-dev.2.2.36`. Baseline is published DEV .35, accepted app tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`; tested .36 application/test commit `29f02fd`. Stable v16.5.12 release `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c` is unchanged.
+The owner accepted DEV .36 inventory physical acceptance Sections A–D without exceptions. Accepted inventory baseline: app candidate `29f02fd528ef115c60b4e0373c14ba2005963d08`, published release `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`, docs checkpoint `35bb9cb36046e8dafb7de226ef90e9cedc644a10`; 40/40 inventory-engine and 170/170 Playwright evidence retained. `.36` is the inventory rollback baseline. Stable v16.5.12 remains at `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c` and is unchanged. Stable production physical smoke and non-inventory physical checks deferred from .27 remain open.
 
-Owner-approved .36 scope updates inventory modal presentation and package-selection touch interaction. Inventory engine 40/40; full retained Playwright suite 170/170; one worker, isolated synthetic state, Chrome/CDP, port 4174, actual Stable checkout provided to upgrade fixture. Focused stale-selector/upgrade checks 3/3. Eighteen screenshot states were captured and visually inspected, including tablet, reduced-height and phone. `node --check` and `git diff --check` passed. Candidate implementation and tests are immutable; no further application edits should occur after the final regression. Documentation is being checkpointed separately.
+INT-01 is integrating approved local authentication implementation checkpoint `7ed8f4db18fab945058f0eec4dfb976cbd05ce15` from `feature/v16.5.13-local-auth` (`/private/tmp/lnd-local-auth`, original base `bd24465dcfadb892af08fcc527b185b224b458a5`) into accepted .36. The active isolated integration checkout is `/private/tmp/lnd-auth-integration-v16.5.13`, branch `integration/v16.5.13-local-auth`, based on docs checkpoint `35bb9cb`. The original DEV, Stable and auth worktrees are preserved. A linked worktree could not be created because common Git metadata is outside writable paths; the isolated clone preserves branch/checkpoint isolation.
 
-Published DEV release/documentation commit `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`; Pages deployment `50447374376` succeeded. Live app/cache `.36`; index, SW, manifest and inventory JS hashes match local release files. A fresh isolated Chrome profile verified DEV worker control, offline reload at 1097×634/DPR1.75, Stable v16.5.12 worker, and absence of the synthetic DEV storage marker at Stable. No page errors. Keep .35 as immediate DEV rollback; no Stable deployment or data rollback occurred. Physical acceptance is not inferred from automation; test only .36 interactions in `OWNER_DEVICE_ACCEPTANCE.md`. .35 Sections A–D remain owner-accepted. Stable production physical smoke and non-inventory tests deferred from .27 remain open. INT-01 Local Authentication remains open on `feature/v16.5.13-local-auth`, `/private/tmp/lnd-local-auth`, assessment checkpoint `bd24465dcfadb892af08fcc527b185b224b458a5` and implementation checkpoint `7ed8f4db18fab945058f0eec4dfb976cbd05ce15`; it is excluded from .36 and must be reconciled only after inventory baseline acceptance/finalization. No auth merge/publish, Stable deployment, Printer Bridge, Hybrid Lab, LND Online or other project changes.
+The integration must retain AUTH-01–AUTH-07, all .36 inventory modal/package-selection/shortage-exception behavior, and test assertions from both. Next: finish deliberate conflict resolution, verify credential-safe backup/reset paths, run inventory engine, authentication-specific and complete one-worker browser regression, inspect tablet auth dialogs, then publish DEV .13 under standing authorization if all gates pass. Physical acceptance remains pending after publication. INT-01 stays open until physical acceptance, merge-back into DEV main and integrated verification. No Stable promotion or other project changes.
+
 
 ## Current handover — DEV .35 published; awaiting physical retest — 2026-12-18
 
@@ -328,3 +329,33 @@ Checkpoint `79dc762` preserves the initial unverified implementation. Subsequent
 `.34` root cause: `deduction()` returned `pending` for insufficient recorded stock with no stock commit; the order confirmation path ignored the return and continued persisting the order. `.35` now asks for explicit physical confirmation, revalidates changed shortage data and atomically commits valid deductions plus exceptions. Backup restore now reinitializes the engine from restored state and rollback from prior state.
 
 Next: refresh the inventory engine Node suite; create the immutable final application candidate from the current working tree; run the complete one-worker retained Playwright suite against that commit; correct any `.35` defects and repeat affected tests. After every required test passes, the standing authorization permits DEV-only publication and live verification. `.34` is rollback. Stable `.11` unchanged.
+# v16.5.13 local authentication — active isolated implementation (2026-12-19)
+
+Owner-approved AUTH-01–AUTH-07 implementation is underway in branch `feature/v16.5.13-local-auth`, worktree `/private/tmp/lnd-local-auth`, based on DEV .35 documentation reference `d0d49de321fb6171c7c500af20ddb583798a6c9f` (tested app `2b03a29c1e90e1016e4bf80b31f3209132c26915`). Intended merge target is DEV `main` only after v16.5.12 is finalized, integration regression and physical acceptance pass. Keep the mandatory branch integration entry open until merge and integrated verification.
+
+Current implementation is incomplete and unpublished. `local-auth.js` has been added after the existing app modules. It provides a PBKDF2-HMAC-SHA-256 verifier format (600,000 iterations, per-credential 16-byte random salt), legacy PIN upgrade prompt, owner recovery setup/rotation, progressive temporary lockout, persistent authenticated sessions and action-boundary guards for backup export, restore, reset and user administration. Follow-up work remains on scoped approvals, all confirmed handler guards, restore failure/role-collision cases, fixture migration, and focused/full regression. Syntax checks pass; no browser tests have yet passed for this branch. Do not treat the code as an accepted release candidate.
+
+Authentication is browser-local operational deterrence only. A person with same-origin code or browser storage access can alter app logic/state, and exported JSON still contains sensitive business data even though auth verifiers/session state are removed. There is no server revocation or trusted authorization boundary.
+
+Do not modify the shared DEV checkout or Stable, and do not publish this branch while .35 physical acceptance is pending. Preserve DEV .35 and its acceptance environment. Local synthetic testing only; use the one-worker CDP fixture when resources permit.
+
+## Current workspace checkpoint — 2026-12-19
+
+
+
+## v16.5.13 local authentication implementation handover — 2026-12-19
+
+Continue exclusively in `/private/tmp/lnd-local-auth`, branch `feature/v16.5.13-local-auth`. Start checkpoint is `bd24465dcfadb892af08fcc527b185b224b458a5`; branch remains isolated and unmerged. Keep shared DEV .35 and Stable unchanged. Intended merge target: DEV `main` only after v16.5.12 is finalized, authentication physical acceptance passes, and the integrated suite passes. The mandatory integration entry remains open.
+
+App/SW markers in this local worktree are v16.5.13-dev.2.2.13; `local-auth.js` is precached. Current focused evidence: prior combined auth/reset group 17/17, with an additional imported-account PIN setup test passing separately; rerun the full focused group before claiming current combined evidence. Full retained regression remains outstanding. Local-only, no deployment.
+
+Main implementation files are `local-auth.js`, `index.html`, `inventory-engine.js`, and `inventory-redesign.js`. Key safeguards include PBKDF2 salted verifiers, legacy credential migration, manual lock/session continuity, scoped approvals, credential-free backup export, restore rollback/identity protection, role-aware user management, and fresh PIN approval on inventory resets. Do not treat browser-local authorization as tamper-proof; an unencrypted backup still contains sensitive business data.
+
+Next actions: (1) rerun focused tests; (2) audit direct handlers and permission-matrix paths, including transaction release without changing its existing business rule; (3) run inventory-engine tests and the retained one-worker browser suite; (4) inspect failures without weakening assertions; (5) commit implementation checkpoint and update acceptance evidence. No publication or physical acceptance is authorized in this pending .35 environment.
+### v16.5.13 local authentication — current handover (2026-12-19)
+
+Continue only in `/private/tmp/lnd-local-auth` on `feature/v16.5.13-local-auth`, based at `bd24465dcfadb892af08fcc527b185b224b458a5`. The local `.13` implementation has passed 176/176 full Playwright tests and 40/40 independent inventory-engine tests; focused authentication/reset checks passed 17/17. This evidence is local and does not constitute physical acceptance or shared DEV publication. DEV .35 physical acceptance remains pending; Stable v16.5.11 is unchanged.
+
+The current branch implements approved AUTH-01–AUTH-07. Reuse the existing roles, permission matrix, audit, and backup/restore. It is an interim browser-local deterrent; same-origin code/storage access can alter local state, and exported backups remain unencrypted business-data files. No remote authentication or automatic timeout is present.
+
+Pending integration entry remains OPEN: after v16.5.12 finalization and acceptance, reconcile branch to the latest accepted baseline, run focused plus complete integrated regression, prepare and receive physical acceptance, merge to main DEV, verify the integrated build and rollback checkpoint, and only then close/clean up the worktree. Do not publish this feature branch into shared DEV or Stable while inventory acceptance is pending.

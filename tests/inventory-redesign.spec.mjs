@@ -1,7 +1,7 @@
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 
 const key='lndPublicDemo';
-async function owner(page,width=1097,height=634){await page.setViewportSize({width,height});await page.goto('/');await page.waitForFunction(k=>!!localStorage.getItem(k),key);const overlay=page.locator('#authOverlay');if(await overlay.isVisible()){await page.locator('#authUserList [data-auth-user="owner"]').click();await page.locator('#authPin').fill('5678');await page.locator('#authSignIn').click();await expect(overlay).toBeHidden();}}
+async function owner(page,width=1097,height=634){await page.setViewportSize({width,height});await page.goto('/');await page.waitForFunction(k=>!!localStorage.getItem(k),key);const overlay=page.locator('#authOverlay');if(await overlay.isVisible()){await page.locator('#authUserList [data-auth-user="owner"]').click();await page.locator('#authPin').fill('567890');await page.locator('#authSignIn').click();await expect(overlay).toBeHidden();}}
 async function data(page){return page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)}
 
 test('legacy .27 state receives inventory model v2 migration while unrelated transaction data is preserved',async({page})=>{
@@ -218,7 +218,7 @@ test('Packaged mode adds optional package sizes without altering existing stock 
 
 test('attendant cannot access detailed inventory history or stock-management controls',async({page})=>{
   await page.goto('/');await page.waitForFunction(k=>!!localStorage.getItem(k),key);
-  await page.locator('#authUserList [data-auth-user="staff"]').click();await page.locator('#authPin').fill('1234');await page.locator('#authSignIn').click();await expect(page.locator('#authOverlay')).toBeHidden();
+  await page.locator('#authUserList [data-auth-user="staff"]').click();await page.locator('#authPin').fill('123456');await page.locator('#authSignIn').click();await expect(page.locator('#authOverlay')).toBeHidden();
   await page.locator('#nav [data-screen="inventory"]').click();
   await expect(page.locator('[data-ir-add]')).toHaveCount(0);await expect(page.locator('[data-ir-page="history"]')).toHaveCount(0);await expect(page.locator('[data-ir-actions]')).toHaveCount(0);
 });

@@ -1,13 +1,19 @@
 # LND Acceptance Record
 
-## DEV .36 — automated and live deployment verification passed; physical retest pending — 2026-12-19
+## DEV .36 — automated, live and owner physical acceptance passed — 2026-12-19
 
 - Baseline: published DEV `.35`, accepted application tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`; Stable v16.5.12 remains unchanged. Immutable .36 application/test commit: `29f02fd528ef115c60b4e0373c14ba2005963d08` on `feature/inventory-ux-v16.5.12-dev.2.2.36`. Release/documentation commit: `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`.
 - `npm run test:inventory-engine`: **40/40 PASS**. Complete retained Playwright suite: **170/170 PASS**, 1 worker, installed Chrome/CDP, isolated synthetic data, port 4174. Stable-upgrade fixture used `LND_STABLE_ROOT=/Users/rcepres/LND/laba-nice-day-demo`. Focused check of the formerly failing selector/upgrade cases: **3/3 PASS**. `node --check` and `git diff --check` passed.
 - Retained UI test updates replace retired `#irCheckoutPackage*`, `[data-checkout-package]` and old package-label expectations with accessible touch-choice selectors. Tests still verify cancel leaves records/movements/preference unchanged; confirmed multi-product package selection completes once; preferred package remains unchanged for an alternative. Stable cache assertions now reference current production v16.5.12 rather than superseded v16.5.10. No business assertions were removed or weakened.
 - Eighteen candidate screenshots were captured and visually inspected under `artifacts/tablet-ux/v16.5.12-dev.2.2.36/`. Coverage includes product/stock/package forms, overflow, invalid reason, package selection and plans, unavailable preferred stock, shortage confirmation, exception review/resolution, reset confirmation, reduced-height landscape, keyboard-height, and phone. These are synthetic browser captures, not owner device acceptance.
-- Automated evidence does not close physical acceptance. Await owner retest after deployment for the changed menu toggle/separators, package selection/steppers, initial preference, temporary alternatives, modal validation/scrolling and keyboard/phone behavior. Preserve .35 as rollback; Stable production smoke and non-inventory checks deferred from .27 remain open.
+- Owner confirms all physical inventory acceptance Sections A–D passed without exception. DEV .36 is the accepted inventory development baseline; .35 remains the rollback target for the .36 deployment. Stable production physical smoke and non-inventory checks deferred from .27 remain open.
 - Pages deployment `50447374376` succeeded against release commit `94356d6`. Live DEV reports app version `v16.5.12-dev.2.2.36` and cache `lnd-demo-dev-v16.5.12-dev.2.2.36`. Live SHA-256 matches local `index.html` (`1469854f19b0476d7a05d3a87d7d2b1a696370f44ba7a9962caea25499efca98`), `sw.js` (`6014cf39fcac9be7fca776b29124d996122402cc3d4e60c181bd0b9cfa7059f7`), manifest (`eaa1111dbab63b67cca59c8822e4b59252fc5388511d0457966c175fb0de6b1f`) and inventory UI (`e4169817c6e80e51bbb7ddba20c9dfe21b4f90b7dfeb2e4bff7811a542ad25a8`). Fresh-profile live Chrome verified worker control, offline reload, DEV standalone manifest and isolation from Stable v16.5.12/cache `lnd-demo-v16.5.12`; no uncaught browser errors. .35 remains immediate rollback.
+
+## INT-01 — integrated Local Authentication verification (pending)
+
+- Authorized AUTH-01–AUTH-07 work is being reconciled from checkpoint 7ed8f4db18fab945058f0eec4dfb976cbd05ce15 onto owner-accepted .36. Prior isolated authentication regression: 176/176. Integrated acceptance is not yet established.
+- Required before DEV release: retained inventory-engine suite; authentication-specific suite; complete one-worker Playwright suite; persisted .36-to-.13 upgrade and legacy credential migration; authorization bypass, scoped approvals/attribution, recovery, backup/restore, offline/service-worker/origin checks; inspected authentication and approval dialogs at tablet dimensions.
+- Owner physical acceptance is required after publication. INT-01 remains open until physical acceptance and verified merge-back into canonical DEV main.
 
 ## DEV .35 — automated and live deployment verification passed — 2026-12-18
 
@@ -462,3 +468,8 @@ Unverified local implementation checkpoint: `79dc762`. A fresh Node engine run p
 A minimal isolated Chrome 159 CDP smoke passed (645 ms). Focused browser acceptance passed **17/17** with one worker. Target tablet screenshot specs use 1097×634 CSS pixels and DPR 1.75; required images were visually inspected. Coverage includes order confirmation shortage, renewed confirmation after a stock change, cancellation without mutation, exception review/resolution, backup/restore, package selection and persisted settings/branding upgrade.
 
 The `.34` root cause was confirmed from the published source path: insufficient deduction returned `pending`; New Order discarded that result and persisted the order. No partial stock deduction occurred. Full one-worker retained Playwright regression and a fresh 40-test inventory-engine run remain release gates. No `.35` publication or physical acceptance is claimed.
+## v16.5.13 Local Authentication — local verification only — 2026-12-19
+
+Isolated candidate: `feature/v16.5.13-local-auth`, `/private/tmp/lnd-local-auth`, based on `bd24465dcfadb892af08fcc527b185b224b458a5`; app/cache markers `.13`. Full one-worker Playwright: **176/176 PASS**. Independent inventory engine suite: **40/40 PASS**. Focused auth plus inventory-maintenance group: **17/17 PASS**. Syntax and `git diff --check` passed. The test run used synthetic fixtures, isolated installed Chrome/CDP profile, and port 4174.
+
+These are local automated results only. No DEV publication, physical authentication acceptance, integrated main-branch regression, or merge-back has occurred. Physical acceptance and merge-back remain pending after v16.5.12 is finalized. Keep the feature worktree isolated; DEV .35 and Stable v16.5.11 are unchanged.

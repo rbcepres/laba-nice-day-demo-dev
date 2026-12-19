@@ -1,11 +1,18 @@
+## v16.5.13 integrated DEV candidate — preparation in progress
+
+- Base: accepted DEV .36 app candidate 29f02fd528ef115c60b4e0373c14ba2005963d08, published .36 release 94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6; owner physical acceptance Sections A–D passed. Immediate rollback target is published DEV .36. Stable remains v16.5.12 (141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c).
+- Auth implementation source: feature/v16.5.13-local-auth checkpoint 7ed8f4db18fab945058f0eec4dfb976cbd05ce15 (prior isolated browser run 176/176). Integration is in isolated branch integration/v16.5.13-local-auth, checkout /private/tmp/lnd-auth-integration-v16.5.13. Candidate version is .14 to distinguish this combined release from the prior isolated candidate.
+- Required gates remain open until performed on the integrated tree: inventory-engine tests, auth-specific tests, complete Playwright regression on one worker, persisted .36 upgrade and legacy auth migration, auth/approval dialog visual review, offline/worker/origin checks, immutable tested app commit and DEV deployment verification. Do not infer prior branch passes establish integrated acceptance.
+- No Stable promotion, business data reset, Stable data rollback or other-project changes.
+
 # LND Stable v16.5.10 — Accepted Production Baseline
 
-## DEV .36 release — published and live verified; physical retest pending — 2026-12-19
+## DEV .36 release — owner physical acceptance complete — 2026-12-19
 
 - Approved scope: inventory UX refinements only. Immutable tested application/test candidate `29f02fd528ef115c60b4e0373c14ba2005963d08` (`v16.5.12-dev.2.2.36`), based on published DEV .35 accepted application tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`. Release/documentation commit `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`; application assets are unchanged from the tested candidate. Stable v16.5.12 (`141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c`) is not modified.
 - Gates passed: inventory engine 40/40; full retained Playwright suite 170/170 on one worker; persisted Stable v16.5.12 upgrade path; offline persistence, service-worker, manifest, and origin isolation regression; visual screenshot review; syntax and whitespace checks. Chrome/CDP uses the isolated LND fixture on port 4174 and explicit `LND_STABLE_ROOT`.
 - DEV Pages run `50447374376` completed successfully. Live version/cache are `.36`; live index, worker, manifest and inventory script hashes match the release files. Fresh-profile live Chrome verified worker control, offline reload, standalone manifest metadata and DEV/Stable origin isolation. `.35` remains the immediate DEV rollback target. No data, schema or inventory accounting behavior changes.
-- Physical .36 retest remains pending and is post-publication. No Stable promotion is authorized. INT-01 Local Authentication integration remains open and excluded. Retain Stable production physical smoke and non-inventory acceptance deferred from .27 as open.
+- Owner confirms .36 physical inventory Sections A–D passed without exception. .36 is the accepted inventory baseline. INT-01 Local Authentication integration is now active on an isolated branch; authentication is not yet published or accepted. Retain Stable production physical smoke and non-inventory acceptance deferred from .27 as open.
 
 ## DEV .35 release verification — published successfully — 2026-12-18
 

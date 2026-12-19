@@ -1,3 +1,10 @@
+# v16.5.13 Local Authentication integration — owner approval
+
+- Owner approved implementation of AUTH-01–AUTH-07 and integration after .36 finalization. Preserve the browser-local operational-security scope and its documented limitations; do not add inactivity/background locking, server infrastructure, new permission framework, broad encryption or new business rules.
+- Reconcile from authentication checkpoint 7ed8f4db18fab945058f0eec4dfb976cbd05ce15 (feature branch feature/v16.5.13-local-auth, original base bd24465dcfadb892af08fcc527b185b224b458a5) onto accepted .36 baseline 29f02fd528ef115c60b4e0373c14ba2005963d08 / release documentation checkpoint 35bb9cb36046e8dafb7de226ef90e9cedc644a10.
+- Maintain temporary integration branch/checkout /private/tmp/lnd-auth-integration-v16.5.13, integration/v16.5.13-local-auth. Keep INT-01 open until integrated automated/physical acceptance and verified merge-back into canonical DEV main.
+- .36 owner physical inventory acceptance Sections A–D is PASS. Earlier non-inventory .27 physical deferrals and Stable production physical smoke remain open. Stable v16.5.12 is unchanged.
+
 
 # DEV .36 approved inventory UX refinement — 2026-12-19
 

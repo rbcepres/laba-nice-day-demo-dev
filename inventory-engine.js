@@ -335,7 +335,7 @@
       if (!result?.ok) return result || resultError('NO_RESULT', 'Inventory operation did not produce a result');
       const invalid = validateInventory(draft);
       if (invalid) return resultError('INVALID_STATE', invalid);
-      const record = { operationId: op.operationId, action: op.action, actor: String(op.actor || 'Unknown'), timestamp: now(), reason: String(op.reason || ''), result: clone(result) };
+      const record = { operationId: op.operationId, action: op.action, actor: String(op.actor || 'Unknown'), timestamp: now(), reason: String(op.reason || ''), ...(op.authorization&&typeof op.authorization==='object'?{authorization:{actorId:String(op.authorization.actorId||''),approverId:String(op.authorization.approverId||'')}}:{}), result: clone(result) };
       draft.operations[op.operationId] = record;
       try { persist(clone(draft), { ...record }); }
       catch (error) { return resultError('PERSIST_FAILED', error?.message || 'Inventory persistence failed; prior state is retained'); }

@@ -13,7 +13,7 @@ async function ready(page,width=1097,height=634){
   const overlay=page.locator('#authOverlay');
   if(await overlay.isVisible()){
     await page.locator('#authUserList button').filter({hasText:'Owner'}).first().click();
-    await page.locator('#authPin').fill('5678');
+    await page.locator('#authPin').fill('567890');
     await page.locator('#authSignIn').click();
     await expect(overlay).toBeHidden();
   }
