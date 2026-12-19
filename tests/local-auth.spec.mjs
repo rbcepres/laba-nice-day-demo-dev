@@ -249,3 +249,38 @@ test('attendant cannot bypass backup, restore, repair, CSV export or application
   await expect(page.locator('#toast')).toContainText('Restore authorization is required');
   expect(await page.evaluate(()=>window.currentUser()?.role)).toBe('attendant');
 });
+
+test('persisted signed-in .36 state migrates credentials without changing business or inventory data', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => !!localStorage.getItem('lndPublicDemo'));
+  const before = await page.evaluate(async () => {
+    const state=JSON.parse(localStorage.getItem('lndPublicDemo'));
+    const owner=state.users.find(user=>user.role==='owner');
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('5678'));
+    owner.id='owner';owner.name='Shop Owner';owner.role='owner';owner.active=true;
+    owner.pinHash=[...new Uint8Array(digest)].map(value=>value.toString(16).padStart(2,'0')).join('');
+    delete owner.credential;delete owner.legacyPinHash;delete owner.recoveryVerifier;
+    delete owner.pinSetupRequired;delete owner.mustChangePin;
+    state.authDefaultsVersion=5;state.authBootstrapRequired=false;
+    state.session={userId:'owner',shiftUserId:'owner',shiftStart:Date.now()-60000,locked:false};
+    state.customers.push({id:'customer-36-migration',name:'Persisted .36 Customer',phone:'09170003600',address:'Synthetic address'});
+    state.transactions.push({id:136,customer:'Persisted .36 Customer',total:150,payments:[{id:'payment-136',method:'Cash',amount:150,createdAt:Date.now()}],loads:[],status:'Paid Cash',createdAt:Date.now()});
+    state.audit.push({ts:Date.now(),actor:'Shop Owner',action:'LEGACY_EVENT',entityType:'transaction',entityId:136,description:'Synthetic .36 historical attribution'});
+    localStorage.setItem('lndPublicDemo',JSON.stringify(state));
+    return {customers:state.customers,transactions:state.transactions,audit:state.audit,settings:state.uiSettings,inventoryCore:state.inventoryCore,owner:{id:owner.id,name:owner.name,role:owner.role,active:owner.active}};
+  });
+  await page.reload();
+  await expect(page.locator('#authOverlay')).toBeVisible();
+  expect(await page.evaluate(()=>window.currentUser())).toBeNull();
+  const migrated=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo')),u=s.users.find(item=>item.id==='owner');return{customers:s.customers,transactions:s.transactions,audit:s.audit,settings:s.uiSettings,inventoryCore:s.inventoryCore,owner:{id:u.id,name:u.name,role:u.role,active:u.active,pinSetupRequired:u.pinSetupRequired,hasLegacyVerifier:!!u.legacyPinHash,hasPlaintext:Object.hasOwn(u,'pin')} ,hasPermission:window.hasPermission('backups.export')};});
+  expect(migrated.customers).toEqual(before.customers);expect(migrated.transactions).toHaveLength(before.transactions.length);expect(migrated.transactions[0]).toMatchObject({id:136,customer:'Persisted .36 Customer',total:150,payments:[{id:'payment-136',method:'Cash',amount:150}],customerSnapshot:{name:'Persisted .36 Customer'}});expect(migrated.audit).toEqual(before.audit);expect(migrated.settings).toEqual(before.settings);expect(migrated.inventoryCore).toEqual(before.inventoryCore);
+  expect(migrated.owner).toMatchObject({...before.owner,pinSetupRequired:true,hasLegacyVerifier:true,hasPlaintext:false});expect(migrated.hasPermission).toBe(false);
+  await page.locator('#authUserList [data-auth-user="owner"]').click();await page.locator('#authPin').fill('5678');await page.locator('#authSignIn').click();
+  await expect(page.locator('#authSetupPanel')).toBeVisible();
+  await page.locator('#authNewPin').fill('7654321');await page.locator('#authNewPinConfirm').fill('7654321');await page.locator('#authSetupSave').click();await expect(page.locator('#authRecoverySave')).toBeVisible();
+  const recovery=await page.locator('#authRecoveryCode').innerText();expect(recovery.length).toBeGreaterThan(12);
+  await page.locator('#authRecoveryAck').check();await page.locator('#authSetupSave').click();await expect(page.locator('#authOverlay')).toBeHidden();
+  const after=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo')),u=s.users.find(item=>item.id==='owner');return{customers:s.customers,transactions:s.transactions,audit:s.audit,settings:s.uiSettings,inventoryCore:s.inventoryCore,owner:{id:u.id,name:u.name,role:u.role,active:u.active,credential:u.credential,pinHash:u.pinHash,legacyPinHash:u.legacyPinHash}}});
+  expect(after.customers).toEqual(before.customers);expect(after.transactions).toHaveLength(before.transactions.length);expect(after.transactions[0]).toMatchObject({id:136,customer:'Persisted .36 Customer',total:150,payments:[{id:'payment-136',method:'Cash',amount:150}],customerSnapshot:{name:'Persisted .36 Customer'}});expect(after.audit.slice(0,before.audit.length)).toEqual(before.audit);expect(after.settings).toEqual(before.settings);expect(after.inventoryCore).toEqual(before.inventoryCore);
+  expect(after.owner).toMatchObject({...before.owner,credential:{algorithm:'PBKDF2-HMAC-SHA-256'}});expect(after.owner.pinHash).toBeUndefined();expect(after.owner.legacyPinHash).toBeUndefined();
+});

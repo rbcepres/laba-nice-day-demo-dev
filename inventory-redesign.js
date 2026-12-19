@@ -140,7 +140,8 @@
       if (record.action === 'inventory.resetStock' || record.action === 'inventory.resetConfiguration') {
         state.audit = state.audit || [];
         const configuration = record.action === 'inventory.resetConfiguration';
-        state.audit.push({ts:record.timestamp,actor:record.actor,action:configuration?'INVENTORY_CONFIGURATION_RESET':'INVENTORY_STOCK_QUANTITIES_RESET',entityType:'inventory',entityId:record.operationId,description:configuration?`Inventory configuration reset · ${record.result?.archivedProductCount||0} products archived · ${record.result?.packageDefinitionCount||0} package definitions deactivated`:`Inventory quantities reset · ${record.result?.changedProductCount||0} products with stock cleared`,reason:record.reason});
+        const actor=(state.users||[]).find(user=>user.id===record.authorization?.actorId),approver=(state.users||[]).find(user=>user.id===record.authorization?.approverId);
+        state.audit.push({ts:record.timestamp,actor:actor?.name||record.actor,actorId:actor?.id||null,actorName:actor?.name||record.actor,approverId:approver?.id||null,approverName:approver?.name||'',approvedBy:approver?.name||'',action:configuration?'INVENTORY_CONFIGURATION_RESET':'INVENTORY_STOCK_QUANTITIES_RESET',entityType:'inventory',entityId:record.operationId,description:(configuration?'Inventory configuration reset':'Inventory quantities reset'),reason:record.reason});
       }
       if (record.action === 'inventory.setupComplete') {
         state.audit = state.audit || [];

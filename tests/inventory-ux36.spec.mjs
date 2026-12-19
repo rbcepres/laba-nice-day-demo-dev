@@ -7,7 +7,7 @@ const key='lndPublicDemo';
 const evidence=process.env.LND_UX_RELEASE_EVIDENCE_DIR||'artifacts/tablet-ux/v16.5.12-dev.2.2.36';
 async function owner(page,width=1097,height=634){
   await page.setViewportSize({width,height});await page.goto('/');await page.waitForFunction(k=>!!localStorage.getItem(k),key);
-  const overlay=page.locator('#authOverlay');if(await overlay.isVisible()){await page.locator('#authUserList [data-auth-user="owner"]').click();await page.locator('#authPin').fill('5678');await page.locator('#authSignIn').click();await expect(overlay).toBeHidden();}
+  const overlay=page.locator('#authOverlay');if(await overlay.isVisible()){await page.locator('#authUserList [data-auth-user="owner"]').click();await page.locator('#authPin').fill('567890');await page.locator('#authSignIn').click();await expect(overlay).toBeHidden();}
 }
 test('inventory .36 isolated Chrome fixture smoke and modal wrapper renders useable controls',async({page})=>{
   const errors=[];page.on('pageerror',error=>errors.push(error.message));

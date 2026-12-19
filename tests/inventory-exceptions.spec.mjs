@@ -2,7 +2,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 
-const evidence='artifacts/tablet-ux/v16.5.12-dev.2.2.35/visual';
+const evidence='artifacts/tablet-ux/v16.5.13-dev.2.2.14/visual';
 
 const key = 'lndPublicDemo';
 
@@ -30,6 +30,7 @@ async function authorizeSensitiveAction(page, selector) {
   if(await page.locator('#laApprover option[value=owner]').count())await page.locator('#laApprover').selectOption('owner');
   await page.locator('#laPin').fill('567890');await page.locator('#laOK').click();await expect(page.locator('#genericModal')).toBeHidden();
 }
+
 
 test('out-of-stock confirmation requires explicit physical-stock confirmation and records an exception', async ({ page }) => {
   await mkdir(evidence,{recursive:true});await owner(page,1097,634);
@@ -169,14 +170,15 @@ test('package-choice cancellation is mutation-free and confirmed multi-product s
   await page.locator('#custName').fill('Synthetic package opening');await page.locator('#custPhone').fill('09170003504');
   if(await page.locator('#selectUnpaidPayment').isVisible())await page.locator('#selectUnpaidPayment').click();
   await page.locator('#checkout').click();await expect(page.locator('#genericModal')).toContainText('Which package are you opening?');
-  await expect.poll(()=>page.locator('#irCheckoutPackageCancel').evaluate(element=>typeof element.onclick==='function')).toBe(true);
-  await page.locator('#irCheckoutPackageCancel').click();await expect(page.locator('#genericModal')).toBeHidden();
+  await expect.poll(()=>page.locator('#irPackagePlanCancel').evaluate(element=>typeof element.onclick==='function')).toBe(true);
+  await page.locator('#irPackagePlanCancel').click();await expect(page.locator('#genericModal')).toBeHidden();
   await expect.poll(async()=>(await state(page)).transactions.length).toBe(0);
   expect(await page.evaluate(()=>({total:['det-default','fab-default'].reduce((sum,id)=>sum+window.lndInventoryEngineV2.engine().total(id),0),movements:window.lndInventoryEngineV2.engine().snapshot().movements.length}))).toEqual({total:before.total,movements:before.movementCount});
   await page.locator('#checkout').click();await expect(page.locator('#genericModal')).toContainText('Which package are you opening?');
-  for(const id of ['det-default','fab-default'])await page.locator(`[data-checkout-package="${id}"]`).fill('1');
-  await expect.poll(()=>page.locator('#irCheckoutPackageConfirm').evaluate(element=>typeof element.onclick==='function')).toBe(true);
-  await page.locator('#irCheckoutPackageConfirm').click();
+  for(const id of ['det-default','fab-default']) await page.locator(`[data-package-plan="${id}"] [data-package-pick]`).first().click();
+  await expect.poll(()=>page.locator('#irPackagePlanConfirm').evaluate(element=>typeof element.onclick==='function')).toBe(true);
+  await expect(page.locator('#irPackagePlanConfirm')).toBeEnabled();
+  await page.locator('#irPackagePlanConfirm').click();
   await expect.poll(async()=>(await state(page)).transactions.length).toBe(1);
   const result=await page.evaluate(()=>{const engine=window.lndInventoryEngineV2.engine(),model=engine.snapshot(),transaction=state.transactions.at(-1);return{totals:['det-default','fab-default'].map(id=>engine.total(id)),openings:model.movements.filter(item=>item.kind==='package_opening').length,consumption:model.movements.filter(item=>item.kind==='consumption').length,exceptions:model.exceptions.length,preferred:['det-default','fab-default'].map(id=>model.products.find(item=>item.id===id).preferredPackageId),deduction:transaction.loads[0].inventoryDeduction};});
   expect(result.totals).toEqual(['det-default','fab-default'].map(id=>before.products[id].sizeTicks/1000-80));
