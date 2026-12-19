@@ -1,8 +1,8 @@
 # LND Roadmap
 
-## DEV .36 — targeted inventory UX refinement
+## DEV .36 — published; awaiting focused physical acceptance
 
-Owner-approved scope is a visual/interaction refinement of inventory dialogs and package selection, based on published DEV `.35` and accepted application tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`. Implementation and automated acceptance are complete on immutable candidate `29f02fd`: inventory engine 40/40 and Playwright 170/170. DEV publication and physical acceptance remain pending. Inventory accounting, permission boundaries, exception handling and order/payment behavior are unchanged. See `DEVELOPMENT_STATUS.md`, `ACCEPTANCE.md` and `OWNER_DEVICE_ACCEPTANCE.md` for evidence and retest scope.
+Owner-approved scope is a visual/interaction refinement of inventory dialogs and package selection, based on published DEV `.35` and accepted application tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`. Immutable candidate `29f02fd` passed inventory engine 40/40 and Playwright 170/170. It is published as release commit `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`; Pages run `50447374376` succeeded and live asset/version/cache, offline reload and DEV/Stable isolation checks passed. Physical acceptance is pending. Inventory accounting, permissions, exception handling and order/payment behavior are unchanged. See `DEVELOPMENT_STATUS.md`, `ACCEPTANCE.md` and `OWNER_DEVICE_ACCEPTANCE.md` for evidence and retest scope.
 
 Preserve `.35` as the DEV rollback target and Stable v16.5.12 as production. The .36 correction does not include Local Authentication changes; INT-01 integration remains open until the inventory baseline is physically accepted and finalized. Stable production physical smoke and non-inventory physical checks deferred from `.27` remain separately open. Automation does not establish physical acceptance.
 

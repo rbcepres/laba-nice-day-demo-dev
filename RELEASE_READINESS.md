@@ -1,10 +1,10 @@
 # LND Stable v16.5.10 — Accepted Production Baseline
 
-## DEV .36 release preparation — automated gates passed; deployment verification pending — 2026-12-19
+## DEV .36 release — published and live verified; physical retest pending — 2026-12-19
 
-- Approved scope: inventory UX refinements only. Immutable tested application/test candidate `29f02fd` (`v16.5.12-dev.2.2.36`), based on published DEV .35 accepted application tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`. Stable v16.5.12 (`141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c`) is not modified.
+- Approved scope: inventory UX refinements only. Immutable tested application/test candidate `29f02fd528ef115c60b4e0373c14ba2005963d08` (`v16.5.12-dev.2.2.36`), based on published DEV .35 accepted application tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`. Release/documentation commit `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`; application assets are unchanged from the tested candidate. Stable v16.5.12 (`141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c`) is not modified.
 - Gates passed: inventory engine 40/40; full retained Playwright suite 170/170 on one worker; persisted Stable v16.5.12 upgrade path; offline persistence, service-worker, manifest, and origin isolation regression; visual screenshot review; syntax and whitespace checks. Chrome/CDP uses the isolated LND fixture on port 4174 and explicit `LND_STABLE_ROOT`.
-- `.35` remains the immediate DEV rollback target. Existing data is preserved; no schema or inventory accounting behavior changes. A DEV publish may follow standing automatic authorization. Verify deployed app/SW hashes against the tested candidate and live version, service-worker control, offline reload and DEV/Stable storage isolation before marking release deployed.
+- DEV Pages run `50447374376` completed successfully. Live version/cache are `.36`; live index, worker, manifest and inventory script hashes match the release files. Fresh-profile live Chrome verified worker control, offline reload, standalone manifest metadata and DEV/Stable origin isolation. `.35` remains the immediate DEV rollback target. No data, schema or inventory accounting behavior changes.
 - Physical .36 retest remains pending and is post-publication. No Stable promotion is authorized. INT-01 Local Authentication integration remains open and excluded. Retain Stable production physical smoke and non-inventory acceptance deferred from .27 as open.
 
 ## DEV .35 release verification — published successfully — 2026-12-18
