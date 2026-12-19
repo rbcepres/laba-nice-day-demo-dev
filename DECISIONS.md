@@ -1,4 +1,12 @@
 
+# DEV .36 approved inventory UX refinement — 2026-12-19
+
+- Owner authorized a targeted inventory-only visual and interaction refinement after .35 feedback. Keep the compact anchored overflow popover; add subtle action separators; tapping the active anchor toggles closed; opening another replaces it.
+- Replace package quantity-textbox-first selection with touch-friendly single-package choice cards and accessible steppers for explicit mixed/multi-package plans. Retain direct quantity entry when useful, every package-selection policy, FIFO, atomicity, cancellation and shortage exception behavior.
+- Apply a consistent inventory modal header/body/footer pattern with independently scrolling content, stationary actions, clear unit/quantity groupings, larger touch controls and inline required-reason validation that preserves fields and keeps the modal open.
+- No inventory business rule, stock accounting, permissions, payment/release behavior or persistence architecture is changed. No Stable, Printer Bridge, Local Authentication, Hybrid Lab or LND Online work is included.
+- Verification is on immutable candidate `29f02fd`: engine 40/40, Playwright 170/170, 1 worker. Screenshots were visually inspected at tablet landscape, reduced height, keyboard-height and phone viewports. Publication follows existing standing DEV authorization. Keep .35 as rollback; physical acceptance follows publication.
+
 ## .25 date-range selector uses existing report model — 2026-12-16
 
 Owner conditionally authorized date presets/custom range if they reuse existing filtering without financial-rule or architecture changes. Inspection found a single Dashboard selector feeding `reportTotals` and both sales/collections CSV exports. The local .25 candidate extends that selector and the existing inclusive date predicate; it does not filter operational Transactions or change order-date sales, payment-date collections, current outstanding balances, or undated legacy inclusion. It preserves Single Date and uses Asia/Manila date-only boundaries with Monday–Sunday weeks. Candidate remains unpublished until automated regression completes.

@@ -1,5 +1,19 @@
 # LND Physical Acceptance Checklist
 
+## DEV .36 — focused inventory UX retest
+
+Use the existing DEV PWA on the Infinix XPAD 30 at approximately 1097×634 CSS pixels, DPR 1.75. Use synthetic/test inventory. Do not clear app data or reset stock. Report only failures or additional comments; unmentioned items count as passed. These checks cover only the changed .36 interactions; they do not repeat unrelated .35 acceptance.
+
+1. **Inventory overflow:** On two different product rows, open the overflow menu. Confirm the popover is compact, anchored, and separates actions subtly. Tap the same overflow button again and confirm it closes. Open another row menu and confirm the previous menu closes. Outside tap and Back/Escape should dismiss it without moving the stock list. Verify submenu navigation and actions remain usable near screen edges.
+2. **Choose a package:** Start an order/stage that needs one new package. Confirm the dialog shows required amount and opened stock. Tap a package choice and confirm it selects one package without opening the keyboard. Tap a different choice and confirm the one-package selection changes. Confirm only after selecting a sufficient plan; cancel another attempt and confirm no stock, order, movements or preference changed.
+3. **Multiple packages:** Use a test case where one package is insufficient. Use plus/minus to form a mixed or multi-package plan; verify availability limits, summary and resulting opened stock. Confirm once and ensure the existing order/stage behavior completes once.
+4. **Preferred packaging:** With no preference, choose a package and leave “Use this packaging by default next time” checked; confirm the preference is saved. Repeat and confirm the preferred package is used directly when available. When it is unavailable, choose a temporary alternative and verify the saved default remains unchanged and will be reused when replenished.
+5. **Required reason validation:** In Correct Stock and Packaging Breakdown, submit with an empty/whitespace reason. Confirm the dialog stays open, entered quantities remain, the Reason field is visibly marked and the inline message appears beside it. Enter a reason and save, then verify the operation completes once. Do not perform a real adjustment unless intended.
+6. **Dialog layout:** Open Add Product, Edit Product, Package Sizes, Add Stock, Open Packaging, a package-selection dialog, Correct Stock, Packaging Breakdown, Check Available Stock, Inventory Exceptions review/resolution and reset confirmation as applicable. Confirm title/actions remain accessible, the content scrolls inside the dialog when needed, background does not scroll, and closing restores the prior page position.
+7. **Responsive and keyboard behavior:** Repeat representative product, stock correction and package-selection dialogs at reduced landscape height, portrait and phone widths. Open the native floating/full keyboard where applicable. Confirm the dialog actions remain accessible, no fields/actions are clipped or overlapped, background remains locked and the page recovers after keyboard dismissal. Do not assess the known native keyboard limitation as a new LND defect unless it blocks these controls.
+
+Physical checks are not inferred from automated screenshots. Previously accepted .35 Sections A–D remain accepted; unrelated deferred physical acceptance items and Stable production smoke remain separately tracked.
+
 ## DEV .34 — focused inventory retest after publication
 
 Use the existing installed DEV PWA on the Infinix tablet, landscape CSS viewport 1097×634, DPR 1.75. Confirm the app identifies as `v16.5.12-dev.2.2.34`. Use synthetic/test inventory only; do not reset or replace real records. Report only failures or additional comments; unmentioned items count as passed.

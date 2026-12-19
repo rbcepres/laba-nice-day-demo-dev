@@ -1,5 +1,13 @@
 # LND Acceptance Record
 
+## DEV .36 — automated candidate verification passed; physical retest pending — 2026-12-19
+
+- Baseline: published DEV `.35`, accepted application tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`; Stable v16.5.12 remains unchanged. Immutable .36 application/test commit: `29f02fd` on `feature/inventory-ux-v16.5.12-dev.2.2.36`.
+- `npm run test:inventory-engine`: **40/40 PASS**. Complete retained Playwright suite: **170/170 PASS**, 1 worker, installed Chrome/CDP, isolated synthetic data, port 4174. Stable-upgrade fixture used `LND_STABLE_ROOT=/Users/rcepres/LND/laba-nice-day-demo`. Focused check of the formerly failing selector/upgrade cases: **3/3 PASS**. `node --check` and `git diff --check` passed.
+- Retained UI test updates replace retired `#irCheckoutPackage*`, `[data-checkout-package]` and old package-label expectations with accessible touch-choice selectors. Tests still verify cancel leaves records/movements/preference unchanged; confirmed multi-product package selection completes once; preferred package remains unchanged for an alternative. Stable cache assertions now reference current production v16.5.12 rather than superseded v16.5.10. No business assertions were removed or weakened.
+- Eighteen candidate screenshots were captured and visually inspected under `artifacts/tablet-ux/v16.5.12-dev.2.2.36/`. Coverage includes product/stock/package forms, overflow, invalid reason, package selection and plans, unavailable preferred stock, shortage confirmation, exception review/resolution, reset confirmation, reduced-height landscape, keyboard-height, and phone. These are synthetic browser captures, not owner device acceptance.
+- Automated evidence does not close physical acceptance. Await owner retest after deployment for the changed menu toggle/separators, package selection/steppers, initial preference, temporary alternatives, modal validation/scrolling and keyboard/phone behavior. Preserve .35 as rollback; Stable production smoke and non-inventory checks deferred from .27 remain open.
+
 ## DEV .35 — automated and live deployment verification passed — 2026-12-18
 
 - Immutable application tree: `2b03a29c1e90e1016e4bf80b31f3209132c26915`, version/cache `.35`.

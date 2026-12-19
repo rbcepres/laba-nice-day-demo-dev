@@ -1,5 +1,12 @@
 # LND Stable v16.5.10 — Accepted Production Baseline
 
+## DEV .36 release preparation — automated gates passed; deployment verification pending — 2026-12-19
+
+- Approved scope: inventory UX refinements only. Immutable tested application/test candidate `29f02fd` (`v16.5.12-dev.2.2.36`), based on published DEV .35 accepted application tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`. Stable v16.5.12 (`141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c`) is not modified.
+- Gates passed: inventory engine 40/40; full retained Playwright suite 170/170 on one worker; persisted Stable v16.5.12 upgrade path; offline persistence, service-worker, manifest, and origin isolation regression; visual screenshot review; syntax and whitespace checks. Chrome/CDP uses the isolated LND fixture on port 4174 and explicit `LND_STABLE_ROOT`.
+- `.35` remains the immediate DEV rollback target. Existing data is preserved; no schema or inventory accounting behavior changes. A DEV publish may follow standing automatic authorization. Verify deployed app/SW hashes against the tested candidate and live version, service-worker control, offline reload and DEV/Stable storage isolation before marking release deployed.
+- Physical .36 retest remains pending and is post-publication. No Stable promotion is authorized. INT-01 Local Authentication integration remains open and excluded. Retain Stable production physical smoke and non-inventory acceptance deferred from .27 as open.
+
 ## DEV .35 release verification — published successfully — 2026-12-18
 
 The frozen application tree is `2b03a29c1e90e1016e4bf80b31f3209132c26915` (`v16.5.12-dev.2.2.35`). Verification checkpoint `ce8f427f6134e2764b83d9c321c6ca5e1feaad6f` and release source commit `84d8e2b0bdfc090cd1de6a809cf6cf221525ec56` preserve the tested app/SW bytes. Engine tests passed 40/40; focused browser checks 58/58; full one-worker Playwright suite 164/164. DEV Pages run `50241782967` succeeded; live app/cache are `.35`, live asset hashes match, and isolated browser verification confirmed service-worker control, offline reload and storage separation from Stable `lnd.rbcepres.com` v16.5.11. Preserve published `.34` main/source commit `462a6b02f5560dd67ce46dc9bb75f62191e8ed3f` (application candidate `19b0753d7de02f908964e08ad51f8c60b857eea6`) as rollback. No physical acceptance is inferred; Stable must remain unchanged.

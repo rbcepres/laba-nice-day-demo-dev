@@ -1,5 +1,15 @@
 # LND Development Status
 
+## DEV .36 — inventory UX candidate verified; publication in progress — 2026-12-19
+
+- Baseline: published DEV `.35`, accepted application tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`; Stable v16.5.12 remains unchanged. The `.36` work is isolated at `/private/tmp/lnd-inventory-ux-v16.5.12-dev.2.2.36`, branch `feature/inventory-ux-v16.5.12-dev.2.2.36`.
+- Candidate application/test commit: `29f02fd` (`feat: refine inventory dialogs and package selection for .36`). Version and worker cache are `.36`. This commit contains the approved inventory UX changes and related regression updates only.
+- Verification on the immutable candidate: inventory engine **40/40 PASS**; full Playwright **170/170 PASS**, one worker, installed Chrome/CDP, isolated synthetic data, port 4174. `LND_STABLE_ROOT=/Users/rcepres/LND/laba-nice-day-demo` was set to the actual Stable v16.5.12 checkout. Focused package/cancellation/upgrade checks passed 3/3. `node --check` and `git diff --check` passed. 18 material dialog and responsive screenshots were captured and visually inspected under `artifacts/tablet-ux/v16.5.12-dev.2.2.36/`; screenshots are browser evidence, not physical acceptance.
+- Test reconciliation: two retained browser tests were updated to use the approved touch-first package selection controls; their cancellation, stock conservation, preference, multi-product and exactly-once assertions remain. The existing synthetic Stable-upgrade fixture was updated from the superseded v16.5.10 cache to current production v16.5.12. No business assertions were weakened.
+- Implementation: inventory forms now use a consistent title/body/footer modal shell, independently scrolling content, required-reason validation that keeps entered data and the modal open, touch-first package selection cards and steppers, and compact exception actions. Inventory overflow separators and same-button toggle behavior are retained. Inventory accounting and business rules are unchanged.
+- Git candidate `.35` is the immediate rollback baseline. DEV publication and live smoke verification are not yet recorded complete. Stable, Printer Bridge, Hybrid Lab and other projects have not been changed. INT-01 Local Authentication integration remains open; no auth changes are included. Non-inventory physical acceptance deferred from `.27` and Stable production physical smoke remain open.
+- Next: complete the authorized DEV publication, verify source/app/SW/manifest, offline reload and DEV/Stable storage isolation, then provide the focused physical retest checklist. No owner action is required before publication under standing authorization.
+
 ## DEV .35 — published and live verification passed — 2026-12-18
 
 - Published DEV `.34` (`19b0753d7de02f908964e08ad51f8c60b857eea6`) remains the rollback target; Stable v16.5.11 is unchanged. `.35` application implementation is frozen at `2b03a29c1e90e1016e4bf80b31f3209132c26915` (`v16.5.12-dev.2.2.35`). Verification checkpoint `ce8f427f6134e2764b83d9c321c6ca5e1feaad6f` contains only two regression-test updates; application and service-worker files are byte-identical to `2b03a29`.

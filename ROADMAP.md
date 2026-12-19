@@ -1,5 +1,11 @@
 # LND Roadmap
 
+## DEV .36 — targeted inventory UX refinement
+
+Owner-approved scope is a visual/interaction refinement of inventory dialogs and package selection, based on published DEV `.35` and accepted application tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`. Implementation and automated acceptance are complete on immutable candidate `29f02fd`: inventory engine 40/40 and Playwright 170/170. DEV publication and physical acceptance remain pending. Inventory accounting, permission boundaries, exception handling and order/payment behavior are unchanged. See `DEVELOPMENT_STATUS.md`, `ACCEPTANCE.md` and `OWNER_DEVICE_ACCEPTANCE.md` for evidence and retest scope.
+
+Preserve `.35` as the DEV rollback target and Stable v16.5.12 as production. The .36 correction does not include Local Authentication changes; INT-01 integration remains open until the inventory baseline is physically accepted and finalized. Stable production physical smoke and non-inventory physical checks deferred from `.27` remain separately open. Automation does not establish physical acceptance.
+
 ## DEV .34 — inventory refinement — published; awaiting physical acceptance
 
 The owner-approved .34 scope replaces shared product-level opened stock with package-attributed FIFO lots, an idempotent v1→v2 migration, preferred packaging policies and two Packaged views (By Packaging default; By Product expandable). Engine tests pass 37/37 and the full retained Playwright suite passes 156/156 on immutable commit `19b0753d7de02f908964e08ad51f8c60b857eea6`. The initial 155/156 run was a missing Stable fixture path, corrected without changing assertions. Published release commit `c2038feadb7dea0d65c845c5aba301dc5518af8f`; Pages build `1477225882` built. Live app/cache, manifest, assets, worker control, offline reload and DEV/Stable storage isolation verified. Await .34 physical acceptance; preserve .33 as rollback. Stable .11 unchanged. Do not close outstanding .33 or non-inventory .27 physical checks.
