@@ -623,7 +623,7 @@ test('Printer Bridge UI calls only the synthetic status, test-job and drawer end
   expect(calls.filter(call => call.path === '/status').length).toBeGreaterThan(0);
 });
 
-test('synthetic Stable v16.5.10 data survives candidate upgrade, reload, browser restart, worker replacement, and code rollback', async ({ page, browser }) => {
+test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser restart, worker replacement, and code rollback', async ({ page, browser }) => {
   await page.goto('/upgrade/');
   await page.waitForFunction(key => !!localStorage.getItem(key), storageKey);
   await page.evaluate(async () => {
@@ -685,7 +685,7 @@ test('synthetic Stable v16.5.10 data survives candidate upgrade, reload, browser
   });
   expect(await readSyntheticProof(page)).toMatchObject({ id: 'synthetic-upgrade-proof', txnId: 99001, type: 'image/png' });
   const stableCaches = await page.evaluate(() => caches.keys());
-  expect(stableCaches).toContain('lnd-demo-v16.5.10');
+  expect(stableCaches).toContain('lnd-demo-v16.5.12');
 
   await page.request.post('/__test__/upgrade-candidate');
   await page.evaluate(async () => {
@@ -707,7 +707,7 @@ test('synthetic Stable v16.5.10 data survives candidate upgrade, reload, browser
   const candidateCaches = await page.evaluate(() => caches.keys());
   const candidateCache = candidateCaches.find(name => name.startsWith('lnd-demo-dev-'));
   expect(candidateCache).toBeTruthy();
-  expect(candidateCaches).toContain('lnd-demo-v16.5.10');
+  expect(candidateCaches).toContain('lnd-demo-v16.5.12');
   await page.reload();
   const upgraded = await state(page);
   expect(upgraded.transactions[0]).toMatchObject({ id: 99001, customer: 'Synthetic Upgrade Customer' });

@@ -203,20 +203,23 @@ test('package-selection, preferred-unavailable, stock-alert and reconciliation v
   await page.screenshot({path:path.join(evidence,'by-packaging-preferred-and-opened-1097x634.png')});
 
   await page.evaluate(()=>window.applyInventoryDeduction({id:'VISUAL-INITIAL-OPEN',inventoryPlan:[{productId:'visual-initial',quantity:100,unit:'mL'}]},'stage_start'));
-  const initial=page.locator('#genericModal');await expect(initial).toContainText('Choose an initial preference');await expect(page.locator('[data-remember-package="visual-initial"]')).toBeChecked();
+  const initial=page.locator('#genericModal');await expect(initial).toContainText('Which package are you opening?');await expect(page.locator('[data-package-remember="visual-initial"]')).toBeChecked();
   await page.screenshot({path:path.join(evidence,'initial-preferred-package-selection-1097x634.png')});
-  await page.locator('[data-open-select="visual-initial"][data-package="visual-initial:p500"]').fill('0');await page.locator('[data-open-select="visual-initial"][data-package="visual-initial:p1000"]').fill('1');
-  await page.locator('#irSelectOpenConfirm').click();await expect(initial).toBeHidden();
+  await page.locator('[data-package-pick="visual-initial"][data-package-id="visual-initial:p1000"]').click();
+  await page.locator('#irPackagePlanConfirm').click();await expect(initial).toBeHidden();
   expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().snapshot().products.find(p=>p.id==='visual-initial').preferredPackageId)).toBe('visual-initial:p1000');
   await page.evaluate(()=>window.applyInventoryDeduction({id:'VISUAL-PREFERRED-TEMPORARY-ALTERNATIVE',inventoryPlan:[{productId:'visual-initial',quantity:1000,unit:'mL'}]},'stage_start'));
-  const alternative=page.locator('#genericModal');await expect(alternative).toContainText('Preferred: 1 L bottle');await expect(alternative).toContainText('Preferred stock: 0 unopened');
-  await page.screenshot({path:path.join(evidence,'preferred-alternative-review-1097x634.png')});await page.locator('#irSelectOpenConfirm').click();await expect(alternative).toBeHidden();
+  const alternative=page.locator('#genericModal');await expect(alternative).toContainText('Default packaging 1 L bottle is unavailable');await expect(alternative).toContainText('temporary alternative will not change the saved default');
+  await page.screenshot({path:path.join(evidence,'preferred-alternative-review-1097x634.png')});
+  await page.locator('[data-package-pick="visual-initial"][data-package-id="visual-initial:p500"]').click();
+  await expect(page.locator('#irPackagePlanConfirm')).toBeEnabled();
+  await page.locator('#irPackagePlanConfirm').click();await expect(alternative).toBeHidden();
   expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().snapshot().products.find(p=>p.id==='visual-initial').preferredPackageId)).toBe('visual-initial:p1000');
 
   await page.evaluate(()=>window.applyInventoryDeduction({id:'VISUAL-PREFERRED-UNAVAILABLE',inventoryPlan:[{productId:'visual-short',quantity:600,unit:'mL'}]},'stage_start'));
-  const unavailable=page.locator('#genericModal');await expect(unavailable).toContainText('Preferred: 1 L bottle');await expect(unavailable).toContainText('500 mL pouch · 2 available');
+  const unavailable=page.locator('#genericModal');await expect(unavailable).toContainText('Default packaging 1 L bottle is unavailable');await expect(unavailable).toContainText('500 mL pouch');await expect(unavailable).toContainText('2 unopened available');
   await page.screenshot({path:path.join(evidence,'preferred-packaging-unavailable-1097x634.png')});
-  await page.locator('#irSelectOpenCancel').click();expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().totalTicks('visual-short'))).toBe(setup.short);
+  await page.locator('#irPackagePlanCancel').click();expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().totalTicks('visual-short'))).toBe(setup.short);
 
   await page.locator('[data-ir-actions="visual-ariel"]').click();await page.locator('[data-ir-submenu="correct"]').click();await page.locator('[data-ir-menu="reconcile"]').click();
   await expect(page.locator('#genericModal')).toContainText('Total stock remains');
