@@ -1,3 +1,10 @@
+## DEV .16 — AUTH-UX-01 shake refinement — verified locally; publication next — 2026-12-20
+
+- Owner reports `.15` physical retest passed except no visible CSS shake. Other AUTH-UX-01 validation checks remain accepted; the defect is partially accepted and INT-01 remains open.
+- Investigation of deployed `.15`: CSS was present; invalid submission applied the class; class removal/reflow retriggered it on repeat. Installed Chrome with `prefers-reduced-motion: no-preference` emitted two start/end pairs and sampled transforms near ±5 CSS px at `.24s`. Emulated `reduce` produced `animation:none` as intended, with inline error text still visible. The tablet's actual Android/Chrome motion preference is not observable from this host; root cause on-device is not yet proven.
+- Candidate `c4b1e4a1eb76705f3e6dd01e31ef9f8c2e23e391` (`v16.5.13-dev.2.2.16`) changes only the shake to `.36s`, 5–6px and `will-change:transform`, plus release markers/tests. Focused Local Authentication + DEV branding regression: **20/20 PASS**, including real `animationstart`/`animationend`, sampled geometry, repeated invalid submission and reduced-motion suppression. Syntax/whitespace checks pass. `.15` full baseline remains 40/40 inventory-engine and 187/187 Playwright; no inventory tests were rerun for this targeted CSS change.
+- Published `.15` remains rollback at `ebbdcc746bfa14141650785ff8226bd5afbbfc3d` (app release `0b2d613d6ca22bd55c548c2a556ad4f709a3e8ba`). Stable v16.5.12 unchanged. Await `.16` deployment evidence then only the shake requires physical retest.
+
 ## DEV .15 — AUTH-UX-01 published and verified; physical retest pending — 2026-12-20
 
 - Immutable application/test candidate: `57113ae95d301d478b0af4293f98da49fb1601c2` on `integration/v16.5.13-local-auth`, version `v16.5.13-dev.2.2.15`. It contains the accepted AUTH-UX-01 correction plus aligned application and cache version markers; no financial, inventory, permission, or authentication-rule changes.

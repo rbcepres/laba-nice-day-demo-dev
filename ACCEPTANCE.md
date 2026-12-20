@@ -1,3 +1,9 @@
+## INT-01 AUTH-UX-01 — `.15` partial physical acceptance; shake correction in `.16`
+
+- Owner reports all inline validation checks passed except no visible shake on invalid submission. AUTH-UX-01 remains partially accepted; do not repeat accepted validation or inventory checks.
+- `.15` runtime investigation confirmed CSS inclusion and class application; normal-motion Chrome played and retriggered the animation. Emulated reduced motion suppressed it intentionally. Actual tablet motion preference is unverified.
+- `.16` candidate `c4b1e4a1eb76705f3e6dd01e31ef9f8c2e23e391` lengthens motion to `.36s` with 5–6px displacement. Runtime regression observes two animation start/end cycles and nonzero transform frames; reduced motion still suppresses motion while preserving inline text. Focused tests 20/20 pass. Physical retest is limited to visible shake and is pending.
+
 ## INT-01 AUTH-UX-01 — DEV .15 automated acceptance — physical retest pending
 
 - Candidate `57113ae95d301d478b0af4293f98da49fb1601c2` (`v16.5.13-dev.2.2.15`) passes inventory engine 40/40, full one-worker Playwright 187/187, and the focused auth/backup/service-worker/branding group 45/45. No previous assertions were weakened.

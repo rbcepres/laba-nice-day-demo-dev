@@ -1,3 +1,7 @@
+## INT-01 AUTH-UX-01 — `.16` shake-only refinement
+
+The `.15` physical retest passed except for an imperceptible shake. Runtime inspection confirmed the deployed CSS, invalid-submit class and repeat triggering; `.15` played in no-preference Chrome but lasted only 240ms. Reduced-motion correctly suppresses it. The Infinix tablet's actual preference is not known, so the physical cause remains unconfirmed. Candidate `.16` (`c4b1e4a1eb76705f3e6dd01e31ef9f8c2e23e391`) uses a 360ms, 5–6px shake and has 20/20 focused auth/branding tests, including playback frame and reduced-motion assertions. Publish to DEV after release safeguards; only shake physical retest remains. INT-01 stays open.
+
 ## INT-01 AUTH-UX-01 release status — DEV .15 candidate verified
 
 The inline validation correction is included in immutable candidate `57113ae95d301d478b0af4293f98da49fb1601c2` (`v16.5.13-dev.2.2.15`). Inventory engine 40/40 and complete one-worker Playwright 187/187 pass; focused auth/backup/worker/branding checks 45/45 pass. Release `0b2d613d6ca22bd55c548c2a556ad4f709a3e8ba` is live after successful Pages run `50568380696`; live hashes, worker control, offline reload and DEV/Stable isolation pass. The prior `.14` release `27bde5a` is the rollback target. Physical retest remains owner-pending; keep INT-01 open.

@@ -263,6 +263,26 @@ test('authentication feedback remains visible and accessible at tablet and phone
   expect(await page.locator('#authPin').evaluate(el=>getComputedStyle(el).animationDuration)).toBe('0s');
 });
 
+test('invalid PIN shake plays measurably and restarts on each submission',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await establishSyntheticOwner(page);
+  await page.locator('#sessionMenuBtn').click();await page.locator('#laLock').click();
+  await page.evaluate(()=>{const input=document.querySelector('#authPin');window.__authShakeProbe={starts:0,ends:0,x:[]};input.addEventListener('animationstart',e=>{if(e.animationName!=='lnd-auth-shake')return;window.__authShakeProbe.starts++;const began=performance.now();const sample=()=>{const transform=getComputedStyle(input).transform;if(transform!=='none')window.__authShakeProbe.x.push(new DOMMatrixReadOnly(transform).m41);if(performance.now()-began<410)requestAnimationFrame(sample)};requestAnimationFrame(sample)});input.addEventListener('animationend',e=>{if(e.animationName==='lnd-auth-shake')window.__authShakeProbe.ends++});});
+  await page.locator('#authPin').fill('000000');await page.locator('#authSignIn').click();await expect(page.locator('#authPinError')).toBeVisible();
+  await page.waitForFunction(()=>window.__authShakeProbe.ends===1);await page.locator('#authSignIn').click();await expect(page.locator('#authPinError')).toBeVisible();await page.waitForFunction(()=>window.__authShakeProbe.ends===2);
+  const playback=await page.evaluate(()=>({duration:getComputedStyle(document.querySelector('#authPin')).animationDuration,...window.__authShakeProbe}));
+  expect(playback.duration).toBe('0.36s');expect(playback.starts).toBe(2);expect(playback.x.some(value=>value<=-5)).toBe(true);expect(playback.x.some(value=>value>=5)).toBe(true);
+});
+
+test('reduced-motion preference suppresses the shake while retaining inline error text',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await establishSyntheticOwner(page);
+  await page.locator('#sessionMenuBtn').click();await page.locator('#laLock').click();
+  const starts=await page.evaluate(()=>{const input=document.querySelector('#authPin');window.__reducedShakeStarts=0;input.addEventListener('animationstart',()=>window.__reducedShakeStarts++);return window.matchMedia('(prefers-reduced-motion: reduce)').matches});
+  expect(starts).toBe(true);await page.locator('#authPin').fill('000000');await page.locator('#authSignIn').click();await expect(page.locator('#authPinError')).toContainText('Incorrect PIN');
+  const style=await page.locator('#authPin').evaluate(el=>({name:getComputedStyle(el).animationName,duration:getComputedStyle(el).animationDuration}));expect(style).toEqual({name:'none',duration:'0s'});
+  await page.waitForTimeout(420);expect(await page.evaluate(()=>window.__reducedShakeStarts)).toBe(0);
+});
+
 test('duplicate sign-in submissions are ignored while PIN verification is pending',async({page})=>{
   await establishSyntheticOwner(page);
   await page.locator('#sessionMenuBtn').click();await page.locator('#laLock').click();

@@ -1,3 +1,9 @@
+## DEV .16 — AUTH-UX-01 shake refinement release gate
+
+- Immutable tested app candidate `c4b1e4a1eb76705f3e6dd01e31ef9f8c2e23e391`, version `v16.5.13-dev.2.2.16`; changes are a 360ms 5–6px auth shake, motion runtime regressions and version/cache markers.
+- Focused Local Authentication + DEV branding suite passes 20/20, including runtime playback and reduced-motion behavior. Prior `.15` retained full evidence remains 40/40 engine and 187/187 Playwright; inventory tests were not repeated for this CSS-only correction. Syntax and whitespace checks pass.
+- Preserve `.15` (latest published `main` checkpoint `ebbdcc746bfa14141650785ff8226bd5afbbfc3d`, app release `0b2d613d6ca22bd55c548c2a556ad4f709a3e8ba`) as immediate rollback. Stable v16.5.12 unchanged. After publish, verify live app/cache/assets, worker control, offline reload and DEV/Stable isolation. Physical retest covers only shake.
+
 ## DEV .15 — AUTH-UX-01 publication gate
 
 - Tested immutable candidate: `57113ae95d301d478b0af4293f98da49fb1601c2` (`v16.5.13-dev.2.2.15`), with AUTH-UX-01 inline validation and aligned version markers.

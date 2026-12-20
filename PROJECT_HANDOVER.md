@@ -1,3 +1,7 @@
+## Current handover — AUTH-UX-01 shake-only correction prepared for DEV .16 — 2026-12-20
+
+Owner reports `.15` physical acceptance passed except the PIN-field shake. The correction is limited to `.36s`/5–6px motion and runtime tests. Investigation confirms `.15` CSS/class/retrigger worked in installed Chrome with no preference; reduce-motion mode suppresses as intended. The tablet preference is not known, so do not claim a confirmed physical root cause. Candidate `c4b1e4a1eb76705f3e6dd01e31ef9f8c2e23e391` passed focused auth/branding **20/20** with animation-event and transform-frame assertions. The `.15` full regression (40 engine, 187 Playwright) remains accepted; inventory tests were not repeated. The next release is `.16`; `.15` at `ebbdcc746bfa14141650785ff8226bd5afbbfc3d` is rollback. After automated release checks, publish under standing authorization and verify live worker/offline/storage isolation. Physical retest is only the shake; INT-01 remains open.
+
 ## Current handover — AUTH-UX-01 DEV .15 published; physical retest pending — 2026-12-20
 
 The owner authorized DEV publication under standing authorization. Immutable candidate `57113ae95d301d478b0af4293f98da49fb1601c2` on `integration/v16.5.13-local-auth` is version `v16.5.13-dev.2.2.15`. It contains the inline-auth feedback correction from `db6389b` and version/cache consistency changes only. Exact candidate verification: inventory engine 40/40, Playwright 187/187 (single worker), focused auth/backup/service-worker/branding 45/45, syntax and whitespace clean.
