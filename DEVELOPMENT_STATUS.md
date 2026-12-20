@@ -514,3 +514,7 @@ The reconstruction replayed recorded LND session edits against published .17. El
 ## Reconstructed DEV .18 live verification
 
 DEV v16.5.13-dev.2.2.18 is live at https://rbcepres.github.io/laba-nice-day-demo-dev/. Pages build 1485306281 reported built for release 1bdfe9074921e9558de31b4e848a470e76be8034. SHA-256 matched the live worker, manifest, application and all precache assets to the release. A task-owned Chrome profile verified live service-worker control, scope, versioned cache, offline reload and isolation from a second synthetic origin. Owner physical acceptance remains pending. Rollback is DEV .17 at fccf939c2fea8120115dee630c4fc5e3b0d05ca4.
+
+## Development workflow policy checkpoint
+
+The Development Preservation Standard and Autonomous Browser Verification Standard now govern LND. Managed installed Chrome through scoped host execution is the preferred path. See DEVELOPMENT_VERIFICATION_RETROSPECTIVE.md for measured comparison and cross-project recommendations. Encrypted off-device preservation of the private LND session history and INT-02 reconstruction materials remains open and is tracked in PROJECT_HANDOVER.md. DEV .18 awaits consolidated physical acceptance. INT-02 remains paused.

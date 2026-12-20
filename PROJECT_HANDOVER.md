@@ -409,3 +409,9 @@ Work in `~/LND/worktrees/lnd-consumable-pricing-recovery` with a persistent Git 
 ## Reconstructed DEV .18 live verification
 
 DEV v16.5.13-dev.2.2.18 is live at https://rbcepres.github.io/laba-nice-day-demo-dev/. Pages build 1485306281 reported built for release 1bdfe9074921e9558de31b4e848a470e76be8034. SHA-256 matched the live worker, manifest, application and all precache assets to the release. A task-owned Chrome profile verified live service-worker control, scope, versioned cache, offline reload and isolation from a second synthetic origin. Owner physical acceptance remains pending. Rollback is DEV .17 at fccf939c2fea8120115dee630c4fc5e3b0d05ca4.
+
+## Development preservation and autonomous browser verification
+
+The persistent project standards are in AGENTS.md. Use managed Chrome explicitly with `bash scripts/run-host-playwright.sh gated managed` and scoped host execution when needed. The measured reconstruction timeline and reusable recommendations are in DEVELOPMENT_VERIFICATION_RETROSPECTIVE.md.
+
+**Open recovery action — encrypted off-device preservation.** Preserve the complete available INT-02 reconstruction materials, private LND session history and index, and their integrity manifest in an owner-approved encrypted location independent of this Mac. The two access-restricted local copies are on the same device. Keep the material outside Git and public artifacts. Verify archive integrity and perform a sample read or restore independently of the Mac before closing this action. Keep INT-02 paused and excluded. DEV .18 awaits consolidated physical acceptance.
