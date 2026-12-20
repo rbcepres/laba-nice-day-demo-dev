@@ -662,6 +662,22 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
     });
     db.close();
   });
+  await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('lndMerchantGcashQrV1', 1);
+      request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains('images')) request.result.createObjectStore('images', { keyPath: 'id' }); };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const bytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/fWQAAAAASUVORK5CYII='), c => c.charCodeAt(0));
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('images', 'readwrite');
+      tx.objectStore('images').put({ id: 'merchant-gcash-qr', blob: new Blob([bytes], { type: 'image/png' }), updatedAt: Date.now() });
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  });
   await page.reload();
   await page.waitForFunction(key => !!JSON.parse(localStorage.getItem(key))?.transactions?.length, storageKey);
   const before = await state(page);
@@ -681,7 +697,25 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
     db.close();
     return record ? { id: record.id, txnId: record.txnId, type: record.blob.type, size: record.blob.size } : null;
   });
+  const readSyntheticMerchantQr = target => target.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('lndMerchantGcashQrV1', 1);
+      request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains('images')) request.result.createObjectStore('images', { keyPath: 'id' }); };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const record = await new Promise((resolve, reject) => {
+      const tx = db.transaction('images', 'readonly'), request = tx.objectStore('images').get('merchant-gcash-qr');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return record ? { id: record.id, type: record.blob.type, size: record.blob.size } : null;
+  });
   expect(await readSyntheticProof(page)).toMatchObject({ id: 'synthetic-upgrade-proof', txnId: 99001, type: 'image/png' });
+  const merchantBefore = await readSyntheticMerchantQr(page);
+  expect(merchantBefore).toMatchObject({ id: 'merchant-gcash-qr', type: 'image/png' });
+  expect(merchantBefore.size).toBeGreaterThan(0);
   const stableCaches = await page.evaluate(() => caches.keys());
   expect(stableCaches).toContain('lnd-demo-v16.5.12');
 
@@ -718,6 +752,7 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
   expect(upgraded.uiSettings).toMatchObject({ operationsTracking: false, customerIdentification: 'required', newOrderLayout: 'classic' });
   expect(upgraded.printSettings).toMatchObject({ transport: 'bridge', paperWidthMm: 80, receiptShopName: 'Synthetic Upgrade Shop' });
   expect(await readSyntheticProof(page)).toMatchObject({ id: 'synthetic-upgrade-proof', type: 'image/png' });
+  expect(await readSyntheticMerchantQr(page)).toEqual(merchantBefore);
 
   const restartState = await page.context().storageState();
   const restartedContext = await browser.newContext({ storageState: restartState });
@@ -745,4 +780,5 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
   expect(rolledBack.inventory.products).toContainEqual(expect.objectContaining({ id: 'synthetic-upgrade-stock' }));
   expect(rolledBack.printSettings).toMatchObject({ transport: 'bridge', paperWidthMm: 80, receiptShopName: 'Synthetic Upgrade Shop' });
   expect(await readSyntheticProof(page)).toMatchObject({ id: 'synthetic-upgrade-proof', type: 'image/png' });
+  expect(await readSyntheticMerchantQr(page)).toEqual(merchantBefore);
 });
