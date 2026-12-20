@@ -450,7 +450,7 @@
     window.audit?.('INVENTORY_RESET_BACKUP_EXPORTED','inventory','inventory',`Full application backup exported before inventory reset · ${stamp}`);
     if(typeof window.lndCredentialFreeState!=='function')throw Error('Credential-safe backup export is unavailable');
     if(typeof save==='function')save();else localStorage.setItem('lndPublicDemo',JSON.stringify(state));
-    const payload={app:'Laba Nice Day Demo',appVersion:'16.5.13-dev.2.2.16',schemaVersion:state.schemaVersion||1,exportedAt:stamp,data:window.lndCredentialFreeState(state)};
+    const payload={app:'Laba Nice Day Demo',appVersion:'16.5.13-dev.2.2.17',schemaVersion:state.schemaVersion||1,exportedAt:stamp,data:window.lndCredentialFreeState(state)};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;link.download=`laba-nice-day-pre-inventory-reset-${stamp.replace(/[:.]/g,'-')}.json`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
