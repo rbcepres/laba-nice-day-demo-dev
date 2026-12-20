@@ -8,6 +8,10 @@ The inline validation correction is included in immutable candidate `57113ae95d3
 
 # LND Roadmap
 
+## INT-01 AUTH-UX-01 shake-only retest — DEV .16 published
+
+DEV `.16` is live as `e3184a7e10076f3c72a735cbf3870236bff71e34` (Pages run `50571073670`, success). Tested candidate `c4b1e4a1eb76705f3e6dd01e31ef9f8c2e23e391` passed focused auth/branding 20/20; runtime playback/retrigger, live assets, worker, offline and origin isolation verified. `.15` remains rollback. Only physical shake retest remains; INT-01 is open. Stable is unchanged.
+
 ## INT-01 — v16.5.13 Local Authentication (approved; integration active)
 
 AUTH-01–AUTH-07 are approved for interim Classic local operational security. Implementation checkpoint: `7ed8f4db18fab945058f0eec4dfb976cbd05ce15` on `feature/v16.5.13-local-auth`, originally based at `bd24465dcfadb892af08fcc527b185b224b458a5`. Integration is in isolated checkout `/private/tmp/lnd-auth-integration-v16.5.13`, branch `integration/v16.5.13-local-auth`, based on owner-accepted .36 documentation checkpoint `35bb9cb36046e8dafb7de226ef90e9cedc644a10`.

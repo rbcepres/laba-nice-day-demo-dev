@@ -1,8 +1,10 @@
-## INT-01 AUTH-UX-01 — `.15` partial physical acceptance; shake correction in `.16`
+## INT-01 AUTH-UX-01 — `.16` published; shake-only physical retest pending — 2026-12-20
 
 - Owner reports all inline validation checks passed except no visible shake on invalid submission. AUTH-UX-01 remains partially accepted; do not repeat accepted validation or inventory checks.
 - `.15` runtime investigation confirmed CSS inclusion and class application; normal-motion Chrome played and retriggered the animation. Emulated reduced motion suppressed it intentionally. Actual tablet motion preference is unverified.
-- `.16` candidate `c4b1e4a1eb76705f3e6dd01e31ef9f8c2e23e391` lengthens motion to `.36s` with 5–6px displacement. Runtime regression observes two animation start/end cycles and nonzero transform frames; reduced motion still suppresses motion while preserving inline text. Focused tests 20/20 pass. Physical retest is limited to visible shake and is pending.
+- Immutable tested candidate `c4b1e4a1eb76705f3e6dd01e31ef9f8c2e23e391` (`v16.5.13-dev.2.2.16`) lengthens motion to `.36s` with 5–6px displacement. Runtime regression observes repeated animation start/end cycles and sampled transform frames; reduced motion suppresses motion while preserving inline text. Focused auth/branding tests **20/20 PASS**.
+- Published release `e3184a7e10076f3c72a735cbf3870236bff71e34`; Pages run `50571073670` succeeded. Live `.16` version/cache and SHA-256 of index, auth, inventory, version, worker and manifest match the tested app files. Installed-Chrome smoke verified service-worker control, offline reload, manifest, no page errors and DEV/Stable storage isolation.
+- `.15` remains immediate rollback (`ebbdcc746bfa14141650785ff8226bd5afbbfc3d`, application release `0b2d613d6ca22bd55c548c2a556ad4f709a3e8ba`). Stable v16.5.12 unchanged. Physical retest is limited to visible/retriggerable shake; INT-01 remains open.
 
 ## INT-01 AUTH-UX-01 — DEV .15 automated acceptance — physical retest pending
 

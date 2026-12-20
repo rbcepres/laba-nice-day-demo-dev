@@ -1,9 +1,9 @@
-## DEV .16 — AUTH-UX-01 shake refinement — verified locally; publication next — 2026-12-20
+## DEV .16 — AUTH-UX-01 shake refinement — published and live-verified; physical retest pending — 2026-12-20
 
 - Owner reports `.15` physical retest passed except no visible CSS shake. Other AUTH-UX-01 validation checks remain accepted; the defect is partially accepted and INT-01 remains open.
 - Investigation of deployed `.15`: CSS was present; invalid submission applied the class; class removal/reflow retriggered it on repeat. Installed Chrome with `prefers-reduced-motion: no-preference` emitted two start/end pairs and sampled transforms near ±5 CSS px at `.24s`. Emulated `reduce` produced `animation:none` as intended, with inline error text still visible. The tablet's actual Android/Chrome motion preference is not observable from this host; root cause on-device is not yet proven.
 - Candidate `c4b1e4a1eb76705f3e6dd01e31ef9f8c2e23e391` (`v16.5.13-dev.2.2.16`) changes only the shake to `.36s`, 5–6px and `will-change:transform`, plus release markers/tests. Focused Local Authentication + DEV branding regression: **20/20 PASS**, including real `animationstart`/`animationend`, sampled geometry, repeated invalid submission and reduced-motion suppression. Syntax/whitespace checks pass. `.15` full baseline remains 40/40 inventory-engine and 187/187 Playwright; no inventory tests were rerun for this targeted CSS change.
-- Published `.15` remains rollback at `ebbdcc746bfa14141650785ff8226bd5afbbfc3d` (app release `0b2d613d6ca22bd55c548c2a556ad4f709a3e8ba`). Stable v16.5.12 unchanged. Await `.16` deployment evidence then only the shake requires physical retest.
+- Release commit `e3184a7e10076f3c72a735cbf3870236bff71e34`; Pages run `50571073670` succeeded. Live app/cache `.16`; six app/worker/manifest hashes match the tested files. Installed Chrome confirmed worker control, offline reload, manifest and DEV/Stable storage isolation with no page errors. `.15` at `ebbdcc746bfa14141650785ff8226bd5afbbfc3d` remains immediate rollback; Stable v16.5.12 unchanged. Only shake requires physical retest; INT-01 remains open.
 
 ## DEV .15 — AUTH-UX-01 published and verified; physical retest pending — 2026-12-20
 

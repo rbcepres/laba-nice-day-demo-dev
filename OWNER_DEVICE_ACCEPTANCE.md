@@ -4,7 +4,7 @@
 
 Owner confirms all consolidated inventory acceptance Sections A–D passed without exceptions. .36 is the accepted inventory development baseline. Do not repeat those checks for INT-01 unless the authentication integration directly affects the same workflow. Non-inventory physical acceptance deferred from .27 and Stable production-upgrade physical smoke remain open.
 
-## AUTH-UX-01 — shake-only retest on DEV .16 — pending
+## AUTH-UX-01 — shake-only retest on published DEV .16 — pending
 
 The owner reports the `.15` inline validation feedback passed physically except that no CSS shake was visible. Do not repeat the accepted validation checks or inventory sections.
 
