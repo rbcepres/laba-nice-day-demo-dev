@@ -113,7 +113,7 @@
   const oldRequired=window.requiredMl;
   window.requiredMl=function(load,kind){
     const snapshot=load?.consumablePricing?.supplies?.find(item=>item.kind===kind);
-    const manual=window.explicitMlOverride?.(load,kind);
+    const manual=window.lndExplicitMlOverride(load,kind);
     return window.LNDConsumablePricingCore.resolveActualQuantity({manualOverride:manual,snapshotQuantity:snapshot?.actualQuantity,configuredQuantity:oldRequired?.(load,kind)||0});
   };
   const oldManage=window.manageServiceLoadSupplies;
