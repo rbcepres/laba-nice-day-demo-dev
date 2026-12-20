@@ -547,3 +547,7 @@ Current pricing checkout: `~/LND/worktrees/lnd-consumable-pricing-recovery`. Ear
 ## Reconstructed DEV .18 acceptance gates
 
 Fresh synthetic verification passed 46/46 Node, 7/7 focused and 198/198 full Playwright tests at application commit `97a022595c8ea72314138be01816f22cd3f6f095`. A supplemental test-only checkpoint `4e847751c98546fa99cd2d3297286732e561b21b` passed the restored GCash proof and merchant QR migration and rollback test. Managed Chrome and the persistent Stable fixture were used with one worker. The owner has accepted INT-01 and the .36 inventory UI. The combined override, pricing and release-relevant deferred physical checks remain pending. See the latest consolidated checklist in OWNER_DEVICE_ACCEPTANCE.md.
+
+## Reconstructed DEV .18 live verification
+
+DEV v16.5.13-dev.2.2.18 is live at https://rbcepres.github.io/laba-nice-day-demo-dev/. Pages build 1485306281 reported built for release 1bdfe9074921e9558de31b4e848a470e76be8034. SHA-256 matched the live worker, manifest, application and all precache assets to the release. A task-owned Chrome profile verified live service-worker control, scope, versioned cache, offline reload and isolation from a second synthetic origin. Owner physical acceptance remains pending. Rollback is DEV .17 at fccf939c2fea8120115dee630c4fc5e3b0d05ca4.

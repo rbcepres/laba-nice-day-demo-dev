@@ -510,3 +510,7 @@ Current pricing checkout: `~/LND/worktrees/lnd-consumable-pricing-recovery`. Ear
 ## Reconstructed DEV .18 release checkpoint
 
 The reconstruction replayed recorded LND session edits against published .17. Eleven intermediate source blobs matched recorded Git IDs. The original .18 tree and raw pre-restart browser artifacts remain unavailable. Project records supplement the recovered documentation using the owner's reported acceptance. Fresh verification at application commit `97a022595c8ea72314138be01816f22cd3f6f095` passed 46/46 Node checks, 7/7 focused browser checks and 198/198 full Playwright checks using one worker. The recovered merchant QR upgrade and rollback test passed separately at `4e847751c98546fa99cd2d3297286732e561b21b`. Its only difference from the full-run application commit is the supplemental test. Original INT-01 acceptance stands. INT-02 is paused and excluded.
+
+## Reconstructed DEV .18 live verification
+
+DEV v16.5.13-dev.2.2.18 is live at https://rbcepres.github.io/laba-nice-day-demo-dev/. Pages build 1485306281 reported built for release 1bdfe9074921e9558de31b4e848a470e76be8034. SHA-256 matched the live worker, manifest, application and all precache assets to the release. A task-owned Chrome profile verified live service-worker control, scope, versioned cache, offline reload and isolation from a second synthetic origin. Owner physical acceptance remains pending. Rollback is DEV .17 at fccf939c2fea8120115dee630c4fc5e3b0d05ca4.

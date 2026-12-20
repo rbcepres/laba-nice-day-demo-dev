@@ -405,3 +405,7 @@ Current pricing checkout: `~/LND/worktrees/lnd-consumable-pricing-recovery`. Ear
 ## Reconstructed DEV .18 handover
 
 Work in `~/LND/worktrees/lnd-consumable-pricing-recovery` with a persistent Git common directory in `lnd-dev-recovery`. Use the verified remote feature and local bundle checkpoints before moving or pausing work. Original session data and synthetic browser evidence are restricted to the local recovery archive and vault. The canonical accepted INT-01 release is in DEV ancestry. INT-02 remains paused with its evidence and cleanup items preserved. DEV .17 release `fccf939c2fea8120115dee630c4fc5e3b0d05ca4` is the application rollback point. Do not process pending priced .18 loads with older code, which cannot apply their new per-load snapshots. Application rollback never reverses data. Stable promotion requires separate approval, maintenance coordination and verified off-device JSON backup under the owner-approved release-specific media exception.
+
+## Reconstructed DEV .18 live verification
+
+DEV v16.5.13-dev.2.2.18 is live at https://rbcepres.github.io/laba-nice-day-demo-dev/. Pages build 1485306281 reported built for release 1bdfe9074921e9558de31b4e848a470e76be8034. SHA-256 matched the live worker, manifest, application and all precache assets to the release. A task-owned Chrome profile verified live service-worker control, scope, versioned cache, offline reload and isolation from a second synthetic origin. Owner physical acceptance remains pending. Rollback is DEV .17 at fccf939c2fea8120115dee630c4fc5e3b0d05ca4.

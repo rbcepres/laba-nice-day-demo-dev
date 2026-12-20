@@ -131,3 +131,7 @@ Current pricing checkout: `~/LND/worktrees/lnd-consumable-pricing-recovery`. Ear
 ## Reconstructed DEV .18 release readiness
 
 The application tree matches the immutable full-run candidate. Fresh pricing, inventory and browser suites passed, including customized catalog values, legacy charges, stock exceptions, accepted authentication, checkout/receipt/CSV consistency and offline reload. The supplemental merchant QR test validates same-origin media retention through upgrade and code rollback. Physical acceptance is pending. The accepted release-specific JSON backup limitation does not remove the off-device business backup requirement for eventual Stable promotion.
+
+## Reconstructed DEV .18 live verification
+
+DEV v16.5.13-dev.2.2.18 is live at https://rbcepres.github.io/laba-nice-day-demo-dev/. Pages build 1485306281 reported built for release 1bdfe9074921e9558de31b4e848a470e76be8034. SHA-256 matched the live worker, manifest, application and all precache assets to the release. A task-owned Chrome profile verified live service-worker control, scope, versioned cache, offline reload and isolation from a second synthetic origin. Owner physical acceptance remains pending. Rollback is DEV .17 at fccf939c2fea8120115dee630c4fc5e3b0d05ca4.
