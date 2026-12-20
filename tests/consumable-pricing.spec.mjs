@@ -72,7 +72,7 @@ test('per-load consumable pricing snapshots drive the exact inventory plan and p
   expect(result.onePremiumFull).toBe(235);
   expect(result.onePremiumFullCharges).toHaveLength(2);
   expect(chargeComponents(result.onePremiumFullCharges)).toEqual([['premium_surcharge',30],['supply_source_adjustment',-5]]);
-  expect(result.noShopNoExtra).toMatchObject({price:190,lines:[{source:'customer',actual:70,paid:0,complimentary:0},{source:'customer',actual:80,paid:0,complimentary:0}],charges:[],detPlan:[]});
+  expect(result.noShopNoExtra).toMatchObject({price:190,lines:[{source:'customer',actual:70,paid:0,complimentary:0},{source:'customer',actual:80,paid:0,complimentary:0}],charges:[{component:'supply_source_adjustment',amount:-20,loadIndex:0}],detPlan:[]});
   expect(result.twoLoadsPrice).toBe(480);
   expect(result.twoLoads).toEqual([[70,80],[70,80]]);
 });
