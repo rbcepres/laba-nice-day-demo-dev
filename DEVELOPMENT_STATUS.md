@@ -1,3 +1,10 @@
+## DEV .15 — AUTH-UX-01 candidate verified; publication in progress — 2026-12-20
+
+- Immutable application/test candidate: `57113ae` on `integration/v16.5.13-local-auth`, version `v16.5.13-dev.2.2.15`. It contains the accepted AUTH-UX-01 correction plus aligned application and cache version markers; no financial, inventory, permission, or authentication-rule changes.
+- Verification on this exact candidate: inventory engine **40/40 PASS**; complete retained Playwright **187/187 PASS**, one worker, installed Chrome/CDP fixture on port 4174, synthetic state and `LND_STABLE_ROOT` configured. Focused auth/backup/service-worker/branding group **45/45 PASS**. `node --check` and `git diff --check` pass.
+- Previous DEV `.14` remains immediate rollback at published source commit `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`; Stable v16.5.12 is unchanged. Owner physical retest remains pending; INT-01 stays open.
+- Release commit and live Pages/service-worker/offline/storage verification will be recorded after publication.
+
 # LND Development Status
 
 ## DEV .36 — owner accepted; inventory baseline finalized — 2026-12-19
@@ -6,6 +13,13 @@
 - Stable remains v16.5.12, release `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c`; no Stable changes are in this integration.
 
 ## INT-01 — v16.5.13 Local Authentication integration — candidate verified; physical acceptance pending
+### AUTH-UX-01 — inline authentication validation correction — local verification complete; physical retest pending
+
+- Owner-reported physical defect: an incorrect PIN entered before PIN reset produced no useful visible feedback after confirmation. Record this as an INT-01 acceptance defect; it does not close INT-01.
+- The isolated integration worktree now provides field-adjacent, accessible inline errors, red invalid borders, a brief horizontal shake (disabled under prefers-reduced-motion), input-correction clearing and duplicate-submit guards across sign-in/unlock/account switching, PIN setup/confirmation, recovery-code verification, privileged PIN approval, PIN reset, and user name forms. Existing verification, lockout, approval, audit and permission rules remain unchanged.
+- Verification: focused authentication file 16/16 PASS and complete Playwright suite 187/187 PASS, one worker on port 4174 with LND_STABLE_ROOT configured. node --check local-auth.js and git diff --check passed. Tablet (1097×634) and phone (390×844) states were captured and visually inspected in artifacts/auth-ux-01/. These are browser checks, not physical acceptance.
+- AUTH-UX-01 is corrected in the isolated checkout but still requires owner retest on the next authorized DEV candidate. INT-01 remains open; no Stable promotion occurred.
+
 
 - Approved AUTH-01–AUTH-07 implementation checkpoint `7ed8f4db18fab945058f0eec4dfb976cbd05ce15` on `feature/v16.5.13-local-auth`, original worktree `/private/tmp/lnd-local-auth`, base `bd24465dcfadb892af08fcc527b185b224b458a5`. Prior isolated regression was 176/176.
 - Integration branch `integration/v16.5.13-local-auth`, isolated checkout `/private/tmp/lnd-auth-integration-v16.5.13`, starts from accepted `.36` docs checkpoint `35bb9cb36046e8dafb7de226ef90e9cedc644a10`. Shared DEV and Stable checkouts remain untouched during reconciliation.

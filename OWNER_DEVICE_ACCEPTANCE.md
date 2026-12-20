@@ -4,6 +4,17 @@
 
 Owner confirms all consolidated inventory acceptance Sections A–D passed without exceptions. .36 is the accepted inventory development baseline. Do not repeat those checks for INT-01 unless the authentication integration directly affects the same workflow. Non-inventory physical acceptance deferred from .27 and Stable production-upgrade physical smoke remain open.
 
+## AUTH-UX-01 — incorrect-PIN feedback retest — pending
+
+Owner physical review found no visible feedback after a wrong PIN was submitted before PIN reset. The isolated correction has browser regression and visual evidence only; do not mark this physical item passed until retested on DEV v16.5.13-dev.2.2.15 after deployment verification.
+
+1. With the test owner/manager account, open user PIN reset and submit an incorrect approver PIN. Confirm the dialog stays available, a specific red text error appears directly below the PIN field, the field border is red, and the keyboard does not hide the message.
+2. Correct the PIN. Confirm the error clears and the protected reset continues only after successful approval. Do not change or reset a real account during this check.
+3. On the same candidate, check one invalid new-PIN/confirmation or missing reset-reason case and one incorrect account-switch or recovery-code attempt. Feedback must be adjacent to the invalid field; entered values remain; no action succeeds on invalid input.
+4. Confirm repeated rapid taps do not increment failed-PIN counters more than once for one verification attempt. Preserve all records and existing lockout behavior.
+
+Unmentioned .14 authentication checklist items remain subject to the owner's exception-based reporting. INT-01 remains open pending physical results and canonical integration verification.
+
 ## v16.5.13 integrated Local Authentication — focused physical acceptance (after DEV publication)
 
 Use the existing Infinix XPAD 30 DEV PWA. Verify the published candidate version before testing. Preserve local data; do not uninstall or clear browser storage. Use owner-authorized test accounts/PINs and synthetic business records.

@@ -1,3 +1,10 @@
+## DEV .15 — AUTH-UX-01 publication gate
+
+- Tested immutable candidate: `57113ae` (`v16.5.13-dev.2.2.15`), with AUTH-UX-01 inline validation and aligned version markers.
+- Required tests pass: inventory engine 40/40; full Playwright 187/187 with one worker; focused auth/backup/service-worker/branding checks 45/45. Syntax and whitespace checks pass.
+- Release will fast-forward from published `.14` at `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`. Preserve `.14` as rollback. Stable v16.5.12 remains untouched. Physical authentication acceptance remains open and is not a publication gate for DEV.
+- Record Pages run, live SHA-256, manifest, worker update/control, offline reload, and origin isolation after deployment.
+
 ## v16.5.13 integrated DEV candidate — published and live-verified; physical acceptance pending
 
 - Base: accepted DEV .36 app candidate 29f02fd528ef115c60b4e0373c14ba2005963d08, published .36 release 94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6; owner physical acceptance Sections A–D passed. Immediate rollback target is published DEV .36. Stable remains v16.5.12 (141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c).

@@ -2,7 +2,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 
-const evidence='artifacts/tablet-ux/v16.5.13-dev.2.2.14/visual';
+const evidence='artifacts/tablet-ux/v16.5.13-dev.2.2.15/visual';
 
 const key = 'lndPublicDemo';
 
@@ -191,7 +191,7 @@ test('inventory exception records survive supported JSON backup and restore',asy
   const created=await page.evaluate(()=>{const e=window.lndInventoryEngineV2.engine(),p=e.snapshot().products.find(item=>item.id==='det-default'),snapshot=e.snapshot(),zero=e.adjust({operationId:'inv35-backup-zero-stock',actor:'Owner',reason:'Synthetic backup exception fixture'},p.id,{looseQuantity:0,packageCounts:Object.fromEntries(snapshot.packageDefinitions.filter(definition=>definition.productId===p.id).map(definition=>[definition.id,0])),openedTicksByPackage:{}});if(!zero.ok)return{ok:false,error:zero.message||zero.code};const r=e.consume({operationId:'inv35-backup-exception',actor:'Owner',related:{transactionId:99035,stage:'confirm_order'}},[{productId:p.id,quantity:5000,unit:p.baseUnit}],null,{physicalStockConfirmed:true});return{ok:r.ok,exception:r.exceptions?.[0],error:r.message||r.code};});
   expect(created.ok,created.error).toBeTruthy();expect(created.exception).toBeTruthy();await page.locator('#nav [data-screen="dashboard"]').click();
   const started=page.waitForEvent('download');await authorizeSensitiveAction(page,'#exportBackup');const download=await started;const payload=JSON.parse(await readFile(await download.path(),'utf8'));
-  expect(payload.appVersion).toBe('16.5.13-dev.2.2.14');expect(payload.data.inventoryCore.exceptions).toContainEqual(created.exception);
+  expect(payload.appVersion).toBe('16.5.13-dev.2.2.15');expect(payload.data.inventoryCore.exceptions).toContainEqual(created.exception);
   await page.evaluate(()=>{state.inventoryCore.exceptions=[];save();});await page.reload();await owner(page);expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().snapshot().exceptions.length)).toBe(0);
   await page.locator('#nav [data-screen="dashboard"]').click();await authorizeSensitiveAction(page,'#restoreBackup');
   await page.locator('#restoreFile').setInputFiles({name:'synthetic-exception-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});

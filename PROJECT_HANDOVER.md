@@ -1,6 +1,12 @@
+## Current handover — AUTH-UX-01 DEV .15 candidate verified; deployment verification pending — 2026-12-20
+
+The owner authorized DEV publication under standing authorization. Immutable candidate `57113ae` on `integration/v16.5.13-local-auth` is version `v16.5.13-dev.2.2.15`. It contains the inline-auth feedback correction from `db6389b` and version/cache consistency changes only. Exact candidate verification: inventory engine 40/40, Playwright 187/187 (single worker), focused auth/backup/service-worker/branding 45/45, syntax and whitespace clean.
+
+Previous published DEV `.14` at `27bde5aede5f3f6d1a3cd52d9270ade45e363de8` is the rollback target. Stable v16.5.12 is unchanged. Await release/Pages verification evidence; then owner performs the focused AUTH-UX-01 physical retest. Preserve accepted .36 inventory Sections A–D. INT-01 stays open through physical acceptance and integration verification.
+
 # LND Project Handover
 
-## Current handover — DEV .14 published; focused physical acceptance next — 2026-12-19
+## Current handover — AUTH-UX-01 correction locally verified; physical retest pending — 2026-12-20
 
 The owner accepted DEV .36 inventory physical acceptance Sections A–D without exceptions. Accepted inventory baseline: app candidate `29f02fd528ef115c60b4e0373c14ba2005963d08`, published release `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`, docs checkpoint `35bb9cb36046e8dafb7de226ef90e9cedc644a10`; 40/40 inventory-engine and 170/170 Playwright evidence retained. `.36` is the inventory rollback baseline. Stable v16.5.12 remains at `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c` and is unchanged. Stable production physical smoke and non-inventory physical checks deferred from .27 remain open.
 
@@ -8,7 +14,7 @@ INT-01 candidate `f95343538d5139d4494fe6a8c8b73d265bec96d9` (`v16.5.13-dev.2.2.1
 
 The integration retains AUTH-01–AUTH-07 and .36 inventory modal, package-selection, shortage-exception, atomic deduction and audit behavior. Immutable tested application/test candidate `f95343538d5139d4494fe6a8c8b73d265bec96d9` passed inventory engine 40/40 and full Playwright 184/184 on one worker; final focused checks passed 4/4. Tablet authentication and approval dialogs were inspected at 1097×634. DEV `.14` is published from release commit `f4aecc4d56ea480fce66ada6946f1a30fc0e709c`; Pages reports `built`. Live app/cache, manifest and asset hashes, service-worker control, offline reload, and DEV/Stable storage isolation passed. `.36` release `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6` remains rollback. Stable v16.5.12 is unchanged.
 
-Owner physical authentication acceptance is pending. Use the seven focused steps in `OWNER_DEVICE_ACCEPTANCE.md`; do not repeat accepted .36 inventory Sections A–D. The integration is already on canonical DEV `main` through the published fast-forward release. After physical acceptance, verify the canonical ref/build and close INT-01. No Stable promotion or other project changes.
+Owner physical authentication acceptance is pending. AUTH-UX-01 was reported: incorrect PIN before reset lacked visible feedback. The isolated correction passed focused auth 16/16 and full Playwright 187/187; tablet/phone screenshots were inspected. Use the AUTH-UX-01 retest step in `OWNER_DEVICE_ACCEPTANCE.md`; do not repeat accepted .36 inventory Sections A–D. The integration is already on canonical DEV `main` through the published fast-forward release. After physical acceptance, verify the canonical ref/build and close INT-01. No Stable promotion or other project changes.
 
 
 ## Current handover — DEV .35 published; awaiting physical retest — 2026-12-18

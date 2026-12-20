@@ -1,3 +1,9 @@
+## INT-01 AUTH-UX-01 — DEV .15 automated acceptance — physical retest pending
+
+- Candidate `57113ae` (`v16.5.13-dev.2.2.15`) passes inventory engine 40/40, full one-worker Playwright 187/187, and the focused auth/backup/service-worker/branding group 45/45. No previous assertions were weakened.
+- The candidate preserves the inline error behavior and synchronizes page/header, JSON backup, package metadata and service-worker cache version to `.15`.
+- Physical acceptance remains pending. INT-01 is open. `.14` remains rollback; Stable is unchanged. Live release evidence will be added after Pages publication.
+
 # LND Acceptance Record
 
 ## DEV .36 — automated, live and owner physical acceptance passed — 2026-12-19
@@ -16,6 +22,14 @@
 - Published as release commit `f4aecc4d56ea480fce66ada6946f1a30fc0e709c`, documentation-only relative to immutable tested candidate `f95343538d5139d4494fe6a8c8b73d265bec96d9`. Pages reports `built`; live URL is `https://rbcepres.github.io/laba-nice-day-demo-dev/`. Application/cache report `.14` / `lnd-demo-dev-v16.5.13-dev.2.2.14`.
 - Live index, service worker, manifest and checked app assets match by SHA-256. Isolated Chrome confirmed the DEV manifest identity, worker control and cache, offline reload, origin isolation from Stable and no page errors. `.36` remains the immediate rollback. Stable v16.5.12 is unchanged.
 - Owner physical acceptance remains pending; the focused checklist is in `OWNER_DEVICE_ACCEPTANCE.md`. INT-01 remains open until physical acceptance and final verification of the canonical DEV `main` integration (already published via fast-forward).
+
+## INT-01 AUTH-UX-01 — reported physical defect and local correction — retest pending
+
+- Owner finding: incorrect PIN entry before PIN reset had no visible feedback after tapping the confirmation button. This is an acceptance defect on the integrated Local Authentication flow. Physical authentication acceptance remains ongoing; INT-01 is not closed.
+- Correction adds specific field-adjacent live errors, invalid-field border, brief shake with reduced-motion support, clear-on-correction, focus/scroll-to-error and busy guards against duplicate asynchronous submissions. Applied to sign-in, unlock/account switching, PIN setup and confirmation, recovery codes, privileged approval PIN, reset PIN/reason, and user-management names. Existing lockout counters and authentication/business policies are preserved.
+- Focused Local Authentication regression: 16/16 PASS. Complete retained Playwright suite: 187/187 PASS, one worker, synthetic state, isolated Chrome/CDP, port 4174, LND_STABLE_ROOT configured. Syntax and whitespace checks passed.
+- Tablet 1097×634 and phone 390×844 screenshots were visually inspected: artifacts/auth-ux-01/tablet-inline-pin-error.png and artifacts/auth-ux-01/phone-inline-pin-error.png. Browser evidence is not physical device acceptance.
+- Owner retest pending: on the next authorized DEV candidate, enter a wrong PIN in the reset approver dialog and verify adjacent specific error text, red border, and no dismissal; correct it and ensure feedback clears. Check one invalid setup/reset field and one recovery or account-switch attempt at the physical keyboard viewport. Preserve records; no reset or data clearing.
 
 ## DEV .35 — automated and live deployment verification passed — 2026-12-18
 

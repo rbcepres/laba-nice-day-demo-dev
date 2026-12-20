@@ -99,6 +99,7 @@ test('incorrect PIN attempts impose a temporary lockout', async ({ page }) => {
   await expect(page.locator('#authOverlay')).toBeVisible();
   for(let i=1;i<=5;i++){
     await page.locator('#authPin').fill('000000');await page.locator('#authSignIn').click();
+    if(i===1){await expect(page.locator('#authPinError')).toContainText('Incorrect PIN');await expect(page.locator('#authPin')).toHaveAttribute('aria-invalid','true');expect(await page.locator('#authPin').evaluate(el=>getComputedStyle(el).borderTopColor)).toBe('rgb(198, 40, 40)');await page.locator('#authPin').fill('7654321');await expect(page.locator('#authPinError')).toBeHidden();await page.locator('#authPin').fill('000000');}
     await expect.poll(async()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo'));return s.users.find(x=>x.role==='owner').authFailures+s.users.find(x=>x.role==='owner').authLockLevel*5;})).toBe(i);
     await expect(page.locator('#authOverlay')).toBeVisible();
   }
@@ -118,6 +119,7 @@ test('owner recovery rotates the code, replaces the PIN, and preserves records',
   const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('lndPublicDemo')).customers.length);
   await page.locator('#sessionMenuBtn').click();await page.locator('#laLock').click();
   await page.locator('#authRecoveryStart').click();
+  await page.locator('#authRecoveryInput').fill('wrong recovery code');await page.locator('#authRecoveryVerify').click();await expect(page.locator('#authRecoveryInputError')).toContainText('not valid');await expect(page.locator('#authRecoveryInput')).toHaveAttribute('aria-invalid','true');
   await page.locator('#authRecoveryInput').fill(recovery);await page.locator('#authRecoveryVerify').click();
   await page.locator('#authNewPin').fill('246810');await page.locator('#authNewPinConfirm').fill('246810');await page.locator('#authSetupSave').click();
   await expect(page.locator('#authRecoverySave')).toBeVisible();
@@ -150,8 +152,10 @@ test('manager can administer attendant credentials but cannot reset owner creden
   await page.locator('[data-settings-tab="access"]').click();
   const row=page.locator('[data-user-row="attendant-1"]');
   await row.locator('[data-user-reset]').click();
+  await page.locator('#laResetPin').fill('123');await page.locator('#laResetSave').click();await expect(page.locator('#genericModal')).toBeVisible();await expect(page.locator('#laResetPinError')).toContainText('6 to 12 digits');await expect(page.locator('#laResetPin')).toHaveAttribute('aria-invalid','true');
+  await page.locator('#laResetPin').fill('864209');await page.locator('#laResetSave').click();await expect(page.locator('#laResetReasonError')).toContainText('reason');await expect(page.locator('#laResetPin')).toHaveValue('864209');
   await page.locator('#laResetPin').fill('864209');await page.locator('#laResetReason').fill('Synthetic reset test');await page.locator('#laResetSave').click();
-  await expect(page.locator('#laApprover')).toBeVisible();await page.locator('#laApprover').selectOption('manager-1');await page.locator('#laPin').fill('135790');await page.locator('#laOK').click();
+  await expect(page.locator('#laApprover')).toBeVisible();await page.locator('#laApprover').selectOption('manager-1');await page.locator('#laPin').fill('000000');await page.locator('#laOK').click();await expect(page.locator('#laPinError')).toContainText('Incorrect PIN');await expect(page.locator('#laPin')).toHaveAttribute('aria-invalid','true');await page.locator('#laPin').fill('135790');await expect(page.locator('#laPinError')).toBeHidden();await page.locator('#laOK').click();
   await expect.poll(async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('lndPublicDemo')).audit.some(x=>x.action==='USER_PIN_RESET'))).toBe(true);
   const result=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo')),u=s.users.find(x=>x.id==='attendant-1'),a=s.audit.filter(x=>x.action==='USER_PIN_RESET').at(-1);return {u,a,hasManagerAccess:document.querySelector('#usersAccessSection').style.display==='grid'};});
   expect(result).toMatchObject({u:{mustChangePin:true,credential:{iterations:expect.any(Number)}},a:{actorId:'manager-1',approverId:'manager-1',reason:'Synthetic reset test'},hasManagerAccess:true});expect(result.u.credential.iterations).toBeGreaterThanOrEqual(600000);
@@ -186,6 +190,8 @@ test('first-owner setup requires a six-digit PIN and a saved offline recovery co
   await page.goto('/');await page.waitForFunction(()=>!!localStorage.getItem('lndPublicDemo'));
   await expect(page.locator('#authSetupPanel')).toBeVisible();
   expect(await page.locator('#authPin').isVisible()).toBe(false);
+  await page.locator('#authNewPin').fill('123');await page.locator('#authNewPinConfirm').fill('123');await page.locator('#authSetupSave').click();await expect(page.locator('#authNewPinError')).toContainText('6 to 12 digits');await expect(page.locator('#authNewPin')).toHaveAttribute('aria-invalid','true');
+  await page.locator('#authNewPin').fill('246810');await page.locator('#authNewPinConfirm').fill('135790');await page.locator('#authSetupSave').click();await expect(page.locator('#authNewPinConfirmError')).toContainText('do not match');
   await page.locator('#authNewPin').fill('246810');await page.locator('#authNewPinConfirm').fill('246810');await page.locator('#authSetupSave').click();
   await expect(page.locator('#authRecoverySave')).toBeVisible();
   const code=await page.locator('#authRecoveryCode').innerText();expect(code.length).toBeGreaterThan(12);
@@ -235,8 +241,48 @@ test('switching accounts requires the selected account PIN and changes the activ
   await page.reload();await page.locator('#sessionMenuBtn').click();await page.locator('#laSwitch').click();await expect(page.locator('#authOverlay')).toBeVisible();
   await page.locator('[data-auth-user="staff-test"]').click();await page.locator('#authPin').fill('000000');await page.locator('#authSignIn').click();
   await expect(page.locator('#authOverlay')).toBeVisible();expect(await page.evaluate(()=>window.currentUser())).toBeNull();
+  await expect(page.locator('#authPinError')).toContainText('Incorrect PIN');
   await page.locator('#authPin').fill('123456');await page.locator('#authSignIn').click();await expect(page.locator('#authOverlay')).toBeHidden();
   expect(await page.evaluate(()=>window.currentUser()?.id)).toBe('staff-test');expect(await page.evaluate(()=>window.hasPermission('backups.export'))).toBe(false);
+});
+
+test('authentication feedback remains visible and accessible at tablet and phone sizes',async({page})=>{
+  await establishSyntheticOwner(page);
+  await page.setViewportSize({width:1097,height:634});
+  await page.locator('#sessionMenuBtn').click();await page.locator('#laLock').click();
+  await page.locator('#authPin').fill('000000');await page.locator('#authSignIn').click();
+  await expect(page.locator('#authPinError')).toContainText('Incorrect PIN');
+  await expect(page.locator('#authPin')).toHaveAttribute('aria-describedby','authPinError');
+  expect(await page.locator('#authPinError').isVisible()).toBe(true);
+  await page.screenshot({path:'artifacts/auth-ux-01/tablet-inline-pin-error.png'});
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('#authPinError')).toBeVisible();
+  expect(await page.locator('#authOverlay').evaluate(el=>{const r=el.getBoundingClientRect();return r.width<=390&&r.left>=0&&r.right<=390})).toBe(true);
+  await page.screenshot({path:'artifacts/auth-ux-01/phone-inline-pin-error.png'});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  expect(await page.locator('#authPin').evaluate(el=>getComputedStyle(el).animationDuration)).toBe('0s');
+});
+
+test('duplicate sign-in submissions are ignored while PIN verification is pending',async({page})=>{
+  await establishSyntheticOwner(page);
+  await page.locator('#sessionMenuBtn').click();await page.locator('#laLock').click();
+  await page.locator('#authPin').fill('000000');
+  await page.evaluate(()=>Promise.all([window.signIn(),window.signIn()]));
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('lndPublicDemo')).users.find(u=>u.id==='owner').authFailures)).toBe(1);
+  await expect(page.locator('#authPinError')).toContainText('Incorrect PIN');
+});
+
+test('user-management forms show inline feedback for invalid names',async({page})=>{
+  await establishSyntheticOwner(page);
+  await page.evaluate(()=>{window.__addUserPromise=window.addUser()});
+  await expect(page.locator('#laName')).toBeVisible();await page.locator('#laAdd').click();
+  await expect(page.locator('#laNameError')).toContainText('Enter a name');await expect(page.locator('#genericModal')).toBeVisible();await page.locator('#laCancel').click();
+  await page.evaluate(async()=>{const s=JSON.parse(localStorage.getItem('lndPublicDemo'));s.users.push({id:'attendant-edit-test',name:'Synthetic attendant',role:'attendant',active:true,credential:await window.lndLocalAuthCrypto.makeVerifier('123456'),pinSetupRequired:false,mustChangePin:false,authFailures:0,authLockLevel:0,authLockedUntil:0});localStorage.setItem('lndPublicDemo',JSON.stringify(s));});
+  await page.reload();
+  await page.evaluate(()=>{window.__editUserPromise=window.editUser('attendant-edit-test')});
+  await expect(page.locator('#laApprover')).toBeVisible();await page.locator('#laPin').fill('7654321');await page.locator('#laOK').click();
+  await expect(page.locator('#laName')).toBeVisible();await page.locator('#laName').fill('');await page.locator('#laSave').click();
+  await expect(page.locator('#laNameError')).toContainText('Enter a name');await expect(page.locator('#genericModal')).toBeVisible();await page.locator('#laCancel').click();
 });
 
 test('attendant cannot bypass backup, restore, repair, CSV export or application reset handlers',async({page})=>{
