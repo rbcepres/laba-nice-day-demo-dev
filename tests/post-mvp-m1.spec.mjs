@@ -53,8 +53,8 @@ test('M1: landscape panels scroll independently, payment stays fixed, consumable
   expect(initial.expanded.right).toBeLessThanOrEqual(initial.panels[1].right);
 
   await page.locator('#modifyOrderSupplies').click();
-  await page.locator('#genericModal [data-os-det]').first().selectOption('customer');
-  await page.locator('#osSaveAll').click();
+  await page.locator('#genericModal [data-cp-source="detergent"]').first().selectOption('customer');
+  await page.locator('#cpSave').click();
   await expect(page.locator('#orderSupplySummary')).toContainText('All Loads:');
   await expect(page.locator('#orderSupplySummary')).toContainText('🧴 Customer');
   const configuredFabcon = await page.evaluate(() => window.supplyName(JSON.parse(localStorage.getItem('lndPublicDemo')).inventory.defaults.fabcon));

@@ -162,8 +162,8 @@ test('standard consumables stay automatic, customized loads are identified, and 
   await page.locator('#orderSupplyDetails > summary').click();
   await page.locator('#modifyOrderSupplies').click();
   await expect(page.locator('#genericModal')).toHaveClass(/show/);
-  await page.locator('#genericModal [data-os-det]').first().selectOption('customer');
-  await page.locator('#osSaveAll').click();
+  await page.locator('#genericModal [data-cp-source="detergent"]').first().selectOption('customer');
+  await page.locator('#cpSave').click();
   await expect(page.locator('#orderSupplyCustomized')).toBeVisible();
   await expect(page.locator('#orderSupplyCustomized')).toHaveText('Customized');
   await page.locator('#restoreOrderSuppliesStandard').click();

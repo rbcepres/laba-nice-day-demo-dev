@@ -121,7 +121,7 @@ test('multiple-product physical stock confirmation groups all shortages and canc
 
 test('inventory changes while shortage confirmation is open require renewed confirmation and deduct only current recorded stock',async({page})=>{
   await owner(page,1097,634);
-  await page.evaluate(()=>{const e=window.lndInventoryEngineV2.engine(),snapshot=e.snapshot(),p=snapshot.products.find(item=>item.id==='det-default');e.adjust({operationId:'inv35-revalidate-zero',actor:'Owner',reason:'Synthetic revalidation fixture'},p.id,{looseQuantity:0,packageCounts:Object.fromEntries(snapshot.packageDefinitions.filter(definition=>definition.productId===p.id).map(definition=>[definition.id,0])),openedTicksByPackage:{}});state.uiSettings.operationsTracking=false;save();});
+  await page.evaluate(()=>{const e=window.lndInventoryEngineV2.engine(),snapshot=e.snapshot(),p=snapshot.products.find(item=>item.id==='det-default');const configured=e.updateProduct({operationId:'inv35-revalidate-usage',actor:'Owner',reason:'Explicit 80 mL accounting fixture'},p.id,{consumption:{...p.consumption,usagePerLoad:80}});if(!configured.ok)throw new Error(configured.code);e.adjust({operationId:'inv35-revalidate-zero',actor:'Owner',reason:'Synthetic revalidation fixture'},p.id,{looseQuantity:0,packageCounts:Object.fromEntries(snapshot.packageDefinitions.filter(definition=>definition.productId===p.id).map(definition=>[definition.id,0])),openedTicksByPackage:{}});state.uiSettings.operationsTracking=false;save();});
   await page.locator('#nav [data-screen="pos"]').click();await page.locator('#services .svc').filter({hasText:'Standard Full Service'}).first().click();await page.locator('#customerIdentityDetails').evaluate(element=>element.open=true);await page.locator('#custName').fill('Synthetic shortage revalidation');await page.locator('#custPhone').fill('09170003506');if(await page.locator('#selectUnpaidPayment').isVisible())await page.locator('#selectUnpaidPayment').click();
   await page.locator('#checkout').click();await expect(page.locator('#genericModal')).toContainText('Recorded available: 0 mL');await page.locator('#irPhysicalStockConfirmed').check();await expect(page.locator('#irStockContinue')).toBeEnabled();
   await page.evaluate(()=>window.lndInventoryEngineV2.engine().replenish({operationId:'inv35-revalidate-restock',actor:'Owner',reason:'Synthetic stock changed while confirmation open'},'det-default',{looseQuantity:20}));
@@ -157,6 +157,9 @@ test('package-choice cancellation is mutation-free and confirmed multi-product s
     for(const id of ['det-default','fab-default']){
       const model=engine.snapshot(),definition=model.packageDefinitions.find(item=>item.productId===id&&item.active!==false);
       const counts=Object.fromEntries(model.packageDefinitions.filter(item=>item.productId===id).map(item=>[item.id,0]));
+      const product=model.products.find(item=>item.id===id);
+      const configured=engine.updateProduct({operationId:`inv35-package-usage-${id}`,actor:'Owner',reason:'Explicit 80 mL accounting fixture'},id,{consumption:{...product.consumption,usagePerLoad:80}});
+      if(!configured.ok)throw new Error(configured.code);
       engine.adjust({operationId:`inv35-package-zero-${id}`,actor:'Owner',reason:'Synthetic package-choice test'},id,{looseQuantity:0,packageCounts:counts,openedTicksByPackage:{}});
       engine.replenish({operationId:`inv35-package-seed-${id}`,actor:'Owner',reason:'Synthetic package-choice test'},id,{looseQuantity:0,packageCounts:{[definition.id]:1}});
       products[id]={packageId:definition.id,sizeTicks:definition.sizeTicks};

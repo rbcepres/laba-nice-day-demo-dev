@@ -21,8 +21,9 @@
   };
   const extraPer=p=>{const n=Number(p?.consumption?.extraServingQuantity??p?.extraServingQuantity);return Number.isFinite(n)&&n>0?n:(Number(p?.pricing?.surchargePerLoad)>0?20:40)};
   const linkedAddon=kind=>(appState()?.catalog||[]).find(item=>item.active!==false&&item.kind==='load_addon'&&item.inventoryCategory===kind);
+  const addonPrice=addon=>Number(addon?.price??0);
   let catalogChanged=false;
-  for(const [id,category] of [['det','detergent'],['fab','fabcon']]){const item=appState()?.catalog?.find(row=>row.id===id&&row.kind==='load_addon');if(item&&!item.inventoryCategory){item.inventoryCategory=category;catalogChanged=true;}}
+  for(const [id,category] of [['det','detergent'],['fab','fabcon']]){const item=appState()?.catalog?.find(row=>row.id===id&&row.kind==='load_addon');if(item&&!Object.prototype.hasOwnProperty.call(item,'inventoryCategory')){item.inventoryCategory=category;catalogChanged=true;}}
   if(catalogChanged){window.audit?.('SERVICE_UPDATED','service','det/fab','Linked existing detergent and fabcon load add-ons to their inventory categories');if(typeof save==='function')save();}
   const optionValue=(value,kind)=>value==='shop'?(defaultProduct(kind)||'none'):(value||'none');
   function lineFor(opt,kind){
@@ -31,10 +32,11 @@
     const isShop=!!p&&source!=='customer'&&source!=='none';
     const resolvedSource=source==='customer'?'customer':source==='none'?'none':p?'shop':'none';
     const initial=resolvedSource==='none'?0:initialQuantity(p,kind);
-    const count=isShop?Math.max(0,Math.floor(Number(opt?.[kind+'PaidServings'])||0)):0;
+    const addon=linkedAddon(kind);
+    const count=isShop&&addon?Math.max(0,Math.floor(Number(opt?.[kind+'PaidServings'])||0)):0;
     const extraServing=extraPer(p);
     const complimentary=isShop?Math.max(0,Number(opt?.[kind+'ComplimentaryMl'])||0):0;
-    const addon=linkedAddon(kind),paidServingPrice=Number(addon?.price)||15;
+    const paidServingPrice=addonPrice(addon);
     const calculated=window.LNDConsumablePricingCore.calculateLine({source:resolvedSource,productId:isShop?p.id:null,initialQuantity:initial,extraServingQuantity:extraServing,paidServingCount:count,complimentaryExtraQuantity:complimentary,pricePerServing:paidServingPrice,premiumSurchargePerLoad:isShop?Math.max(0,Number(p.pricing?.surchargePerLoad)||0):0});
     return {...calculated,kind,productName:isShop?p.name:null,unit:p?.unit||'mL',paidServingPrice};
   }
@@ -110,9 +112,8 @@
   };
   const oldRequired=window.requiredMl;
   window.requiredMl=function(load,kind){
-    const overrides=load?.consumptionOverride,key=kind+'Ml';
     const snapshot=load?.consumablePricing?.supplies?.find(item=>item.kind===kind);
-    const manual=overrides&&Object.prototype.hasOwnProperty.call(overrides,key)?overrides[key]:undefined;
+    const manual=window.explicitMlOverride?.(load,kind);
     return window.LNDConsumablePricingCore.resolveActualQuantity({manualOverride:manual,snapshotQuantity:snapshot?.actualQuantity,configuredQuantity:oldRequired?.(load,kind)||0});
   };
   const oldManage=window.manageServiceLoadSupplies;
@@ -123,12 +124,12 @@
     const field=(kind,label,items,i)=>{
       const opt=appOptions()[sid][i],value=optionValue(opt[kind],kind),p=configuredProduct(value,kind),addon=linkedAddon(kind),hasShop=!!p&&value!=='none'&&value!=='customer';
       const selector='<label>'+label+'<select data-cp-source="'+kind+'" data-cp-index="'+i+'"><option value="none" '+(value==='none'?'selected':'')+'>No consumable</option><option value="customer" '+(value==='customer'?'selected':'')+'>Customer-provided</option>'+items.map(item=>'<option value="'+esc(item.id)+'" '+(value===item.id?'selected':'')+'>'+esc(item.name)+(item.id===defaultProduct(kind)?' · Default':'')+'</option>').join('')+'</select></label>';
-      const initial=value==='none'?0:initialQuantity(p,kind),per=extraPer(p),count=hasShop?Math.max(0,Math.floor(Number(opt[kind+'PaidServings'])||0)):0,comp=hasShop?Math.max(0,Number(opt[kind+'ComplimentaryMl'])||0):0,disabled=hasShop?'':'disabled',serving=addon?'<div class="cp-serving"><label>Paid extra servings · '+esc(addon.name)+' · '+per+' mL / serving · ₱'+Number(addon.price||15)+'</label><div class="cp-stepper"><button type="button" '+disabled+' data-cp-step="-1" data-cp-kind="'+kind+'" data-cp-index="'+i+'">−</button><input type="number" '+disabled+' min="0" step="1" value="'+count+'" data-cp-paid="'+kind+'" data-cp-index="'+i+'"><button type="button" '+disabled+' data-cp-step="1" data-cp-kind="'+kind+'" data-cp-index="'+i+'">+</button></div></div><label>Complimentary extra (mL)<input type="number" '+disabled+' min="0" step="1" value="'+comp+'" data-cp-complimentary="'+kind+'" data-cp-index="'+i+'"></label>':'<small>No linked Load Add-on is configured for this category.</small>';
-      return '<section class="cp-consumable"><h4>'+label+'</h4>'+selector+'<div class="cp-preview" data-cp-preview="'+kind+'" data-cp-index="'+i+'">Initial '+initial+' mL · Total '+(initial+count*per+comp)+' mL · Additional charge ₱'+(count*(Number(addon?.price)||15))+'</div>'+serving+'</section>';
+      const initial=value==='none'?0:initialQuantity(p,kind),per=extraPer(p),count=hasShop&&addon?Math.max(0,Math.floor(Number(opt[kind+'PaidServings'])||0)):0,comp=hasShop?Math.max(0,Number(opt[kind+'ComplimentaryMl'])||0):0,disabled=hasShop?'':'disabled',serving=addon?'<div class="cp-serving"><label>Paid extra servings · '+esc(addon.name)+' · <span data-cp-serving-size="'+kind+'" data-cp-index="'+i+'">'+per+'</span> mL / serving · ₱'+addonPrice(addon)+'</label><div class="cp-stepper"><button type="button" '+disabled+' data-cp-step="-1" data-cp-kind="'+kind+'" data-cp-index="'+i+'">−</button><input type="number" '+disabled+' min="0" step="1" value="'+count+'" data-cp-paid="'+kind+'" data-cp-index="'+i+'"><button type="button" '+disabled+' data-cp-step="1" data-cp-kind="'+kind+'" data-cp-index="'+i+'">+</button></div></div>':'<small>No linked Load Add-on is configured for this category.</small>',complimentaryField='<label>Complimentary extra (mL)<input type="number" '+disabled+' min="0" step="1" value="'+comp+'" data-cp-complimentary="'+kind+'" data-cp-index="'+i+'"></label>';
+      return '<section class="cp-consumable"><h4>'+label+'</h4>'+selector+'<div class="cp-preview" data-cp-preview="'+kind+'" data-cp-index="'+i+'">Initial '+initial+' mL · Total '+(initial+count*per+comp)+' mL · Additional charge ₱'+(count*addonPrice(addon))+'</div>'+serving+complimentaryField+'</section>';
     };
     const rows=Array.from({length:q},(_,i)=>'<article class="cp-load"><h3>Load '+(i+1)+'</h3>'+ (needs.detergent?field('detergent','Detergent',types[0][2],i):'')+(needs.fabcon?field('fabcon','Fabcon',types[1][2],i):'')+'</article>').join('');
     const pending=window.openModal('<div class="instruction-kicker">PER-LOAD CONSUMABLES</div><h2>'+esc(svc.name)+' · '+q+' load'+(q===1?'':'s')+'</h2><p>Choose supplies and set paid or complimentary extras. Consumption and charges are calculated automatically for each load.</p><div class="cp-load-list">'+rows+'</div><div class="actions"><button class="primary" id="cpSave">Save</button><button class="secondary" id="cpCancel">Cancel</button></div>');
-    const refresh=()=>document.querySelectorAll('[data-cp-preview]').forEach(el=>{const kind=el.dataset.cpPreview,i=Number(el.dataset.cpIndex),sel=document.querySelector('[data-cp-source="'+kind+'"][data-cp-index="'+i+'"]'),p=configuredProduct(sel?.value,kind),shop=!!p&&sel?.value!=='customer'&&sel?.value!=='none',n=sel?.value==='none'?0:initialQuantity(p,kind),per=extraPer(p),paid=document.querySelector('[data-cp-paid="'+kind+'"][data-cp-index="'+i+'"]'),comp=document.querySelector('[data-cp-complimentary="'+kind+'"][data-cp-index="'+i+'"]'),c=shop?Number(paid?.value)||0:0,m=shop?Number(comp?.value)||0:0,a=linkedAddon(kind);if(!shop){if(paid)paid.value='0';if(comp)comp.value='0';} [paid,comp,...document.querySelectorAll('[data-cp-step][data-cp-kind="'+kind+'"][data-cp-index="'+i+'"]')].filter(Boolean).forEach(control=>control.disabled=!shop);el.textContent='Initial '+n+' mL · Total '+(n+c*per+m)+' mL · Additional charge ₱'+(c*(Number(a?.price)||15));});
+    const refresh=()=>document.querySelectorAll('[data-cp-preview]').forEach(el=>{const kind=el.dataset.cpPreview,i=Number(el.dataset.cpIndex),sel=document.querySelector('[data-cp-source="'+kind+'"][data-cp-index="'+i+'"]'),p=configuredProduct(sel?.value,kind),shop=!!p&&sel?.value!=='customer'&&sel?.value!=='none',n=sel?.value==='none'?0:initialQuantity(p,kind),per=extraPer(p),paid=document.querySelector('[data-cp-paid="'+kind+'"][data-cp-index="'+i+'"]'),comp=document.querySelector('[data-cp-complimentary="'+kind+'"][data-cp-index="'+i+'"]'),a=linkedAddon(kind),c=shop&&a?Number(paid?.value)||0:0,m=shop?Number(comp?.value)||0:0,servingSize=document.querySelector('[data-cp-serving-size="'+kind+'"][data-cp-index="'+i+'"]');if(servingSize)servingSize.textContent=String(per);if(!shop){if(paid)paid.value='0';if(comp)comp.value='0';} [paid,comp,...document.querySelectorAll('[data-cp-step][data-cp-kind="'+kind+'"][data-cp-index="'+i+'"]')].filter(Boolean).forEach(control=>control.disabled=!shop);el.textContent='Initial '+n+' mL · Total '+(n+c*per+m)+' mL · Additional charge ₱'+(c*addonPrice(a));});
     setTimeout(()=>{
       const box=document.getElementById('genericModalBox');box?.querySelectorAll('[data-cp-source]').forEach(el=>el.addEventListener('change',refresh));box?.querySelectorAll('[data-cp-paid],[data-cp-complimentary]').forEach(el=>el.addEventListener('input',refresh));
       box?.querySelectorAll('[data-cp-step]').forEach(button=>button.onclick=()=>{const input=box.querySelector('[data-cp-paid="'+button.dataset.cpKind+'"][data-cp-index="'+button.dataset.cpIndex+'"]');if(input){input.value=Math.max(0,Number(input.value||0)+Number(button.dataset.cpStep));refresh();}});
