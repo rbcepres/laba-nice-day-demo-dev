@@ -1,9 +1,9 @@
 ## DEV .15 — AUTH-UX-01 publication gate
 
-- Tested immutable candidate: `57113ae` (`v16.5.13-dev.2.2.15`), with AUTH-UX-01 inline validation and aligned version markers.
+- Tested immutable candidate: `57113ae95d301d478b0af4293f98da49fb1601c2` (`v16.5.13-dev.2.2.15`), with AUTH-UX-01 inline validation and aligned version markers.
 - Required tests pass: inventory engine 40/40; full Playwright 187/187 with one worker; focused auth/backup/service-worker/branding checks 45/45. Syntax and whitespace checks pass.
 - Release will fast-forward from published `.14` at `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`. Preserve `.14` as rollback. Stable v16.5.12 remains untouched. Physical authentication acceptance remains open and is not a publication gate for DEV.
-- Record Pages run, live SHA-256, manifest, worker update/control, offline reload, and origin isolation after deployment.
+- Publication verified: release commit `0b2d613d6ca22bd55c548c2a556ad4f709a3e8ba`; Pages run `50568380696` succeeded. Live app/cache are `.15` / `lnd-demo-dev-v16.5.13-dev.2.2.15`. Live SHA-256 for index, worker, manifest, auth, version and inventory scripts matches the candidate. Manifest identity is DEV/standalone; isolated browser confirms the new worker controls the page, offline reload succeeds, and local storage is isolated from Stable. Physical retest is pending; Stable v16.5.12 unchanged.
 
 ## v16.5.13 integrated DEV candidate — published and live-verified; physical acceptance pending
 

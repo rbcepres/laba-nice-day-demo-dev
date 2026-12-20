@@ -1,8 +1,8 @@
-## Current handover — AUTH-UX-01 DEV .15 candidate verified; deployment verification pending — 2026-12-20
+## Current handover — AUTH-UX-01 DEV .15 published; physical retest pending — 2026-12-20
 
-The owner authorized DEV publication under standing authorization. Immutable candidate `57113ae` on `integration/v16.5.13-local-auth` is version `v16.5.13-dev.2.2.15`. It contains the inline-auth feedback correction from `db6389b` and version/cache consistency changes only. Exact candidate verification: inventory engine 40/40, Playwright 187/187 (single worker), focused auth/backup/service-worker/branding 45/45, syntax and whitespace clean.
+The owner authorized DEV publication under standing authorization. Immutable candidate `57113ae95d301d478b0af4293f98da49fb1601c2` on `integration/v16.5.13-local-auth` is version `v16.5.13-dev.2.2.15`. It contains the inline-auth feedback correction from `db6389b` and version/cache consistency changes only. Exact candidate verification: inventory engine 40/40, Playwright 187/187 (single worker), focused auth/backup/service-worker/branding 45/45, syntax and whitespace clean.
 
-Previous published DEV `.14` at `27bde5aede5f3f6d1a3cd52d9270ade45e363de8` is the rollback target. Stable v16.5.12 is unchanged. Await release/Pages verification evidence; then owner performs the focused AUTH-UX-01 physical retest. Preserve accepted .36 inventory Sections A–D. INT-01 stays open through physical acceptance and integration verification.
+Previous published DEV `.14` at `27bde5aede5f3f6d1a3cd52d9270ade45e363de8` is the rollback target. Stable v16.5.12 is unchanged. Release commit `0b2d613d6ca22bd55c548c2a556ad4f709a3e8ba` is Pages-successful (run `50568380696`). Live app/cache `.15`, asset hashes, DEV manifest and service-worker control, offline reload, and DEV/Stable origin isolation passed. Owner performs the focused AUTH-UX-01 physical retest. Preserve accepted .36 inventory Sections A–D. INT-01 stays open through physical acceptance and integration verification.
 
 # LND Project Handover
 

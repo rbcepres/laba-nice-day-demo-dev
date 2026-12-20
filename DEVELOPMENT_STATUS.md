@@ -1,9 +1,9 @@
-## DEV .15 — AUTH-UX-01 candidate verified; publication in progress — 2026-12-20
+## DEV .15 — AUTH-UX-01 published and verified; physical retest pending — 2026-12-20
 
-- Immutable application/test candidate: `57113ae` on `integration/v16.5.13-local-auth`, version `v16.5.13-dev.2.2.15`. It contains the accepted AUTH-UX-01 correction plus aligned application and cache version markers; no financial, inventory, permission, or authentication-rule changes.
+- Immutable application/test candidate: `57113ae95d301d478b0af4293f98da49fb1601c2` on `integration/v16.5.13-local-auth`, version `v16.5.13-dev.2.2.15`. It contains the accepted AUTH-UX-01 correction plus aligned application and cache version markers; no financial, inventory, permission, or authentication-rule changes.
 - Verification on this exact candidate: inventory engine **40/40 PASS**; complete retained Playwright **187/187 PASS**, one worker, installed Chrome/CDP fixture on port 4174, synthetic state and `LND_STABLE_ROOT` configured. Focused auth/backup/service-worker/branding group **45/45 PASS**. `node --check` and `git diff --check` pass.
-- Previous DEV `.14` remains immediate rollback at published source commit `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`; Stable v16.5.12 is unchanged. Owner physical retest remains pending; INT-01 stays open.
-- Release commit and live Pages/service-worker/offline/storage verification will be recorded after publication.
+- Published release commit `0b2d613d6ca22bd55c548c2a556ad4f709a3e8ba`; Pages run `50568380696` completed successfully. Live DEV reports app `.15`, worker cache `lnd-demo-dev-v16.5.13-dev.2.2.15`, manifest `Laba Nice Day DEV` / `LND DEV`, and standalone scope. Live SHA-256 matches tested `index.html` (`9f7cd314…51b5686`), `sw.js` (`0e0f5f7f…35a3e8`), manifest (`eaa1111d…de6b1f`), `local-auth.js` (`658c9a32…ed9ef4`), `v27.js` (`f4dea457…c47ba9c`), and `inventory-redesign.js` (`e35b9a5b…d17c89`). Isolated browser verified worker control, offline reload and DEV/Stable storage isolation.
+- Previous DEV `.14` remains immediate rollback at published parent `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`; Stable v16.5.12 is unchanged. Owner physical retest remains pending; INT-01 stays open.
 
 # LND Development Status
 

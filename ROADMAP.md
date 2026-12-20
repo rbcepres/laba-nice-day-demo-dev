@@ -1,6 +1,6 @@
 ## INT-01 AUTH-UX-01 release status — DEV .15 candidate verified
 
-The inline validation correction is included in immutable candidate `57113ae` (`v16.5.13-dev.2.2.15`). Inventory engine 40/40 and complete one-worker Playwright 187/187 pass; focused auth/backup/worker/branding checks 45/45 pass. DEV publication and live verification are underway under standing authorization. The prior `.14` release `27bde5a` is the rollback target. Physical retest remains owner-pending; keep INT-01 open.
+The inline validation correction is included in immutable candidate `57113ae95d301d478b0af4293f98da49fb1601c2` (`v16.5.13-dev.2.2.15`). Inventory engine 40/40 and complete one-worker Playwright 187/187 pass; focused auth/backup/worker/branding checks 45/45 pass. Release `0b2d613d6ca22bd55c548c2a556ad4f709a3e8ba` is live after successful Pages run `50568380696`; live hashes, worker control, offline reload and DEV/Stable isolation pass. The prior `.14` release `27bde5a` is the rollback target. Physical retest remains owner-pending; keep INT-01 open.
 
 # LND Roadmap
 

@@ -1,8 +1,8 @@
 ## INT-01 AUTH-UX-01 — DEV .15 automated acceptance — physical retest pending
 
-- Candidate `57113ae` (`v16.5.13-dev.2.2.15`) passes inventory engine 40/40, full one-worker Playwright 187/187, and the focused auth/backup/service-worker/branding group 45/45. No previous assertions were weakened.
+- Candidate `57113ae95d301d478b0af4293f98da49fb1601c2` (`v16.5.13-dev.2.2.15`) passes inventory engine 40/40, full one-worker Playwright 187/187, and the focused auth/backup/service-worker/branding group 45/45. No previous assertions were weakened.
 - The candidate preserves the inline error behavior and synchronizes page/header, JSON backup, package metadata and service-worker cache version to `.15`.
-- Physical acceptance remains pending. INT-01 is open. `.14` remains rollback; Stable is unchanged. Live release evidence will be added after Pages publication.
+- Published as `0b2d613d6ca22bd55c548c2a556ad4f709a3e8ba`; Pages run `50568380696` succeeded. Live version/cache, six application asset hashes, manifest, active service-worker control, offline reload and DEV/Stable isolation passed. `.14` remains rollback. Physical acceptance is pending; INT-01 stays open. Stable v16.5.12 is unchanged.
 
 # LND Acceptance Record
 
