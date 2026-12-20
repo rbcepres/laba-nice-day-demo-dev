@@ -8,6 +8,11 @@ The inline validation correction is included in immutable candidate `57113ae95d3
 
 # LND Roadmap
 
+## Consumable pricing and release recovery
+
+Integrated consumable pricing is approved scope for the next Stable release. Continue from the recovered .17 baseline and verify the replayed .18 implementation before DEV publication. The release combines accepted inventory UX, accepted INT-01, INV-OVERRIDE-01 and the approved pricing rules. INT-02 is paused and excluded. Stable promotion requires consolidated acceptance, backup verification and explicit approval.
+
+
 ## INT-01 AUTH-UX-01 shake-only retest — DEV .16 published
 
 DEV `.16` is live as `e3184a7e10076f3c72a735cbf3870236bff71e34` (Pages run `50571073670`, success). Tested candidate `c4b1e4a1eb76705f3e6dd01e31ef9f8c2e23e391` passed focused auth/branding 20/20; runtime playback/retrigger, live assets, worker, offline and origin isolation verified. `.15` remains rollback. Only physical shake retest remains; INT-01 is open. Stable is unchanged.

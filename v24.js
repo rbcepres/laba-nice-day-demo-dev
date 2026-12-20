@@ -18,6 +18,7 @@
   }
   function supplyValue(kind, selected) {
     if (selected === "customer") return "Customer";
+    if (selected === "none") return "None";
     const id = selected === "shop" ? state.inventory?.defaults?.[kind] : selected;
     const item = productList().find(p => p.id === id);
     return shortSupplyName(item?.name || (id ? (window.supplyName?.(id) || id) : "Shop standard"));

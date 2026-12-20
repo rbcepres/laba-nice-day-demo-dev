@@ -6,8 +6,10 @@ export const test = base.extend({
     const endpoint = process.env.LND_CHROME_CDP_ENDPOINT;
     if (!endpoint) throw new Error('LND Chrome CDP endpoint was not initialized');
     const browser = await chromium.connectOverCDP(endpoint, { timeout: 10000 });
-    try { await use(browser); }
-    finally { await browser.close(); }
+    // Do not send Browser.close() over CDP. External Chrome belongs to the
+    // owner; task-managed Chrome is stopped by globalSetup's verified process
+    // group cleanup after the worker connection is dropped.
+    await use(browser);
   }, { scope: 'worker' }]
   ,page: async ({ page, authSeed }, use) => {
     if (authSeed) {

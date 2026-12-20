@@ -33,3 +33,10 @@
 - Start only the Chrome process owned by the current test invocation. Track its PID, temporary profile, and port. Use a bounded wait for CDP readiness; report fixture startup failures separately from application test failures.
 - On success or failure, close the CDP connection, gracefully stop only the recorded task-owned Chrome process, and remove only its temporary profile after the process exits. Do not kill by broad process-name matching, clear shared browser data, or touch unrelated projects/processes.
 - Keep test artifacts LND-specific and ignored. The verified .27 consolidated run passed 129/129; result JSON: `/private/tmp/lnd-full-129-final/playwright-results.json`. This browser workaround does not establish physical-device acceptance.
+
+## Persistent development and recovery checkpoints
+
+- Keep active and paused development under `~/LND/worktrees/`. Before creating a linked worktree, verify its Git common directory and object database also live in persistent storage.
+- Use temporary directories only for disposable resources that can be reproduced. Keep test reports, traces, screenshots, evidence indexes and handover records in persistent LND storage. Keep credentials and business data out of checkpoints.
+- At a milestone, handover or pause, commit the relevant source and documentation. Preserve any required uncommitted work separately as a reviewed patch or file copy. Record the full commit, branch, checkout and Git common directory, test evidence paths and fixture source.
+- Verify a second recoverable copy of each active or paused checkpoint, such as an authorized private remote ref or a Git bundle stored separately from the checkout. Verify the saved commit is readable from that copy. Preserve important evidence separately as well. A checkpoint copy does not authorize deployment.

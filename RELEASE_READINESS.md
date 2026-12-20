@@ -101,3 +101,29 @@ DEV .24 is published (commit `33930a0aba165d612305d83265b8627b55e29a46`, Pages d
 - App, manifest and service-worker assets are byte-identical to candidate. Live version .33; worker cache `lnd-demo-dev-v16.5.12-dev.2.2.33`; manifest `Laba Nice Day DEV` / `LND DEV`, `./` start/scope and standalone display.
 - Candidate safeguards: no schema/storage migration or data reset; invalid inventory state is shown as a non-destructive diagnostic. Previous published DEV .32 (`027adb771aacfadcbb90bb25b4c72898228909a1`) is preserved as immediate rollback. Stable v16.5.11 unchanged.
 - Evidence: inventory engine 30/30; Playwright 154/154, one worker; live isolated Chrome smoke passed service-worker control, offline reload, and DEV/Stable origin storage separation. Physical acceptance remains pending.
+# Integrated consumable pricing — DEV .18 preparation only
+
+Recommended next Stable scope/version: v16.5.13, including approved consumable pricing. This is not Stable approval. Preserve published DEV `.17`; INT-02 remains paused/excluded.
+
+DEV `.18` release gates remain open: focused end-to-end browser tests; full retained one-worker Playwright regression; persisted `.17` upgrade/data preservation including prior transactions, payment ledger, inventory history, local media references and auth identities; manual override/customer-provided/None compatibility; actual vs billable snapshots; charges/receipt/history/export totals; inspected tablet/reduced-height/phone screenshots; `git diff --check`; immutable tested application hash; and live asset/SW/offline/storage isolation checks. The last browser attempt failed at Chrome startup before tests (no DevToolsActivePort in 45s); it is infrastructure evidence only.
+
+No Stable application, data, configuration, domain, or media was accessed or changed. Owner-approved release-specific JSON media-backup exception remains applicable; fresh verified off-device business-data backup and all live-Production safeguards still gate any later promotion.
+
+## v16.5.15 consumable candidate `.18` — verification blocked, not releasable
+
+The implementation remains isolated at `/private/tmp/lnd-consumable-pricing-v16.5.15` on `feature/v16.5.15-integrated-consumable-pricing`. Pure Node verification is 46/46 and syntax/whitespace checks pass. Minimal Chrome/CDP failed before application tests: after allowing only the LND test server bind on port 4174, Chrome at the established app path did not create `DevToolsActivePort` within 30 seconds; stdout and stderr were empty. The task-owned profile was private (0700) and cleaned up. This is a fixture blocker; no Playwright, persisted-upgrade, visual, or complete regression evidence exists for `.18`. Do not create/publish an accepted candidate until the minimal browser smoke and all browser release gates pass.
+
+Rollback target remains accepted DEV `.17` (release `fccf939c2fea8120115dee630c4fc5e3b0d05ca4`). Old application code will ignore the new per-load consumable snapshots; if rollback is needed, preserve data and avoid starting/consuming pending `.18` orders with paid or complimentary quantities until compatible handling is available. No Stable or Production changes are authorized.
+
+Browser troubleshooting remains the sole release blocker. Compared with previously successful LND worktrees, executable and flags match. A corrected minimal Chrome smoke with isolated profile and free fixed port still produced no CDP endpoint in 15 seconds (Chrome remained alive; empty stdout/stderr). Memory free 48%; process enumeration/swap detail unavailable due host permissions. Do not run full browser suite or publish until a minimal smoke succeeds. Minimum unblock: a supported, working isolated Chrome/CDP runtime for the LND test session. No code change can be validated around this gate.
+
+Latest external CDP run found and fixed a pricing-loop runtime bug; added automated assertions for multi-load combinations and absolute overrides preserving charge totals. Post-fix browser verification could not start reliably: page setup 30 s and worker `connectOverCDP` 10 s timeouts. Elevated HTTP reached `/json/version` once at 10:48:47Z, but at 10:51:45Z timed out; sandboxed HTTP returned `EPERM`. Owner reports SSH-side Chrome remains healthy. No proxy variables, and no Chrome process was signaled. Minimum blocker is stable access to the existing loopback endpoint from the elevated Codex command/worker context; do not launch another Chrome. `.18` is still unverified and unreleasable.
+
+## Host-side focused regression instruction
+
+A reusable SSH-host runner is prepared at `scripts/run-host-playwright.sh`. First execute `bash scripts/run-host-playwright.sh focused` from `/private/tmp/lnd-consumable-pricing-v16.5.15`. It preflights the existing owner-managed endpoint, fails safely if local port 4174 is occupied, runs the focused consumable suite with one worker, synthetic state, isolated contexts and no actual Stable data, and preserves artifacts in a timestamped `artifacts/tablet-ux/host-side-runs/` directory. Wait for and inspect that evidence before launching full mode. No release candidate/publication until tests and visual/upgrades pass.
+
+
+## Reconstruction checkpoint
+
+Current pricing checkout: `~/LND/worktrees/lnd-consumable-pricing-recovery`. Earlier temporary paths and checkpoint IDs above are historical evidence. This replay starts at published DEV .17 and requires fresh acceptance. The synthetic Stable source fixture is `~/LND/worktrees/lnd-stable-v16.5.12-regression`. Activate managed Chrome using `bash scripts/run-host-playwright.sh gated managed`. The external browser mode remains available for the dedicated LND endpoint on port 19437. INT-01 remains accepted. INT-02 is paused and excluded. The release requires fresh automated verification and one consolidated physical acceptance session for affected workflows and still-open .17 items.

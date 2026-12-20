@@ -213,7 +213,7 @@
   button('exportBackup',async()=>{
     if(!user()||!allows(user(),'backups.export'))return deny();const grant=await verifyFreshForActive('backups.export');if(!grant)return;
     const copy=window.lndCredentialFreeState(state);
-    const payload={app:'Laba Nice Day',appVersion:'16.5.13-dev.2.2.17',schemaVersion:copy.schemaVersion||1,exportedAt:new Date().toISOString(),data:copy};const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.href=url;a.download=`laba-nice-day-backup-${Date.now()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);window.lndRecordApproval(grant,'BACKUP_EXPORTED');window.audit?.('BACKUP_EXPORTED','system','browser','Credential-free browser backup exported');window.save?.();
+    const payload={app:'Laba Nice Day',appVersion:'16.5.13-dev.2.2.18',schemaVersion:copy.schemaVersion||1,exportedAt:new Date().toISOString(),data:copy};const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.href=url;a.download=`laba-nice-day-backup-${Date.now()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);window.lndRecordApproval(grant,'BACKUP_EXPORTED');window.audit?.('BACKUP_EXPORTED','system','browser','Credential-free browser backup exported');window.save?.();
   });
   button('resetDemo',async()=>{
     if(!user()||!allows(user(),'app.reset'))return deny();const actorId=user().id,grant=await verifyFreshForActive('app.reset');if(!grant)return;if(!confirm('Reset all application data on this device? This cannot be undone.'))return;if(grant.actorId!==user()?.id||!allows(user(),'app.reset'))return deny();

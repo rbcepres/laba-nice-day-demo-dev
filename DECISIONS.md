@@ -143,3 +143,10 @@ The approved code/docs/tests are preserved locally at checkpoint commit `79dc762
 Published `.34` source confirms INV-13: insufficient stock caused `deduction()` to return `pending` without committing the all-or-nothing stock movement. The New Order confirmation path invoked that function but discarded its result, then persisted the order anyway. Thus the defect was an order/stock workflow split, not partial stock deduction or a completed-consumption marker. The owner observed successful order confirmation without an exception prompt. `.35` now gates confirmation on explicit physical-stock confirmation and atomically records available stock deductions plus an exception for the shortfall.
 
 During `.35` verification, JSON restore also exposed a stale in-memory inventory engine after replacing state. Restore now reinitializes the engine only after persisted state replacement; rollback reinitializes from the preserved state. Regression verifies immediate engine and persisted restoration. The focused suite passes 17/17; full regression remains pending.
+# Decision — integrated consumable pricing is required in next Stable
+
+Owner-authorized on 2026-12-20. Work in isolated branch `feature/v16.5.15-integrated-consumable-pricing`, based on checkpoint `731db03302a80d69458abf62ddf46508bb94f095`; preserve DEV `.17` as rollback. The full business rules and questionnaire answers are recorded in `V16.5.15_INTEGRATED_CONSUMABLE_PRICING.md`.
+
+The five question answers were submitted twice and match: PHP30 premium surcharge per premium product per load; PHP210 includes standard initial supplies; paid extra servings only for shop-selected product; uncapped complimentary quantities with actor attribution; manual per-load override is absolute actual use; PHP190/PHP205 package tiers apply to Wash/Dry/Fold and Customer/None selections. No decision remains outstanding from that questionnaire.
+
+Recommended release sequence: DEV `.18` then next Stable v16.5.13 after consolidated physical acceptance and Production gates. INT-02 remains paused/excluded. No Stable promotion is authorized by this decision.
