@@ -127,3 +127,7 @@ A reusable SSH-host runner is prepared at `scripts/run-host-playwright.sh`. Firs
 ## Reconstruction checkpoint
 
 Current pricing checkout: `~/LND/worktrees/lnd-consumable-pricing-recovery`. Earlier temporary paths and checkpoint IDs above are historical evidence. This replay starts at published DEV .17 and requires fresh acceptance. The synthetic Stable source fixture is `~/LND/worktrees/lnd-stable-v16.5.12-regression`. Activate managed Chrome using `bash scripts/run-host-playwright.sh gated managed`. The external browser mode remains available for the dedicated LND endpoint on port 19437. INT-01 remains accepted. INT-02 is paused and excluded. The release requires fresh automated verification and one consolidated physical acceptance session for affected workflows and still-open .17 items.
+
+## Reconstructed DEV .18 release readiness
+
+The application tree matches the immutable full-run candidate. Fresh pricing, inventory and browser suites passed, including customized catalog values, legacy charges, stock exceptions, accepted authentication, checkout/receipt/CSV consistency and offline reload. The supplemental merchant QR test validates same-origin media retention through upgrade and code rollback. Physical acceptance is pending. The accepted release-specific JSON backup limitation does not remove the off-device business backup requirement for eventual Stable promotion.

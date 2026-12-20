@@ -543,3 +543,7 @@ Prepared but not yet host-verified: managed Chrome mode with unique private prof
 ## Reconstruction checkpoint
 
 Current pricing checkout: `~/LND/worktrees/lnd-consumable-pricing-recovery`. Earlier temporary paths and checkpoint IDs above are historical evidence. This replay starts at published DEV .17 and requires fresh acceptance. The synthetic Stable source fixture is `~/LND/worktrees/lnd-stable-v16.5.12-regression`. Activate managed Chrome using `bash scripts/run-host-playwright.sh gated managed`. The external browser mode remains available for the dedicated LND endpoint on port 19437. INT-01 remains accepted. INT-02 is paused and excluded. The release requires fresh automated verification and one consolidated physical acceptance session for affected workflows and still-open .17 items.
+
+## Reconstructed DEV .18 acceptance gates
+
+Fresh synthetic verification passed 46/46 Node, 7/7 focused and 198/198 full Playwright tests at application commit `97a022595c8ea72314138be01816f22cd3f6f095`. A supplemental test-only checkpoint `4e847751c98546fa99cd2d3297286732e561b21b` passed the restored GCash proof and merchant QR migration and rollback test. Managed Chrome and the persistent Stable fixture were used with one worker. The owner has accepted INT-01 and the .36 inventory UI. The combined override, pricing and release-relevant deferred physical checks remain pending. See the latest consolidated checklist in OWNER_DEVICE_ACCEPTANCE.md.

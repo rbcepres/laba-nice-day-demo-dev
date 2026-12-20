@@ -349,3 +349,23 @@ Physical retest is not ready: the browser fixture smoke failed for both installe
 ## .35 physical retest status
 
 The focused 17-test suite and visual review passed at the emulated Infinix CSS viewport 1097×634, DPR 1.75. This is not physical acceptance. After successful DEV publication, retest only the changes: contextual inventory actions and product terminology; required Stock Adjustment reason behavior; zero/partial/multiple shortage confirmation, cancel and changed-stock revalidation; exception dashboard/review/resolution; and initial/preferred/unavailable package-opening instructions. Also confirm exception records survive backup/restore. Report only failures or additional comments; do not repeat unrelated previously accepted checks.
+
+# Consolidated physical acceptance for integrated consumable pricing
+
+Use only an isolated DEV test device or browser profile with synthetic data, on the Infinix tablet if available. Verify the published candidate version before beginning. Estimated time is 25–40 minutes, including one actual receipt print. Record the candidate, device, and exceptions only. Approved INT-01 and .36 inventory checks remain accepted.
+
+1. In New Order with shop products configured, compare the totals for Regular Service with zero, one, and two shop supplies (₱190/₱205/₱210). Check the standalone initial shop consumable charge is ₱15. Verify Full Service with two standard shop supplies is ₱210 and premium selection adds ₱30 per premium product on each applicable load.
+2. Use two loads with different shop products. Verify initial 70 mL detergent and 80 mL fabcon, two paid servings on one load, and complimentary extra on the other. Confirm the editor shows the correct 40 mL or 20 mL per serving for the selected product at ₱15, then switch a draft product and check recalculation. Check None and Customer-provided are distinct and disable shop-only extra controls.
+3. Confirm once and check the amount due, stock history, transaction details and one actual printed receipt agree. With a separate unconsumed test load, use the existing manual override for an arbitrary 105 mL and then an explicit 0 mL. Verify authorized consumption uses the explicit value without changing charges. Check Customer-provided supply incurs no shop deduction.
+4. Run one shortage path with a paid or complimentary extra. Decline the confirmation, verify no completion or stock movement, then replenish and retry. Check the order records only one charge and one applicable deduction. Verify the affected packaged-stock selection if that is the configured shop mode.
+5. Reopen the DEV PWA, then reload offline after it is cached. Check that the confirmed order keeps the original price and quantities after a catalog price change. Report any tablet scroll, touch, keyboard, or printed layout issue.
+6. Complete any still-unperformed release-relevant .17 checks on the same test environment. Keep earlier deferred .27 non-inventory and production smoke items open unless the owner specifically reports completion. Do not repeat accepted unaffected inventory or authentication tests.
+
+## Previously deferred device checks for the same session
+
+7. Open a tall dialog on the tablet. Scroll content, test one nested dialog, and open the keyboard. Confirm controls stay reachable, the background remains fixed, and its prior scroll position returns. Refresh Customers and Settings and verify the selected page returns without reopening old dialogs or losing saved records.
+8. As attendant, create/edit a synthetic customer. As owner, archive and restore a synthetic customer with historical dependencies, then permanently delete an otherwise unused customer with audit-only references. Confirm the historical customer and audit attribution remain visible where expected.
+9. Find a setting through Settings search. Confirm the result opens its setting, the category rail stays fixed, and selected navigation icons remain legible. Spot-check these affected screens in reduced-height landscape and phone portrait.
+10. If an amendment or cancellation affects a priced synthetic order, verify the original ledger and stock history stay traceable and any approved adjustment is recorded once. Include both pending and already consumed cases where feasible.
+
+Allow about 60–90 minutes for the combined session, including the deferred checks and one actual receipt print. Report exceptions only.
