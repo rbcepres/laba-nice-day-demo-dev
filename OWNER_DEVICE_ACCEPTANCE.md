@@ -381,3 +381,7 @@ Use the separate Infinix test device or isolated DEV environment with synthetic 
 5. **Conversion and persistence:** Change service/product choices on one unconfirmed load and verify conversion reverses/reapplies without losing extras or overrides; check a second load retains its independent choice. Confirm one synthetic order and spot-check New Order total, transaction details, receipt, inventory movement and report/export values. Historical confirmed orders should remain unchanged.
 
 Physical acceptance does not authorize Stable promotion. Stable remains live production and unchanged.
+
+### Publication prerequisite met
+
+DEV `.19` is live and browser/service-worker/offline checks passed. Use the numbered `.19` checklist above; physical touch and workflow acceptance remain owner evidence and are not inferred from automation. Rollback target is `.18`.

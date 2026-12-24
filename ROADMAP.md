@@ -353,3 +353,7 @@ Mandatory integration steps remain: reconcile onto latest accepted Classic basel
 ## DEV .19 — consolidated .18 acceptance fixes — 2026-12-25
 
 The owner marked all unmentioned .18 checks passed by exception and authorized one consolidated fix cycle. Candidate `750d84d1e4f15fbaf9979044ea3de5950a9b3592` passed focused 11/11, Node 47/47 and complete Playwright 202/202. Scope is limited to shared inventory touch scrolling, legacy existing-product editor eligibility, and confirmed consumable pricing/automatic Full Service conversion. Automated acceptance complete; DEV deployment/live verification and physical retest remain. `.18` is rollback. Stable promotion is prohibited; INT-02 remains paused and excluded.
+
+### DEV .19 deployment status
+
+Published and live-verified on 2026-12-25. Pages build `51634708699`; tested app candidate `750d84d1e4f15fbaf9979044ea3de5950a9b3592`; release/docs checkpoint `7e47b429da9249c1e26f86a4f6e3204dbb6655d`. `.18` is rollback. Await only focused owner physical acceptance for the three .18 findings. Stable remains unchanged; INT-02 stays paused.
