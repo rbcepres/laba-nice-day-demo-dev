@@ -135,3 +135,9 @@ The application tree matches the immutable full-run candidate. Fresh pricing, in
 ## Reconstructed DEV .18 live verification
 
 DEV v16.5.13-dev.2.2.18 is live at https://rbcepres.github.io/laba-nice-day-demo-dev/. Pages build 1485306281 reported built for release 1bdfe9074921e9558de31b4e848a470e76be8034. SHA-256 matched the live worker, manifest, application and all precache assets to the release. A task-owned Chrome profile verified live service-worker control, scope, versioned cache, offline reload and isolation from a second synthetic origin. Owner physical acceptance remains pending. Rollback is DEV .17 at fccf939c2fea8120115dee630c4fc5e3b0d05ca4.
+
+## DEV .19 consolidated acceptance fix readiness — 2026-12-25
+
+Tested application candidate: `750d84d1e4f15fbaf9979044ea3de5950a9b3592`, version `v16.5.13-dev.2.2.19`, cache `lnd-demo-dev-v16.5.13-dev.2.2.19`. Managed Chrome evidence: focused 11/11, Node 47/47, full Playwright 202/202, one worker, no skipped/flaky tests. Evidence directory: `artifacts/tablet-ux/host-side-runs/20261224T171940Z-69081-gated/`. Candidate code and release markers passed; existing Stable fixtures were synthetic. Automated upgrade/offline/media references and retained payment/auth/inventory/printing coverage passed.
+
+Approved DEV publication may proceed after preserving `.18` release `1bdfe9074921e9558de31b4e848a470e76be8034` as rollback and checking the canonical DEV remote target. After publication, live deployment/version/cache/asset consistency, service-worker control, offline reload and DEV/Stable storage isolation must be verified and recorded. Physical touch behavior remains pending because browser emulation cannot establish the tablet-specific trigger. Stable is live production and has not been changed or authorized for promotion. INT-02 remains paused.

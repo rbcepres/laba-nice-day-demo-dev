@@ -551,3 +551,13 @@ Fresh synthetic verification passed 46/46 Node, 7/7 focused and 198/198 full Pla
 ## Reconstructed DEV .18 live verification
 
 DEV v16.5.13-dev.2.2.18 is live at https://rbcepres.github.io/laba-nice-day-demo-dev/. Pages build 1485306281 reported built for release 1bdfe9074921e9558de31b4e848a470e76be8034. SHA-256 matched the live worker, manifest, application and all precache assets to the release. A task-owned Chrome profile verified live service-worker control, scope, versioned cache, offline reload and isolation from a second synthetic origin. Owner physical acceptance remains pending. Rollback is DEV .17 at fccf939c2fea8120115dee630c4fc5e3b0d05ca4.
+
+## Consolidated DEV .19 acceptance fixes — automated gate passed — 2026-12-25
+
+Owner disposition for `.18`: all unmentioned items passed by exception; preserve prior acceptance. Reported findings are resolved in candidate `750d84d1e4f15fbaf9979044ea3de5950a9b3592` (`v16.5.13-dev.2.2.19`) as follows:
+
+- `INV-SCROLL-01`: shared list touch scrolling uses explicit vertical pan/pinch behavior. CDP touch emulation repeatedly scrolled By Product and By Packaging. Root cause of the intermittent Infinix-only trigger was not established; physical verification is still required.
+- `INV-CONFIG-01`: existing lowercase legacy categories were excluded by case-sensitive editor eligibility. Existing products now expose the same applicable fields as newly created eligible products, without reclassification or data recreation. Persisted legacy fixture asserts identity, zero values, stock/package balances and history are retained.
+- `PRICE-CLARIFY-01`: the pricing module was reading an obsolete product list instead of the canonical inventory engine, which caused disabled configuration/extra fields and incorrect eligibility/conversion. Canonical product lookup plus stable service IDs/mappings and confirmation-boundary validation now enforce the approved rules. Historical snapshots remain unchanged.
+
+Fresh managed Chrome run `20261224T171940Z-69081-gated`, exact HEAD `750d84d1e4f15fbaf9979044ea3de5950a9b3592`: focused Playwright 11/11; Node including inventory/pricing 47/47; full Playwright 202/202. One worker, no skipped or flaky tests. Evidence, traces/results and visual captures are retained under `artifacts/tablet-ux/host-side-runs/20261224T171940Z-69081-gated/`. This candidate has not yet been physically accepted. Post-publication live verification remains a separate release gate.

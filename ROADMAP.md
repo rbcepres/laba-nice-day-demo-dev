@@ -349,3 +349,7 @@ Historical implementation checkpoint before integration; current status is INT-0
 Owner-approved AUTH-01–AUTH-07 implementation is complete locally on `feature/v16.5.13-local-auth` (`/private/tmp/lnd-local-auth`, baseline `bd24465dcfadb892af08fcc527b185b224b458a5`). Local verification: 176/176 Playwright and 40/40 independent inventory-engine tests passed; no shared deployment or physical acceptance has occurred. The branch remains isolated because v16.5.12/.35 physical acceptance/finalization is pending.
 
 Mandatory integration steps remain: reconcile onto latest accepted Classic baseline; rerun focused and complete regression; perform physical acceptance; merge into main DEV; verify integrated build and rollback; close branch/worktree only afterward. Do not treat the branch work as fully complete until these steps pass.
+
+## DEV .19 — consolidated .18 acceptance fixes — 2026-12-25
+
+The owner marked all unmentioned .18 checks passed by exception and authorized one consolidated fix cycle. Candidate `750d84d1e4f15fbaf9979044ea3de5950a9b3592` passed focused 11/11, Node 47/47 and complete Playwright 202/202. Scope is limited to shared inventory touch scrolling, legacy existing-product editor eligibility, and confirmed consumable pricing/automatic Full Service conversion. Automated acceptance complete; DEV deployment/live verification and physical retest remain. `.18` is rollback. Stable promotion is prohibited; INT-02 remains paused and excluded.
