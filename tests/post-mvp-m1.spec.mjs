@@ -53,16 +53,12 @@ test('M1: landscape panels scroll independently, payment stays fixed, consumable
   expect(initial.expanded.right).toBeLessThanOrEqual(initial.panels[1].right);
 
   await page.locator('#modifyOrderSupplies').click();
-  await page.locator('#genericModal [data-cp-source="detergent"]').first().selectOption('customer');
-  await page.locator('#cpSave').click();
-  await expect(page.locator('#orderSupplySummary')).toContainText('All Loads:');
-  await expect(page.locator('#orderSupplySummary')).toContainText('🧴 Customer');
-  const configuredFabcon = await page.evaluate(() => window.supplyName(JSON.parse(localStorage.getItem('lndPublicDemo')).inventory.defaults.fabcon));
-  await expect(page.locator('#orderSupplySummary')).toContainText('🌸 ' + configuredFabcon.split(/\s+/)[0]);
-  await expect(page.locator('#orderSupplyCustomized')).toBeVisible();
-  await page.locator('#restoreOrderSuppliesStandard').click();
-  await expect.poll(async()=>page.locator('#orderSupplySummary').innerText()).toContain('🧴 Ariel');
-  { const compactText = await page.locator('#orderSupplySummary').innerText(); expect(compactText).toContain('All Loads:'); expect(compactText).toContain('🌸 Downy'); }
+  const fullDetergent = page.locator('#genericModal [data-cp-source="detergent"]').first();
+  await expect(fullDetergent.locator('option[value="customer"]')).toHaveCount(0);
+  await expect(fullDetergent.locator('option[value="none"]')).toHaveCount(0);
+  await page.locator('#cpCancel').click();
+  await expect(page.locator('#total')).toContainText('210');
+  { const compactText = await page.locator('#orderSupplySummary').innerText(); expect(compactText).toContain('All Loads:'); expect(compactText).toContain('🧴 Ariel'); expect(compactText).toContain('🌸 Downy'); }
 
   const scroll = await page.evaluate(() => {
     const layout = document.querySelector('#newOrderLayoutRoot');

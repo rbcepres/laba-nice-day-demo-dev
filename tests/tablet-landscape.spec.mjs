@@ -162,10 +162,17 @@ test('standard consumables stay automatic, customized loads are identified, and 
   await page.locator('#orderSupplyDetails > summary').click();
   await page.locator('#modifyOrderSupplies').click();
   await expect(page.locator('#genericModal')).toHaveClass(/show/);
-  await page.locator('#genericModal [data-cp-source="detergent"]').first().selectOption('customer');
+  const detergentChoice = page.locator('#genericModal [data-cp-source="detergent"]').first();
+  await expect(detergentChoice.locator('option[value="customer"]')).toHaveCount(0);
+  await expect(detergentChoice.locator('option[value="none"]')).toHaveCount(0);
+  const alternative = await page.evaluate(() => window.supplyItems('detergent').find(item => item.id !== state.inventory.defaults.detergent)?.id || null);
+  expect(alternative).toBeTruthy();
+  await detergentChoice.selectOption(alternative);
   await page.locator('#cpSave').click();
   await expect(page.locator('#orderSupplyCustomized')).toBeVisible();
   await expect(page.locator('#orderSupplyCustomized')).toHaveText('Customized');
+  const alternativeName = await page.evaluate(id => window.supplyName(id), alternative);
+  await expect(page.locator('#orderSupplySummary')).toContainText(alternativeName);
   await page.locator('#restoreOrderSuppliesStandard').click();
   await expect(page.locator('#orderSupplyCustomized')).toBeHidden();
   await expect(page.locator('#genericModal')).not.toHaveClass(/show/);
