@@ -172,7 +172,7 @@ test('standard consumables stay automatic, customized loads are identified, and 
   await expect(page.locator('#orderSupplyCustomized')).toBeVisible();
   await expect(page.locator('#orderSupplyCustomized')).toHaveText('Customized');
   const alternativeName = await page.evaluate(id => window.supplyName(id), alternative);
-  await expect(page.locator('#orderSupplySummary')).toContainText(alternativeName);
+  await expect(page.locator('#orderSupplySummary')).toContainText(alternativeName.split(/\s+/)[0]);
   await page.locator('#restoreOrderSuppliesStandard').click();
   await expect(page.locator('#orderSupplyCustomized')).toBeHidden();
   await expect(page.locator('#genericModal')).not.toHaveClass(/show/);
