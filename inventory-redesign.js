@@ -423,7 +423,11 @@
   function configureDialog(p){
     const usage=typeof p.consumption==='number'?p.consumption:p.consumption?.usagePerLoad||0;
     const defs=engine.snapshot().packageDefinitions.filter(d=>d.productId===p.id&&d.active!==false);
-    const consumable=['Detergent','Fabcon'].includes(p.category)&&p.baseUnit==='mL';
+    // Legacy migration preserves category/unit spelling. Normalize only for
+    // eligibility; do not rewrite the product or its historical references.
+    const categoryKey=String(p.category||'').trim().toLocaleLowerCase();
+    const unitKey=String(p.baseUnit||'').trim().toLocaleLowerCase();
+    const consumable=['detergent','fabcon','fabric softener','fabric conditioner'].includes(categoryKey)&&unitKey==='ml';
     const extraField=consumable?'<label>Extra serving quantity (mL)<input id="irEditExtraServing" type="number" min="0" step="0.001" value="'+(p.consumption?.extraServingQuantity??40)+'"></label><label>Premium selection surcharge per load (PHP)<input id="irEditSurcharge" type="number" min="0" step="0.01" value="'+(p.pricing?.surchargePerLoad??0)+'"></label>':'';
     const packageField=engine.snapshot().mode==='packaged'?'<label>Preferred packaging<select id="irPreferredPackage"><option value="">No preference</option>'+defs.map(d=>'<option value="'+esc(d.id)+'" '+(p.preferredPackageId===d.id?'selected':'')+'>'+esc(d.label)+'</option>').join('')+'</select></label><small>Used by package-opening policy; opened stock is always consumed FIFO first.</small>':'';
     simpleDialog('Configure '+p.name,'<label>Product name<input id="irEditName" value="'+esc(p.name)+'"></label><label>Category<input id="irEditCategory" value="'+esc(p.category)+'"></label><label>Approaching Low<input id="irEditApproach" type="number" min="0" step="0.001" value="'+E.fromTicks(p.approachingLowTicks)+'"></label><label>Low<input id="irEditLow" type="number" min="0" step="0.001" value="'+E.fromTicks(p.lowStockTicks)+'"></label><label>Initial usage per load<input id="irEditUsage" type="number" min="0" step="0.001" value="'+usage+'"></label>'+extraField+'<label><input id="irEditAuto" type="checkbox" '+(p.consumption?.automaticDeduction?'checked':'')+'> Automatically deduct usage per load</label>'+packageField,()=>{
@@ -682,7 +686,7 @@
     #inventoryRedesignRoot.ir-mode-basic .ir-table-head,#inventoryRedesignRoot.ir-mode-basic .ir-row{grid-template-columns:var(--ir-basic-columns)}
     #inventoryRedesignRoot .ir-table-head{position:sticky;top:0;z-index:2;flex:0 0 auto;min-height:34px;padding:5px 9px;background:#f2f6f9;color:#415766;font-size:11px;font-weight:750;line-height:1.2}
     #inventoryRedesignRoot .ir-table-head .ir-numeric{text-align:right}
-    #inventoryRedesignRoot .ir-list-scroll{box-sizing:border-box;width:100%;min-width:0;min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:#fff}
+    #inventoryRedesignRoot .ir-list-scroll{box-sizing:border-box;width:100%;min-width:0;min-height:0;flex:1 1 auto;overflow-x:auto;overflow-y:auto;overscroll-behavior-x:contain;overscroll-behavior-y:contain;scrollbar-gutter:stable;background:#fff;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
     #inventoryRedesignRoot .ir-product{box-sizing:border-box;width:100%;min-width:0;border-top:1px solid #e5ecef}
     #inventoryRedesignRoot .ir-row{min-height:52px;padding:6px 9px}
     #inventoryRedesignRoot .ir-name{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.2}

@@ -17,10 +17,22 @@ test('Customer-provided use remains distinct from None and neither deducts shop 
   assert.throws(()=>core.calculateLine({source:'customer',initialQuantity:80,paidServingCount:1,extraServingQuantity:20}),/require a shop product/);
 });
 
-test('full-service price tiers and per-load premium/additional charges match owner rules',()=>{
-  assert.deepEqual(core.fullServicePrice([{source:'customer'},{source:'none'}]),{base:190,shopCount:0,premiumSurcharge:0,paidExtras:0,total:190});
-  assert.equal(core.fullServicePrice([{source:'shop'},{source:'customer'}]).base,205);
-  assert.equal(core.fullServicePrice([{source:'shop',premiumSurchargePerLoad:30,paidExtraCharge:15},{source:'shop'}]).total,255);
+test('Regular pricing charges selected shop supplies while Full Service requires and includes both',()=>{
+  assert.equal(core.regularServicePrice([{source:'customer'},{source:'none'}]).total,190);
+  assert.equal(core.regularServicePrice([{source:'shop',premiumSurchargePerLoad:30},{source:'customer'}]).total,235);
+  assert.equal(core.regularServicePrice([{source:'shop'},{source:'shop'}]).total,220);
+  assert.equal(core.regularServicePrice([{source:'shop',premiumSurchargePerLoad:30},{source:'shop'}]).total,250);
+  assert.equal(core.regularServicePrice([{source:'shop',premiumSurchargePerLoad:30},{source:'shop',premiumSurchargePerLoad:30}]).total,280);
+  assert.equal(core.fullServicePrice([{source:'shop'},{source:'shop'}]).total,210);
+  assert.equal(core.fullServicePrice([{source:'shop',premiumSurchargePerLoad:30},{source:'shop'}]).total,240);
+  assert.equal(core.fullServicePrice([{source:'shop',premiumSurchargePerLoad:30},{source:'shop',premiumSurchargePerLoad:30}]).total,270);
+  assert.throws(()=>core.fullServicePrice([{source:'shop'},{source:'customer'}]),/requires shop-provided/);
+});
+
+test('automatic Full Service conversion compares configured prices and reports actual savings',()=>{
+  const lines=[{source:'shop',premiumSurchargePerLoad:30},{source:'shop',premiumSurchargePerLoad:0}];
+  assert.deepEqual(core.compareRegularToFull(lines),{eligible:true,regularTotal:250,fullTotal:240,savings:10,regular:{base:190,shopCount:2,initialCharges:30,premiumSurcharge:30,paidExtras:0,total:250},full:{base:210,shopCount:2,premiumSurcharge:30,paidExtras:0,total:240}});
+  assert.equal(core.compareRegularToFull(lines,{regularBase:200,fullBase:215}).savings,15);
 });
 
 test('invalid quantities and fractional paid-serving counts are rejected',()=>{

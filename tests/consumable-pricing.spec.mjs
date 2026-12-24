@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 
-test('minimal external CDP application smoke loads the isolated synthetic LND app',async({page})=>{
+test('minimal managed-browser application smoke loads the isolated synthetic LND app',async({page})=>{
   await expect(page.locator('#authOverlay')).toBeVisible();
   await expect(page.locator('header.top')).toBeVisible();
   const result=await page.evaluate(()=>({version:window.__lndCandidateVersion,seed:!!localStorage.getItem('lndPublicDemo'),serviceWorker:!!navigator.serviceWorker}));
-  expect(result.version).toBe('v16.5.13-dev.2.2.18');
+  expect(result.version).toBe('v16.5.13-dev.2.2.19');
   expect(result.seed).toBeTruthy();
   expect(result.serviceWorker).toBeTruthy();
 });
@@ -22,7 +22,7 @@ async function ownerSession(page){
   await expect(page.locator('#authOverlay')).toBeHidden();
 }
 
-test('per-load consumable pricing snapshots drive the exact inventory plan and preserve selected pricing rules',async({page})=>{
+test('approved Regular and Full pricing tiers, per-load extras, and consumption snapshots are exact',async({page})=>{
   await ownerSession(page);
   const result=await page.evaluate(()=>{
     const engine=window.lndInventoryEngineV2.engine(),snapshot=engine.snapshot();
@@ -38,15 +38,22 @@ test('per-load consumable pricing snapshots drive the exact inventory plan and p
     load.consumptionOverride={detergentMl:0};const zeroOverride={qty:window.requiredMl(load,'detergent'),price:window.cartSubtotal(),charges:window.consumableOrderChargeLines()};
     load.consumptionOverride={detergentMl:105};const arbitraryOverride={qty:window.requiredMl(load,'detergent'),price:window.cartSubtotal(),charges:window.consumableOrderChargeLines()};
     const fullLoad={price,actual:load.consumablePricing.supplies.map(item=>({kind:item.kind,source:item.source,actual:item.actualQuantity,paid:item.paidExtraCharge,premium:item.premiumSurchargePerLoad})),plan,charges,zeroOverride,arbitraryOverride};
-    cart={full:1};cartOptions={full:[{detergent:'customer',fabcon:'customer'}]};const bothNotShop=window.cartSubtotal();
-    cart={full:1};cartOptions={full:[{detergent:detergent.id,fabcon:'customer'}]};const oneShop=window.cartSubtotal(),oneShopCharges=window.consumableOrderChargeLines();
-    cart={full:1};cartOptions={full:[{detergent:detergent.id,fabcon:'customer',detergentPaidServings:2}]};const oneShopWithExtras=window.cartSubtotal(),oneShopWithExtrasCharges=window.consumableOrderChargeLines();
+    cart={regular:1};cartOptions={regular:[{detergent:'customer',fabcon:'customer'}]};const bothNotShop=window.cartSubtotal();
+    cart={regular:1};cartOptions={regular:[{detergent:detergent.id,fabcon:'customer'}]};const oneShop=window.cartSubtotal(),oneShopCharges=window.consumableOrderChargeLines();
+    cart={regular:1};cartOptions={regular:[{detergent:detergent.id,fabcon:'customer',detergentPaidServings:2}]};const oneShopWithExtras=window.cartSubtotal(),oneShopWithExtrasCharges=window.consumableOrderChargeLines();
     cart={regular:1};cartOptions={regular:[{detergent:'customer',fabcon:fabcon.id}]};const onePremiumPackage=window.cartSubtotal(),onePremiumPackageCharges=window.consumableOrderChargeLines();
-    cart={full:1};cartOptions={full:[{detergent:'none',fabcon:fabcon.id}]};const onePremiumFull=window.cartSubtotal(),onePremiumFullCharges=window.consumableOrderChargeLines();
-    cart={full:1};cartOptions={full:[{detergent:'customer',fabcon:'customer',detergentPaidServings:4,fabconComplimentaryMl:80}]};const noShopNoExtraPrice=window.cartSubtotal(),noShopNoExtra=window.loadsFromCart('cp-no-shop')[0],noShopNoExtraCharges=window.consumableOrderChargeLines();
+    const standardFabcon=engine.updateProduct({operationId:'cp-standard-fab-config',actor:'Owner',reason:'Synthetic standard fabcon pricing fixture'},fabcon.id,{pricing:{surchargePerLoad:0}});if(!standardFabcon.ok)throw new Error(standardFabcon.code);
+    cart={regular:1};cartOptions={regular:[{detergent:detergent.id,fabcon:fabcon.id}]};const bothShop=window.cartSubtotal(),bothShopService=cart.full?'full':'regular';
+    cart={regular:1};cartOptions={regular:[{detergent:detergent.id,fabcon:fabcon.id}]};
+    const mixedAdd=engine.addProduct({operationId:'cp-premium-det-add',actor:'Owner',reason:'Synthetic premium pricing fixture'},{id:'cp-premium-det',name:'Synthetic Premium Detergent',category:'Detergent',baseUnit:'mL',openingStock:1000,openingStockTicks:1000000,approachingLowTicks:0,lowStockTicks:0,consumption:{usagePerLoad:70,extraServingQuantity:20,automaticDeduction:true},pricing:{surchargePerLoad:30}});if(!mixedAdd.ok)throw new Error(mixedAdd.code);
+    const premiumFabAdd=engine.addProduct({operationId:'cp-premium-fab-add',actor:'Owner',reason:'Synthetic premium pricing fixture'},{id:'cp-premium-fab',name:'Synthetic Premium Fabcon',category:'Fabcon',baseUnit:'mL',openingStock:1000,openingStockTicks:1000000,approachingLowTicks:0,lowStockTicks:0,consumption:{usagePerLoad:80,extraServingQuantity:20,automaticDeduction:true},pricing:{surchargePerLoad:30}});if(!premiumFabAdd.ok)throw new Error(premiumFabAdd.code);
+    cart={regular:1};cartOptions={regular:[{detergent:'cp-premium-det',fabcon:fabcon.id}]};const mixedPremium=window.cartSubtotal();
+    cart={regular:1};cartOptions={regular:[{detergent:'cp-premium-det',fabcon:'cp-premium-fab'}]};const bothPremium=window.cartSubtotal();
+    cart={full:1};cartOptions={full:[{detergent:'customer',fabcon:fabcon.id}]};const invalidFull=window.validateConsumableOrder();
+    cart={regular:1};cartOptions={regular:[{detergent:'customer',fabcon:'customer',detergentPaidServings:4,fabconComplimentaryMl:80}]};const noShopNoExtraPrice=window.cartSubtotal(),noShopNoExtra=window.loadsFromCart('cp-no-shop')[0],noShopNoExtraCharges=window.consumableOrderChargeLines();
     cart={full:2};cartOptions={full:[{detergent:detergent.id,fabcon:fabcon.id},{detergent:detergent.id,fabcon:fabcon.id}]};
     const twoLoadsPrice=window.cartSubtotal(),twoLoads=window.loadsFromCart('cp-multi').map(item=>item.consumablePricing.supplies.map(s=>s.actualQuantity));
-    return {fullLoad,bothNotShop,oneShop,oneShopCharges,oneShopWithExtras,oneShopWithExtrasCharges,onePremiumPackage,onePremiumPackageCharges,onePremiumFull,onePremiumFullCharges,noShopNoExtra:{price:noShopNoExtraPrice,lines:noShopNoExtra.consumablePricing.supplies.map(line=>({source:line.source,actual:line.actualQuantity,paid:line.paidServingCount,complimentary:line.complimentaryExtraQuantity})),charges:noShopNoExtraCharges,detPlan:window.buildInventoryPlan(noShopNoExtra).filter(x=>x.productId===detergent.id)},twoLoadsPrice,twoLoads};
+    return {fullLoad,bothNotShop,oneShop,oneShopCharges,oneShopWithExtras,oneShopWithExtrasCharges,onePremiumPackage,onePremiumPackageCharges,bothShop,bothShopService,mixedPremium,bothPremium,invalidFull,noShopNoExtra:{price:noShopNoExtraPrice,lines:noShopNoExtra.consumablePricing.supplies.map(line=>({source:line.source,actual:line.actualQuantity,paid:line.paidServingCount,complimentary:line.complimentaryExtraQuantity})),charges:noShopNoExtraCharges,detPlan:window.buildInventoryPlan(noShopNoExtra).filter(x=>x.productId===detergent.id)},twoLoadsPrice,twoLoads};
   });
   expect(result.fullLoad.price).toBe(270);
   expect(result.fullLoad.actual).toEqual([{kind:'detergent',source:'shop',actual:175,paid:30,premium:0},{kind:'fabcon',source:'shop',actual:80,paid:0,premium:30}]);
@@ -63,18 +70,20 @@ test('per-load consumable pricing snapshots drive the exact inventory plan and p
   expect(result.bothNotShop).toBe(190);
   expect(result.oneShop).toBe(205);
   expect(result.oneShopCharges).toHaveLength(1);
-  expect(chargeComponents(result.oneShopCharges)).toEqual([['supply_source_adjustment',-5]]);
+  expect(chargeComponents(result.oneShopCharges)).toEqual([['initial_consumable',15]]);
   expect(result.oneShopWithExtras).toBe(235);
   expect(result.oneShopWithExtrasCharges).toHaveLength(2);
-  expect(chargeComponents(result.oneShopWithExtrasCharges)).toEqual([['paid_extra',30],['supply_source_adjustment',-5]]);
-  expect(result.onePremiumPackage).toBe(205);
-  expect(result.onePremiumPackageCharges).toHaveLength(1);
-  expect(chargeComponents(result.onePremiumPackageCharges)).toEqual([['service_package_adjustment',15]]);
-  expect(result.onePremiumFull).toBe(235);
-  expect(result.onePremiumFullCharges).toHaveLength(2);
-  expect(chargeComponents(result.onePremiumFullCharges)).toEqual([['premium_surcharge',30],['supply_source_adjustment',-5]]);
-  expect(result.noShopNoExtra).toMatchObject({price:190,lines:[{source:'customer',actual:70,paid:0,complimentary:0},{source:'customer',actual:80,paid:0,complimentary:0}],charges:[{component:'supply_source_adjustment',amount:-20,loadIndex:0}],detPlan:[]});
-  expect(result.twoLoadsPrice).toBe(480);
+  expect(chargeComponents(result.oneShopWithExtrasCharges)).toEqual([['initial_consumable',15],['paid_extra',30]]);
+  expect(result.onePremiumPackage).toBe(235);
+  expect(result.onePremiumPackageCharges).toHaveLength(2);
+  expect(chargeComponents(result.onePremiumPackageCharges)).toEqual([['initial_consumable',15],['premium_surcharge',30]]);
+  expect(result.bothShop).toBe(210);
+  expect(result.bothShopService).toBe('full');
+  expect(result.mixedPremium).toBe(240);
+  expect(result.bothPremium).toBe(270);
+  expect(result.invalidFull).toMatch(/requires shop-provided detergent and fabcon/);
+  expect(result.noShopNoExtra).toMatchObject({price:190,lines:[{source:'customer',actual:70,paid:0,complimentary:0},{source:'customer',actual:80,paid:0,complimentary:0}],charges:[],detPlan:[]});
+  expect(result.twoLoadsPrice).toBe(420);
   expect(result.twoLoads).toEqual([[70,80],[70,80]]);
 });
 
@@ -83,7 +92,7 @@ test('New Order per-load editor saves a customer-provided fabcon choice and pric
   await ownerSession(page);
   await page.evaluate(()=>{const e=window.lndInventoryEngineV2.engine(),p=e.snapshot().products.find(item=>item.id===state.inventory.defaults.fabcon);const r=e.updateProduct({operationId:'cp-ui-premium-config',actor:'Owner',reason:'Synthetic UI test'},p.id,{pricing:{surchargePerLoad:30},consumption:{...p.consumption,usagePerLoad:80,extraServingQuantity:20,automaticDeduction:true}});if(!r.ok)throw new Error(r.code);});
   await page.locator('#nav [data-screen="pos"]').click();
-  await page.locator('#services .svc-full').click();
+  await page.locator('#services .svc-regular').click();
   await page.locator('#orderSupplyDetails > summary').click();
   await page.locator('#modifyOrderSupplies').click();
   const dialog=page.locator('#genericModal');
@@ -92,6 +101,7 @@ test('New Order per-load editor saves a customer-provided fabcon choice and pric
   await page.screenshot({path:testInfo.outputPath('per-load-consumable-editor.png'),fullPage:false});
   const det=dialog.locator('[data-cp-source="detergent"]');
   await expect(det.locator('option[value="none"]')).toHaveText('No consumable');
+  await det.selectOption(await page.evaluate(()=>state.inventory.defaults.detergent));
   await dialog.locator('[data-cp-paid="detergent"]').fill('2');
   await dialog.locator('[data-cp-complimentary="detergent"]').fill('25');
   await dialog.locator('[data-cp-source="fabcon"]').selectOption('customer');
@@ -100,19 +110,18 @@ test('New Order per-load editor saves a customer-provided fabcon choice and pric
   await dialog.locator('#cpSave').click();
   await expect(dialog).not.toHaveClass(/show/);
   await expect(page.locator('#total')).toContainText('235');
-  const saved=await page.evaluate(()=>({options:cartOptions.full[0],price:window.cartSubtotal(),charges:window.consumableOrderChargeLines(),plan:window.buildInventoryPlan(window.loadsFromCart('cp-editor-saved')[0])}));
+  const saved=await page.evaluate(()=>({options:cartOptions.regular[0],price:window.cartSubtotal(),charges:window.consumableOrderChargeLines(),plan:window.buildInventoryPlan(window.loadsFromCart('cp-editor-saved')[0])}));
   expect(saved.options.detergentPaidServings).toBe(2);
   expect(saved.options.detergentComplimentaryMl).toBe(25);
   expect(saved.options.fabcon).toBe('customer');
-  // One shop-provided supply uses the PHP 205 full-service tier. Two detergent
-  // extras add PHP 30; customer-provided premium fabcon adds no premium fee.
+  // One shop-provided standard supply is PHP 205. Two paid extras add PHP 30.
   expect(saved.price).toBe(235);
   expect(saved.charges).toHaveLength(2);
-  expect(saved.charges.map(charge=>[charge.component,charge.amount]).sort(([a],[b])=>a.localeCompare(b))).toEqual([['paid_extra',30],['supply_source_adjustment',-5]]);
+  expect(saved.charges.map(charge=>[charge.component,charge.amount]).sort(([a],[b])=>a.localeCompare(b))).toEqual([['initial_consumable',15],['paid_extra',30]]);
   expect(saved.plan).toEqual([{productId:expect.any(String),qty:175,unit:'mL',containerId:null}]);
 });
 
-test('Regular Wash/Dry/Fold package defaults to customer supplies and applies the PHP 190/205/210 tiers',async({page},testInfo)=>{
+test('Regular Wash/Dry/Fold options automatically become Full Service when both shop supplies are selected',async({page},testInfo)=>{
   await ownerSession(page);
   const result=await page.evaluate(()=>{
     cart={regular:1};cartOptions={};window.renderCart();
@@ -122,14 +131,137 @@ test('Regular Wash/Dry/Fold package defaults to customer supplies and applies th
     options.fabcon=state.inventory.defaults.fabcon;
     const bothShop=window.cartSubtotal();
     const load=window.loadsFromCart('cp-regular')[0];
-    return {standard,oneShop,bothShop,defaults:{det:cartOptions.regular[0].detergent,fab:cartOptions.regular[0].fabcon},snapshot:load.consumablePricing};
+    const effectiveOptions=(cartOptions.full?.[0]||cartOptions.regular?.[0]);
+    return {standard,oneShop,bothShop,cart:structuredClone(cart),defaults:{det:effectiveOptions?.detergent,fab:effectiveOptions?.fabcon},snapshot:load.consumablePricing};
   });
   await page.screenshot({path:testInfo.outputPath('regular-service-supply-tier.png'),fullPage:false});
   expect(result.standard).toBe(190);
   expect(result.oneShop).toBe(205);
   expect(result.bothShop).toBe(210);
   expect(result.snapshot.supplies.map(line=>line.source)).toEqual(['shop','shop']);
-  expect(result.snapshot.baseAdjustment).toBe(20);
+  expect(result.snapshot).toMatchObject({serviceId:'full',automaticFullService:true,autoSavings:10});
+  expect(result.cart).toEqual({full:1});
+});
+
+test('automatic Full Service conversion reverses and reapplies per load while retaining selected extras',async({page})=>{
+  await ownerSession(page);
+  const result=await page.evaluate(()=>{
+    const det=state.inventory.defaults.detergent,fab=state.inventory.defaults.fabcon;
+    cart={regular:2};cartOptions={regular:[{detergent:det,fabcon:fab,detergentPaidServings:2,detergentComplimentaryMl:25},{detergent:'customer',fabcon:'customer'}]};window.renderCart();
+    const converted={cart:structuredClone(cart),options:structuredClone(cartOptions.full),total:window.cartSubtotal(),note:document.querySelector('.cp-auto-full-note')?.textContent||''};
+    cartOptions.full[0].fabcon='customer';window.renderCart();
+    const reversed={cart:structuredClone(cart),options:structuredClone(cartOptions.regular),total:window.cartSubtotal()};
+    cartOptions.regular[0].fabcon=fab;window.renderCart();
+    const reapplied={cart:structuredClone(cart),options:structuredClone(cartOptions.full),total:window.cartSubtotal(),loads:window.loadsFromCart('cp-convert').map(load=>({serviceId:load.serviceId,consumablePricing:load.consumablePricing}))};
+    return {converted,reversed,reapplied};
+  });
+  expect(result.converted.cart).toEqual({regular:1,full:1});
+  expect(result.converted.total).toBe(430);
+  expect(result.converted.note).toContain('₱10.00 less');
+  expect(result.converted.options[0]).toMatchObject({detergentPaidServings:2,detergentComplimentaryMl:25,__autoFullFromRegular:true});
+  expect(result.reversed.cart).toEqual({regular:2});
+  expect(result.reversed.total).toBe(425);
+  expect(result.reapplied.cart).toEqual({regular:1,full:1});
+  expect(result.reapplied.total).toBe(430);
+  expect(result.reapplied.loads.map(load=>load.serviceId).sort()).toEqual(['full','regular']);
+  expect(result.reapplied.loads.find(load=>load.serviceId==='full').consumablePricing.supplies[0]).toMatchObject({actualQuantity:175,paidServingCount:2,complimentaryExtraQuantity:25});
+});
+
+test('conversion uses stable service IDs, handles selection order, and fails closed on invalid Full Service configuration',async({page})=>{
+  await ownerSession(page);
+  const result=await page.evaluate(()=>{
+    const full=state.catalog.find(item=>item.id==='full'),det=state.inventory.defaults.detergent,fab=state.inventory.defaults.fabcon;
+    full.name='Owner-renamed Full Service';
+    cart={regular:1};cartOptions={regular:[{detergent:'customer',fabcon:fab}]};
+    const fabFirst=window.cartSubtotal();cartOptions.regular[0].detergent=det;
+    const converted=window.cartSubtotal(),effective=structuredClone(cart),name=state.catalog.find(item=>item.id==='full').name;
+    full.active=false;cart={regular:1};cartOptions={regular:[{detergent:det,fabcon:fab}]};
+    const disabled={price:window.cartSubtotal(),error:window.validateConsumableOrder()};
+    full.active=true;full.workflow=['wash','dry'];
+    const invalidMapping=window.validateConsumableOrder();
+    return {fabFirst,converted,effective,name,disabled,invalidMapping};
+  });
+  expect(result.fabFirst).toBe(205);
+  expect(result.converted).toBe(210);
+  expect(result.effective).toEqual({full:1});
+  expect(result.name).toBe('Owner-renamed Full Service');
+  expect(result.disabled.price).toBe(220);
+  expect(result.disabled.error).toMatch(/Full Service is unavailable or does not map/);
+  expect(result.invalidMapping).toMatch(/Full Service is unavailable or does not map/);
+});
+
+test('existing legacy-category detergent editor exposes configuration without changing inventory identity or history',async({page})=>{
+  await ownerSession(page);
+  const identity=await page.evaluate(()=>{
+    const engine=window.lndInventoryEngineV2.engine(),id=state.inventory.defaults.detergent,p=engine.snapshot().products.find(item=>item.id===id);
+    const configured=engine.updateProduct({operationId:'cp-legacy-editor-fixture',actor:'Owner',reason:'Synthetic persisted legacy product'},id,{category:'detergent',consumption:{...p.consumption,usagePerLoad:0,extraServingQuantity:0,automaticDeduction:true},pricing:{surchargePerLoad:0}});if(!configured.ok)throw new Error(configured.code);
+    state.transactions.push({id:'cp-legacy-reference',items:[],loads:[{id:'cp-legacy-load',consumables:{detergent:id}}],charges:[],payments:[]});save();
+    const current=engine.snapshot();return {id,total:engine.totalTicks(id),packages:current.packageDefinitions.filter(item=>item.productId===id),movements:current.movements.filter(item=>item.productId===id),refs:state.transactions.at(-1).loads[0].consumables.detergent};
+  });
+  await page.locator('#nav [data-screen="inventory"]').click();
+  await page.locator(`[data-ir-actions="${identity.id}"]`).click();
+  await page.locator('[data-ir-submenu="manage"]').click();
+  await page.locator('[data-ir-menu="edit-product"]').click();
+  const dialog=page.locator('#genericModal');
+  await expect(dialog.locator('#irEditUsage')).toBeVisible();
+  await expect(dialog.locator('#irEditExtraServing')).toBeVisible();
+  await expect(dialog.locator('#irEditSurcharge')).toBeVisible();
+  await expect(dialog.locator('#irEditUsage')).toHaveValue('0');
+  await expect(dialog.locator('#irEditExtraServing')).toHaveValue('0');
+  await expect(dialog.locator('#irEditSurcharge')).toHaveValue('0');
+  await dialog.locator('#irSubmit').click();
+  const after=await page.evaluate(id=>{const e=window.lndInventoryEngineV2.engine(),p=e.snapshot().products.find(item=>item.id===id);return{id:p.id,category:p.category,usage:p.consumption.usagePerLoad,extra:p.consumption.extraServingQuantity,surcharge:p.pricing.surchargePerLoad,total:e.totalTicks(id),packages:e.snapshot().packageDefinitions.filter(item=>item.productId===id),movements:e.snapshot().movements.filter(item=>item.productId===id),ref:state.transactions.at(-1).loads[0].consumables.detergent};},identity.id);
+  expect(after).toMatchObject({id:identity.id,category:'detergent',usage:0,extra:0,surcharge:0,total:identity.total,ref:identity.refs});
+  expect(after.packages).toEqual(identity.packages);
+  expect(after.movements).toEqual(identity.movements);
+});
+
+test('inventory product list accepts repeated vertical touch gestures in By Product and By Packaging views',async({page})=>{
+  await page.setViewportSize({width:1097,height:634});
+  await ownerSession(page);
+  await page.evaluate(()=>{
+    const engine=window.lndInventoryEngineV2.engine();
+    if(!engine.setMode({operationId:'cp-scroll-packaged',actor:'Owner',reason:'Synthetic touch-scroll fixture'},'packaged').ok)throw new Error('Could not enable packaged inventory');
+    for(let index=0;index<24;index++){
+      const id=`cp-scroll-product-${index}`;
+      const added=engine.addProduct({operationId:`${id}:create`,actor:'Owner',reason:'Synthetic touch-scroll fixture'},{id,name:`Scroll Product ${String(index).padStart(2,'0')}`,category:index%2?'Fabcon':'Detergent',baseUnit:'mL',openingStock:0,openingStockTicks:0,lowStockTicks:0,approachingLowTicks:0,consumption:{usagePerLoad:0,extraServingQuantity:40,automaticDeduction:false}});
+      if(!added.ok)throw new Error(`Product fixture failed: ${added.code}`);
+      const defined=engine.definePackage({operationId:`${id}:package`,actor:'Owner',reason:'Synthetic touch-scroll fixture'},id,{id:`${id}:500`,label:'500 mL pouch',size:500});
+      if(!defined.ok)throw new Error(`Package fixture failed: ${defined.code}`);
+    }
+    state.inventoryPage='stock';state.inventoryStatusFilter='all';
+    window.setInventoryView?.('by-product');window.renderInventory?.();save();
+  });
+  await page.locator('#nav [data-screen="inventory"]').click();
+  const cdp=await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  const swipeList=async()=>{
+    const list=page.locator('#inventoryRedesignRoot .ir-list-scroll');
+    await expect(list).toBeVisible();
+    await list.evaluate(element=>{element.scrollTop=0;});
+    const before=await list.evaluate(element=>({top:element.scrollTop,height:element.scrollHeight,client:element.clientHeight,rect:(()=>{const r=element.getBoundingClientRect();return{x:r.left,y:r.top,width:r.width,height:r.height}})(),touch:getComputedStyle(element).touchAction,overflow:getComputedStyle(element).overflowY}));
+    expect(before.height).toBeGreaterThan(before.client);
+    expect(before.touch).toContain('pan-y');
+    expect(before.overflow).toBe('auto');
+    const x=Math.round(before.rect.x+Math.min(before.rect.width/2,240)),startY=Math.round(before.rect.y+before.rect.height*0.72);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:startY,id:1}]});
+    for(const delta of [35,75,115,155,195])await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:startY-delta,id:1}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await expect.poll(()=>list.evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
+    return await list.evaluate(element=>element.scrollTop);
+  };
+  expect(await swipeList()).toBeGreaterThan(0);
+  await page.locator('[data-ir-view]').click();
+  await page.getByRole('menuitemradio',{name:/By Packaging/}).click();
+  expect(await swipeList()).toBeGreaterThan(0);
+  // Exercise the same list after modal scroll locking and repeated navigation.
+  await page.locator('[data-ir-add]').click();
+  await expect(page.locator('#genericModal')).toHaveClass(/show/);
+  await page.locator('#irCancel').click();
+  await page.locator('#nav [data-screen="dashboard"]').click();
+  await page.locator('#nav [data-screen="inventory"]').click();
+  expect(await swipeList()).toBeGreaterThan(0);
+  await cdp.detach();
 });
 
 test('multiple loads retain independent product choices, premium fees, extra charges, and stock plans',async({page},testInfo)=>{
@@ -141,16 +273,19 @@ test('multiple loads retain independent product choices, premium fees, extra cha
     if(!add.ok)throw new Error('Could not create synthetic premium detergent '+add.code);
     const stockDefault=engine.updateProduct({operationId:'cp-multi-default-config',actor:'Owner',reason:'Synthetic multi-load fixture'},standard.id,{consumption:{...standard.consumption,usagePerLoad:70,extraServingQuantity:40,automaticDeduction:true},pricing:{surchargePerLoad:0}});
     if(!stockDefault.ok)throw new Error(stockDefault.code);
-    state.inventory.automaticDeduction=true;cart={full:2};cartOptions={full:[{detergent:standard.id,fabcon:state.inventory.defaults.fabcon},{detergent:premium.id,fabcon:'customer',detergentPaidServings:1}]};
-    const price=window.cartSubtotal(),loads=window.loadsFromCart('cp-mixed-loads');window.renderCart();return {price,loads:loads.map(load=>({product:load.consumablePricing.supplies.map(line=>line.productId),sources:load.consumablePricing.supplies.map(line=>line.source),actual:load.consumablePricing.supplies.map(line=>line.actualQuantity),plan:window.buildInventoryPlan(load)})),charges:window.consumableOrderChargeLines().map(line=>[line.component,line.amount])};
+    const defaultFab=engine.snapshot().products.find(p=>p.id===state.inventory.defaults.fabcon),fabConfig=engine.updateProduct({operationId:'cp-multi-fab-config',actor:'Owner',reason:'Synthetic multi-load fixture'},defaultFab.id,{consumption:{...defaultFab.consumption,usagePerLoad:80,extraServingQuantity:40,automaticDeduction:true},pricing:{surchargePerLoad:0}});if(!fabConfig.ok)throw new Error(fabConfig.code);
+    state.inventory.automaticDeduction=true;cart={regular:2};cartOptions={regular:[{detergent:standard.id,fabcon:state.inventory.defaults.fabcon},{detergent:premium.id,fabcon:'customer',detergentPaidServings:1}]};
+    const price=window.cartSubtotal(),loads=window.loadsFromCart('cp-mixed-loads');window.renderCart();return {price,loads:loads.map(load=>({serviceId:load.serviceId,product:load.consumablePricing.supplies.map(line=>line.productId),sources:load.consumablePricing.supplies.map(line=>line.source),actual:load.consumablePricing.supplies.map(line=>line.actualQuantity),plan:window.buildInventoryPlan(load)})),charges:window.consumableOrderChargeLines().map(line=>[line.component,line.amount])};
   });
   await page.screenshot({path:testInfo.outputPath('multiple-load-consumable-pricing.png'),fullPage:false});
   expect(result.price).toBe(460);
-  expect(result.loads[0].actual).toEqual([70,80]);
-  expect(result.loads[1].sources).toEqual(['shop','customer']);
-  expect(result.loads[1].actual).toEqual([90,80]);
-  expect(result.loads[1].plan).toEqual([{productId:expect.any(String),qty:90,unit:'mL',containerId:null}]);
-  expect(result.charges).toEqual([['supply_source_adjustment',-5],['premium_surcharge',30],['paid_extra',15]]);
+  expect(result.loads.map(load=>load.serviceId).sort()).toEqual(['full','regular']);
+  expect(result.loads.find(load=>load.serviceId==='full').actual).toEqual([70,80]);
+  const regularLoad=result.loads.find(load=>load.serviceId==='regular');
+  expect(regularLoad.sources).toEqual(['shop','customer']);
+  expect(regularLoad.actual).toEqual([90,80]);
+  expect(regularLoad.plan).toEqual([{productId:expect.any(String),qty:90,unit:'mL',containerId:null}]);
+  expect(result.charges).toEqual([['initial_consumable',15],['premium_surcharge',30],['paid_extra',15]]);
 });
 
 test('Stable pricing upgrade preserves custom catalog values, legacy charges and intentionally unlinked add-ons', async ({ page }) => {
@@ -162,8 +297,10 @@ test('Stable pricing upgrade preserves custom catalog values, legacy charges and
     const before = await page.evaluate(() => {
       const key = 'lndPublicDemo';
       const data = JSON.parse(localStorage.getItem(key));
-      data.catalog.find(item => item.id === 'full').price = 230;
-      data.catalog.find(item => item.id === 'det').price = 17;
+      data.catalog.find(item => item.id === 'full').price = 205;
+      const linkedAddon=data.catalog.find(item => item.id === 'det');
+      linkedAddon.price = 17;
+      linkedAddon.inventoryCategory = 'detergent';
       const charges = [{name:'Full Service',amount:230},{name:'Manual premium add-on',amount:30}];
       data.transactions = [{id:99071,createdAt:Date.now(),customer:'Synthetic Legacy Pricing',total:260,subtotal:260,items:[['Full Service',1,230]],charges,payments:[],loads:[]}];
       localStorage.setItem(key, JSON.stringify(data));
@@ -174,8 +311,8 @@ test('Stable pricing upgrade preserves custom catalog values, legacy charges and
     await page.waitForFunction(() => typeof window.calculateConsumableOrderPricing === 'function');
     await ownerSession(page);
     const upgraded = await page.evaluate(() => {
-      cart = { full:1 };
-      cartOptions = { full:[{detergent:state.inventory.defaults.detergent,fabcon:'customer',detergentPaidServings:2}] };
+      cart = { regular:1 };
+      cartOptions = { regular:[{detergent:state.inventory.defaults.detergent,fabcon:'customer',detergentPaidServings:2}] };
       const det = state.catalog.find(item => item.id === 'det');
       const customized = {price:det.price,category:det.inventoryCategory,total:window.cartSubtotal()};
       det.price = 0;
@@ -185,19 +322,19 @@ test('Stable pricing upgrade preserves custom catalog values, legacy charges and
       save();
       return {customized,zeroPrice,transaction:state.transactions.find(item => item.id === 99071)};
     });
-    expect(upgraded.customized).toEqual({price:17,category:'detergent',total:259});
-    expect(upgraded.zeroPrice).toEqual({total:225,servings:2});
+  expect(upgraded.customized).toEqual({price:17,category:'detergent',total:239});
+    expect(upgraded.zeroPrice).toEqual({total:205,servings:2});
     expect(upgraded.transaction).toMatchObject({total:260,charges:before.charges});
     expect(upgraded.transaction).not.toHaveProperty('consumablePricing');
     await page.reload();
     const unlinked = await page.evaluate(() => {
-      cart = { full:1 };
-      cartOptions = { full:[{detergent:state.inventory.defaults.detergent,fabcon:'customer',detergentPaidServings:2,detergentComplimentaryMl:25}] };
+      cart = { regular:1 };
+      cartOptions = { regular:[{detergent:state.inventory.defaults.detergent,fabcon:'customer',detergentPaidServings:2,detergentComplimentaryMl:25}] };
       const det = state.catalog.find(item => item.id === 'det');
       const line = window.calculateConsumableOrderPricing()[0].lines[0];
       return {category:det.inventoryCategory,price:det.price,total:window.cartSubtotal(),actual:line.actualQuantity,servings:line.paidServingCount};
     });
-    expect(unlinked).toEqual({category:null,price:17,total:225,actual:95,servings:0});
+    expect(unlinked).toEqual({category:null,price:17,total:205,actual:95,servings:0});
   } finally {
     await page.request.post('/__test__/upgrade-stable');
   }
@@ -215,8 +352,8 @@ test('checkout persists linked charges and stock quantities through receipt and 
     const configured = engine.updateProduct({operationId:'cp-checkout-config',actor:'Owner',reason:'Synthetic pricing checkout'},id,{consumption:{...product.consumption,usagePerLoad:70,extraServingQuantity:40,automaticDeduction:true},pricing:{surchargePerLoad:0}});
     if (!configured.ok) throw new Error(configured.code);
     state.inventory.automaticDeduction = true;
-    cart = {full:1};
-    cartOptions = {full:[{detergent:id,fabcon:'customer',detergentPaidServings:2,detergentComplimentaryMl:25}]};
+    cart = {regular:1};
+    cartOptions = {regular:[{detergent:id,fabcon:'customer',detergentPaidServings:2,detergentComplimentaryMl:25}]};
     window.renderCart();
     save();
     return {id,stock:engine.total(id),orders:state.transactions.length};
@@ -232,7 +369,7 @@ test('checkout persists linked charges and stock quantities through receipt and 
     const t = state.transactions.at(-1), load = t.loads[0], receipt = window.LNDReceiptPresentation(t);
     return {id:t.id,total:t.total,payments:t.payments,stock:window.lndInventoryEngineV2.engine().total(productId),actual:load.consumablePricing.supplies[0],charges:receipt.extras.map(({amount})=>amount),receiptTotal:receipt.total};
   }, before.id);
-  expect(confirmed).toMatchObject({total:235,payments:[],stock:before.stock-175,actual:{actualQuantity:175,paidServingCount:2,complimentaryExtraQuantity:25},charges:[-5,30],receiptTotal:235});
+  expect(confirmed).toMatchObject({total:235,payments:[],stock:before.stock-175,actual:{actualQuantity:175,paidServingCount:2,complimentaryExtraQuantity:25},charges:[15,30],receiptTotal:235});
   await page.locator('#nav [data-screen="dashboard"]').click();
   const file = page.waitForEvent('download');
   await page.locator('#exportDetailsCsv').click();
