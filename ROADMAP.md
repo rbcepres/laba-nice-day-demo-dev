@@ -367,3 +367,5 @@ Published and live-verified on 2026-12-25. Pages build `51634708699`; tested app
 ### DEV .21 follow-up — responsive scroll ownership — 2026-12-25
 
 The .20 physical report established a portrait scroll-chain trap: the 1131px list had no internal range, the document had 511px, and the list used `overscroll-y: contain`. The targeted narrow-layout fix lets the document receive vertical gestures; landscape retains the bounded list as its scroll owner. Candidate `a4d528b4d4cf0b3d0d3eee9c52a6bd4637ff1949` passed focused 13/13, engine 47/47 and full Playwright 206/206. Remaining gate: physical retest of scrolling in both views and orientations. Do not repeat accepted .19 B–E. `.20` is rollback. UX-MODAL-01 remains proposal-only; INT-02 paused; no Stable changes.
+
+The `.21` correction is published to DEV and live-verified (release commit `fd511d966d131f9c3d88c5f67e638e817749ba9f`, Pages build `1502198625`). `INV-SCROLL-01` remains open only for focused physical verification on the separate DEV tablet.
