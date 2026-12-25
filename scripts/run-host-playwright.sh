@@ -4,14 +4,14 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 STABLE_FIXTURE="${LND_STABLE_ROOT:-$HOME/LND/worktrees/lnd-stable-v16.5.12-regression}"
 CDP_ENDPOINT="http://127.0.0.1:19437"
-TEST_PORT="4174"
+TEST_PORT="4176"
 MODE="${1:-focused}"
 BROWSER_MODE="${2:-external}"
 DEPENDENCY_SOURCE="${LND_PLAYWRIGHT_DEPENDENCIES:-$HOME/LND/laba-nice-day-demo-dev/node_modules}"
 
 cd "$ROOT"
 if [[ "$PWD" != "$ROOT" ]]; then echo "Unexpected worktree: $PWD" >&2; exit 2; fi
-if [[ "$MODE" != "focused" && "$MODE" != "full" && "$MODE" != "gated" ]]; then echo "Usage: bash scripts/run-host-playwright.sh [focused|full|gated] [external|managed]" >&2; exit 2; fi
+if [[ "$MODE" != "focused" && "$MODE" != "full" && "$MODE" != "gated" && "$MODE" != "auth-disabled" && "$MODE" != "auth-enabled" && "$MODE" != "auth-smoke" ]]; then echo "Usage: bash scripts/run-host-playwright.sh [focused|full|gated|auth-smoke|auth-disabled|auth-enabled] [external|managed]" >&2; exit 2; fi
 if [[ "$BROWSER_MODE" != "external" && "$BROWSER_MODE" != "managed" ]]; then echo "Browser mode must be external or managed" >&2; exit 2; fi
 if [[ ! -d "$STABLE_FIXTURE" ]] || ! rg -q 'v16\.5\.12' "$STABLE_FIXTURE/sw.js"; then
   echo "Expected synthetic Stable v16.5.12 fixture missing or mismatched: $STABLE_FIXTURE" >&2; exit 2
@@ -49,6 +49,7 @@ if lsof -nP -iTCP:"$TEST_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
 fi
 
 export LND_TEST_PORT="$TEST_PORT"
+export LND_AUTH_TEST_ENABLED="${LND_AUTH_TEST_ENABLED:-0}"
 export LND_STABLE_ROOT="$STABLE_FIXTURE"
 export LND_UX_RELEASE_EVIDENCE_DIR="$RUN_DIR/visuals"
 export NO_PROXY="${NO_PROXY:+$NO_PROXY,}127.0.0.1,localhost"
@@ -83,7 +84,29 @@ set +e
     echo "Managed mode launches one task-owned Chrome in an isolated temporary profile, exposes CDP on loopback only, waits at most 45 seconds, and cleans up only its process group."
   fi
   run_status=0
-  if [[ "$MODE" == "full" ]]; then
+  if [[ "$MODE" == "auth-smoke" ]]; then
+    export LND_AUTH_TEST_ENABLED=0
+    echo "Authentication configuration smoke: disabled default plus explicit enabled-mode probes"
+    LND_TEST_ARTIFACTS="$RUN_DIR/auth-smoke" ./node_modules/.bin/playwright test --config=playwright.config.mjs tests/auth-config-modes.spec.mjs
+    run_status=$?
+  elif [[ "$MODE" == "auth-disabled" ]]; then
+    export LND_AUTH_TEST_ENABLED=0
+    echo "Authentication configuration: disabled; legacy Stable .12 authentication compatibility path"
+    LND_TEST_ARTIFACTS="$RUN_DIR/auth-disabled" ./node_modules/.bin/playwright test --config=playwright.config.mjs tests/auth-config-modes.spec.mjs tests/auth-credential-offline.spec.mjs tests/consumable-pricing.spec.mjs tests/inventory-redesign.spec.mjs tests/payment-transactions.spec.mjs
+    run_status=$?
+  elif [[ "$MODE" == "auth-enabled" ]]; then
+    export LND_AUTH_TEST_ENABLED=1
+    echo "Authentication configuration: enabled; enhanced authentication regression plus full cumulative suite"
+    node --test tests/consumable-pricing-core.test.mjs tests/inventory-engine.test.mjs
+    node_status=$?
+    if [[ "$node_status" != 0 ]]; then
+      echo "Node regression failed; enabled browser regression not started."
+      run_status="$node_status"
+    else
+      LND_TEST_ARTIFACTS="$RUN_DIR/auth-enabled" ./node_modules/.bin/playwright test --config=playwright.config.mjs
+      run_status=$?
+    fi
+  elif [[ "$MODE" == "full" ]]; then
     node --test tests/consumable-pricing-core.test.mjs tests/inventory-engine.test.mjs
     node_status=$?
     if [[ "$node_status" != 0 ]]; then

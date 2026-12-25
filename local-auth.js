@@ -1,3 +1,5 @@
+/* Enhanced PIN authentication is selected only by the immutable release configuration. */
+if (window.LND_RELEASE_CONFIG?.authenticationEnabled === true) {
 /* Interim v16.5.13 local operational authentication. This is not server-side security. */
 (() => {
   const key = 'lndPublicDemo';
@@ -213,7 +215,7 @@
   button('exportBackup',async()=>{
     if(!user()||!allows(user(),'backups.export'))return deny();const grant=await verifyFreshForActive('backups.export');if(!grant)return;
     const copy=window.lndCredentialFreeState(state);
-    const payload={app:'Laba Nice Day',appVersion:window.__lndCandidateVersion?.replace(/^v/,'')||'16.5.13-dev.2.2.21',schemaVersion:copy.schemaVersion||1,exportedAt:new Date().toISOString(),data:copy};const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.href=url;a.download=`laba-nice-day-backup-${Date.now()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);window.lndRecordApproval(grant,'BACKUP_EXPORTED');window.audit?.('BACKUP_EXPORTED','system','browser','Credential-free browser backup exported');window.save?.();
+    const payload={app:'Laba Nice Day',appVersion:window.__lndCandidateVersion?.replace(/^v/,'')||'16.5.13',schemaVersion:copy.schemaVersion||1,exportedAt:new Date().toISOString(),data:copy};const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.href=url;a.download=`laba-nice-day-backup-${Date.now()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);window.lndRecordApproval(grant,'BACKUP_EXPORTED');window.audit?.('BACKUP_EXPORTED','system','browser','Credential-free browser backup exported');window.save?.();
   });
   button('resetDemo',async()=>{
     if(!user()||!allows(user(),'app.reset'))return deny();const actorId=user().id,grant=await verifyFreshForActive('app.reset');if(!grant)return;if(!confirm('Reset all application data on this device? This cannot be undone.'))return;if(grant.actorId!==user()?.id||!allows(user(),'app.reset'))return deny();
@@ -301,3 +303,5 @@ window.passcodeApproval=async(title,body,actionLabel='Approve')=>{
   const grant=await window.lndFreshApproval?.(permission,title||'Restricted action');
   if(!grant)return null;window.lndRecordApproval?.(grant,permission==='customers.edit'?'CUSTOMER_UPDATED':'');return 'APPROVED';
 };
+
+}

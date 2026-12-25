@@ -529,7 +529,7 @@ test('service worker controls the app and serves cached navigation offline', asy
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10_000 });
   const cacheNames = await page.evaluate(() => caches.keys());
   const candidateVersion = await page.evaluate(() => window.__lndCandidateVersion);
-  expect(cacheNames).toContain(`lnd-demo-dev-${candidateVersion}`);
+  expect(cacheNames).toContain('lnd-demo-dev-v16.5.13-dev.2.2.22');
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#pos')).toBeVisible();
@@ -737,10 +737,12 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
     });
   });
   const candidateCaches = await page.evaluate(() => caches.keys());
-  const candidateCache = candidateCaches.find(name => name.startsWith('lnd-demo-dev-'));
+  const candidateCache = candidateCaches.find(name => name === 'lnd-demo-dev-v16.5.13-dev.2.2.22');
   expect(candidateCache).toBeTruthy();
   expect(candidateCaches).toContain('lnd-demo-v16.5.12');
+  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.13-dev.2.2.22');
   await page.reload();
+  expect(await page.evaluate(() => window.__lndCandidateVersion)).toBe('v16.5.13-dev.2.2.22');
   const upgraded = await state(page);
   expect(upgraded.transactions[0]).toMatchObject({ id: 99001, customer: 'Synthetic Upgrade Customer' });
   expect(upgraded.transactions[0].payments).toHaveLength(3);
@@ -753,6 +755,25 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
   expect(upgraded.printSettings).toMatchObject({ transport: 'bridge', paperWidthMm: 80, receiptShopName: 'Synthetic Upgrade Shop' });
   expect(await readSyntheticProof(page)).toMatchObject({ id: 'synthetic-upgrade-proof', type: 'image/png' });
   expect(await readSyntheticMerchantQr(page)).toEqual(merchantBefore);
+
+  // Represent a legitimate record written while the new application is active.
+  // The snapshot fields are deliberately retained as historical data on rollback.
+  await page.evaluate(() => {
+    const current = JSON.parse(localStorage.getItem('lndPublicDemo'));
+    current.transactions.push({
+      id: 99002, createdAt: Date.now(), customer: 'Synthetic Post-Upgrade Customer', phone: '0000000001',
+      total: 225, subtotal: 225, items: [['Full Service', 1, 210], ['Extra Detergent', 1, 15]],
+      charges: [{ component: 'service', name: 'Full Service', amount: 210 }, { component: 'detergent-extra', name: 'Extra Detergent', amount: 15 }],
+      payments: [{ paymentId: 'synthetic-post-upgrade-payment', transactionId: 99002, amount: 50, method: 'Cash', status: 'Verified' }],
+      loads: [{ id: '99002-1', serviceId: 'full', consumablePricing: {
+        version: 2, serviceId: 'full', serviceName: 'Full Service', actorId: 'owner', actorName: 'Synthetic Owner', servicePriceSnapshot: 210,
+        supplies: [{ kind: 'detergent', source: 'shop', productId: 'synthetic-upgrade-stock', productName: 'Synthetic Upgrade Stock',
+          actualQuantity: 110, initialQuantity: 70, extraServingQuantity: 40, paidServingCount: 1, complimentaryExtraQuantity: 0,
+          paidExtraCharge: 15, premiumSurchargePerLoad: 0, priceSnapshot: { initialCharge: 0, premiumSurcharge: 0, paidExtraCharge: 15 } }]
+      } }]
+    });
+    localStorage.setItem('lndPublicDemo', JSON.stringify(current));
+  });
 
   const restartState = await page.context().storageState();
   const restartedContext = await browser.newContext({ storageState: restartState });
@@ -775,6 +796,12 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
   await page.waitForFunction(key => !!localStorage.getItem(key), storageKey);
   const rolledBack = await state(page);
   expect(rolledBack.transactions[0]).toMatchObject({ id: 99001, customer: 'Synthetic Upgrade Customer' });
+  expect(rolledBack.transactions[1]).toMatchObject({
+    id: 99002, customer: 'Synthetic Post-Upgrade Customer', total: 225,
+    payments: [{ paymentId: 'synthetic-post-upgrade-payment', amount: 50, method: 'Cash', status: 'Verified' }],
+    loads: [{ consumablePricing: { version: 2, serviceId: 'full', servicePriceSnapshot: 210,
+      supplies: [{ productId: 'synthetic-upgrade-stock', actualQuantity: 110, paidServingCount: 1, paidExtraCharge: 15 }] } }]
+  });
   expect(rolledBack.transactions[0].payments[0]).not.toHaveProperty('timestamp');
   expect(rolledBack.history[0]).toMatchObject({ id: 99000, status: 'Released' });
   expect(rolledBack.inventory.products).toContainEqual(expect.objectContaining({ id: 'synthetic-upgrade-stock' }));

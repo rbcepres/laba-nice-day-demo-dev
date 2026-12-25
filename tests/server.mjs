@@ -36,7 +36,10 @@ const server = createServer(async (req, res) => {
       res.writeHead(403).end('Forbidden');
       return;
     }
-    const body = await readFile(path);
+    let body = await readFile(path);
+    if (relative === 'release-config.js' && process.env.LND_AUTH_TEST_ENABLED === '1') {
+      body = Buffer.from(body.toString('utf8').replace('authenticationEnabled: false', 'authenticationEnabled: true'));
+    }
     res.writeHead(200, {
       'Content-Type': types[extname(path)] || 'application/octet-stream',
       'Cache-Control': 'no-store'

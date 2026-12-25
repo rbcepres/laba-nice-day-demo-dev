@@ -23,8 +23,12 @@ export const test = base.extend({
           {id:'staff',name:'Demo Attendant User',role:'attendant',pin:'123456'}
         ];
         state.users=[];
-        for(const item of profiles)state.users.push({id:item.id,name:item.name,role:item.role,active:true,credential:await window.lndLocalAuthCrypto.makeVerifier(item.pin),pinSetupRequired:false,mustChangePin:false,authFailures:0,authLockLevel:0,authLockedUntil:0});
-        state.authDefaultsVersion=6;state.authBootstrapRequired=false;state.session={userId:null,shiftStart:null,shiftUserId:null,locked:true};
+        const authEnabled=window.LND_RELEASE_CONFIG?.authenticationEnabled===true;
+        for(const item of profiles){
+          if(authEnabled)state.users.push({id:item.id,name:item.name,role:item.role,active:true,credential:await window.lndLocalAuthCrypto.makeVerifier(item.pin),pinSetupRequired:false,mustChangePin:false,authFailures:0,authLockLevel:0,authLockedUntil:0});
+          else {const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(item.pin));const pinHash=[...new Uint8Array(hash)].map(v=>v.toString(16).padStart(2,'0')).join('');state.users.push({id:item.id,name:item.name,role:item.role,active:true,pinHash});}
+        }
+        state.authDefaultsVersion=authEnabled?6:5;state.authBootstrapRequired=false;state.session={userId:null,shiftStart:null,shiftUserId:null,locked:true};
         localStorage.setItem('lndPublicDemo',JSON.stringify(state));
       });
       await page.reload();
