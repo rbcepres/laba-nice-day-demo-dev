@@ -398,3 +398,5 @@ This is a diagnostic session for the still-open `INV-SCROLL-01` physical failure
 6. Report whether each swipe scrolled immediately, whether the failure occurred, and which starting area was involved. Do not send a screenshot if business data is visible.
 
 No other inventory, pricing, customer, payment, authentication, or printing test needs to be repeated in this session. Once the gesture boundary is understood and a correction is made, the only acceptance retest required is the affected physical scrolling behavior in both views.
+
+DEV .20 is live and the diagnostic controls are available to Owner/System Administrator accounts. The only required physical follow-up remains `INV-SCROLL-01`; .19 checks B–E passed and are not repeated here.

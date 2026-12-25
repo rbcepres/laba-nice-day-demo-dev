@@ -572,6 +572,14 @@ Owner report for DEV .19: A — Inventory scrolling **FAILED**; B — Existing p
 
 The physical scrolling failure has not been reproduced in managed Chrome. Automated repeated touch tests pass for both list views, including swipes begun on row text, status, expansion and actions. Browser tests cannot establish Android standalone PWA touch acceptance. The browser/runtime investigation and the distinction between confirmed findings and hypotheses are recorded in `DEVELOPMENT_STATUS.md`.
 
-Immutable local diagnostic candidate: `2651743a21d82fc95de5d6bef769fe3b4bc0ec60`, version `.20`; this candidate is **not published**, not a fix, and not physical acceptance. Fresh managed one-worker evidence: focused 13/13; pricing/inventory engine 47/47; retained Playwright 204/204. Evidence directory: `artifacts/tablet-ux/host-side-runs/20261225T024154Z-543-gated/`.
+Immutable local diagnostic candidate: `2651743a21d82fc95de5d6bef769fe3b4bc0ec60`, version `.20`; this candidate is published and live-verified as a diagnostic aid, not a fix and not physical acceptance. Fresh managed one-worker evidence: focused 13/13; pricing/inventory engine 47/47; retained Playwright 204/204. Evidence directory: `artifacts/tablet-ux/host-side-runs/20261225T024154Z-543-gated/`.
 
 `UX-MODAL-01` is a separate audit-only proposal in `UX-MODAL-01_AUDIT.md`; no dialog layout or text changes have been made.
+
+### DEV .20 publication and live smoke — 2026-12-25
+
+Published DEV main fast-forwarded from .19 `7e47b429da9249c1e26f86a4f6e3204dbb6655d` to release/documentation checkpoint `7974f89aa45e78ec20e8452273213f9aefe6857a`; tested application commit is `2651743a21d82fc95de5d6bef769fe3b4bc0ec60`. The release contains the bounded DEV owner diagnostic plus version/cache, regression and documentation updates. `.19` remains the immediate rollback.
+
+Live HTTPS returned 200. App version and worker cache are `v16.5.13-dev.2.2.20` / `lnd-demo-dev-v16.5.13-dev.2.2.20`. SHA-256 matched tested files: `index.html` `ec9cf30998975fc93308de064cd42319feb0b0e74da1abf5e34ea9a1b4c584fa`; `sw.js` `5a266a62610605f36725aaa1ff348b69901a6a4883a1b5985bd821dfa6f668bc`; `manifest.webmanifest` `eaa1111dbab63b67cca59c8822e4b59252fc5388511d0457966c175fb0de6b1f`; `v27.js` `a65db0d9ce8bb1d9564fe1fbfb8da1bf62ec2ffc66fb04f1f2d747804774e601`; and `inventory-scroll-diagnostics.js` `8f05d4f816ac0d0b4ed8d966d159754235d0d13e053a463eca08663efb2d3c4c`. The live manifest matches the tested file (DEV name/icons and relative start URL/scope). A fresh private Chrome profile verified worker control, offline reload, diagnostic module availability, and zero uncaught page errors. The synthetic DEV origin `https://rbcepres.github.io` is distinct from Stable `https://lnd.rbcepres.com`; Stable was not opened. Live smoke evidence is retained at `artifacts/tablet-ux/host-side-runs/20261225T024154Z-543-gated/deployment/live-smoke.json`.
+
+The owner still needs to use the touch diagnostic to locate the physical scroll failure. Automated tests are not physical acceptance.
