@@ -12,7 +12,7 @@ async function openWithAuthMode(page, enabled) {
   await page.route('**/release-config.js', route => route.fulfill({
     status: 200,
     contentType: 'text/javascript',
-    body: enabled ? enabledConfig : `window.LND_RELEASE_CONFIG = Object.freeze({ candidateId: 'v16.5.13-dev.2.2.22', authenticationEnabled: false });`
+    body: enabled ? enabledConfig : `window.LND_RELEASE_CONFIG = Object.freeze({ candidateId: 'v16.5.13-dev.2.2.23', authenticationEnabled: false });`
   }));
   await page.setViewportSize({ width: 1097, height: 634 });
   await page.goto('/');
@@ -236,7 +236,7 @@ test('enabled-to-disabled transition preserves and accepts an enhanced credentia
   await seedPersistedV6MixedCredentials(page);
   const before = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
   await page.evaluate(() => { state.session = { userId: null, shiftUserId: null, shiftStart: null, locked: true }; localStorage.setItem('lndPublicDemo', JSON.stringify(state)); });
-  await page.route('**/release-config.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: `window.LND_RELEASE_CONFIG = Object.freeze({ candidateId: 'v16.5.13-dev.2.2.22', authenticationEnabled: false });` }));
+  await page.route('**/release-config.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: `window.LND_RELEASE_CONFIG = Object.freeze({ candidateId: 'v16.5.13-dev.2.2.23', authenticationEnabled: false });` }));
   await page.reload();
   expect(await page.evaluate(() => window.LND_RELEASE_CONFIG.authenticationEnabled)).toBe(false);
   await page.locator('#authUserList [data-auth-user="migrated-owner"]').click();
@@ -267,6 +267,99 @@ test('disabled compatibility approval verifies the selected enhanced credential 
   const stored = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
   expect(stored.users.find(user => user.id === 'migrated-owner').authFailures).toBe(0);
   expect(stored.users.find(user => user.id === 'migrated-owner').credential).toBeTruthy();
+});
+
+test('auth-disabled Edit User opens, preserves unchanged enhanced credentials, and keeps owner role limits', async ({ page }) => {
+  await openWithAuthMode(page, false);
+  await seedPersistedV6MixedCredentials(page);
+  await page.evaluate(() => { state.session = { userId: 'migrated-owner', shiftUserId: 'migrated-owner', shiftStart: Date.now(), locked: false }; localStorage.setItem('lndPublicDemo', JSON.stringify(state)); });
+  await page.reload();
+  const before = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();
+  await page.locator('[data-settings-tab="access"]').click();
+  await page.locator('[data-user-edit="enhanced-attendant"]').click();
+  await expect(page.locator('#ueName')).toBeVisible();
+  await expect(page.locator('#ueName')).toHaveValue('Synthetic New Attendant');
+  await expect(page.locator('#uePin')).toBeVisible();
+  const roleOptions = await page.locator('#ueRole option').evaluateAll(nodes => nodes.map(node => node.value));
+  expect(roleOptions).toEqual(['manager', 'attendant']);
+  await page.locator('#ueName').fill('Synthetic Edited Attendant');
+  await page.locator('#ueSave').click();
+  await expect(page.locator('#toast')).toContainText('User updated');
+  const after = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+  expect(after.users.find(user => user.id === 'enhanced-attendant').name).toBe('Synthetic Edited Attendant');
+  expect(after.users.find(user => user.id === 'enhanced-attendant').role).toBe('attendant');
+  expect(after.users.find(user => user.id === 'enhanced-attendant').credential).toEqual(before.users.find(user => user.id === 'enhanced-attendant').credential);
+  expect(after.users.find(user => user.id === 'migrated-owner').credential).toEqual(before.users.find(user => user.id === 'migrated-owner').credential);
+});
+
+test('auth-disabled legacy Edit User PIN reset preserves SHA-256 format and permits sign-in with the new PIN', async ({ page }) => {
+  await openWithAuthMode(page, false);
+  await seedPersistedV6MixedCredentials(page);
+  await page.evaluate(() => { state.session = { userId: 'legacy-owner', shiftUserId: 'legacy-owner', shiftStart: Date.now(), locked: false }; localStorage.setItem('lndPublicDemo', JSON.stringify(state)); });
+  await page.reload();
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();
+  await page.locator('[data-settings-tab="access"]').click();
+  await page.locator('[data-user-edit="legacy-owner"]').click();
+  await expect(page.locator('#ueName')).toBeVisible();
+  await expect(page.locator('#ueRole option')).toHaveCount(1);
+  await expect(page.locator('#ueRole')).toHaveValue('owner');
+  await page.locator('#uePin').fill('789012');
+  await page.locator('#ueSave').click();
+  await expect(page.locator('#toast')).toContainText('User updated');
+  const reset = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+  expect(reset.users.find(user => user.id === 'legacy-owner').pinHash).toMatch(/^[a-f0-9]{64}$/);
+  expect(reset.users.find(user => user.id === 'legacy-owner').credential).toBeUndefined();
+  expect(reset.users.find(user => user.id === 'legacy-owner').role).toBe('owner');
+  expect(reset.users.find(user => user.id === 'legacy-owner').pinSetupRequired).not.toBe(true);
+  await page.evaluate(() => { state.session = { userId: null, shiftUserId: null, shiftStart: null, locked: true }; localStorage.setItem('lndPublicDemo', JSON.stringify(state)); });
+  await page.reload();
+  await page.locator('#authUserList [data-auth-user="legacy-owner"]').click();
+  await page.locator('#authPin').fill('7890');
+  await page.locator('#authSignIn').click();
+  await expect(page.locator('#toast')).toContainText('Incorrect PIN');
+  await page.locator('#authPin').fill('789012');
+  await page.locator('#authSignIn').click();
+  await expect(page.locator('#authOverlay')).toBeHidden();
+  expect(await page.evaluate(() => window.currentUser()?.id)).toBe('legacy-owner');
+});
+
+test('auth-disabled attendant cannot access Edit User controls', async ({ page }) => {
+  await openWithAuthMode(page, false);
+  await seedPersistedV6MixedCredentials(page);
+  await page.evaluate(() => { state.session = { userId: 'enhanced-attendant', shiftUserId: 'enhanced-attendant', shiftStart: Date.now(), locked: false }; localStorage.setItem('lndPublicDemo', JSON.stringify(state)); });
+  await page.reload();
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();
+  await expect(page.locator('#usersAccessSection')).toBeHidden();
+  expect(await page.locator('[data-user-edit]:visible').count()).toBe(0);
+});
+
+test('auth-disabled Edit User reset keeps a migrated account in enhanced credential format', async ({ page }) => {
+  await openWithAuthMode(page, false);
+  await seedPersistedV6MixedCredentials(page);
+  await page.evaluate(() => { state.session = { userId: 'migrated-owner', shiftUserId: 'migrated-owner', shiftStart: Date.now(), locked: false }; localStorage.setItem('lndPublicDemo', JSON.stringify(state)); });
+  await page.reload();
+  const before = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();
+  await page.locator('[data-settings-tab="access"]').click();
+  await page.locator('[data-user-edit="enhanced-attendant"]').click();
+  await expect(page.locator('#ueName')).toBeVisible();
+  await page.locator('#uePin').fill('876543');
+  await page.locator('#ueSave').click();
+  await expect(page.locator('#toast')).toContainText('User updated');
+  const reset = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+  expect(reset.users.find(user => user.id === 'enhanced-attendant').credential).toMatchObject({ algorithm: 'PBKDF2-HMAC-SHA-256', iterations: 600000 });
+  expect(reset.users.find(user => user.id === 'enhanced-attendant').credential.verifier).not.toBe(before.users.find(user => user.id === 'enhanced-attendant').credential.verifier);
+  expect(reset.users.find(user => user.id === 'enhanced-attendant').pinHash).toBeUndefined();
+  expect(reset.users.find(user => user.id === 'enhanced-attendant').recoveryVerifier).toBeUndefined();
+  expect(reset.users.find(user => user.id === 'migrated-owner').credential).toEqual(before.users.find(user => user.id === 'migrated-owner').credential);
+  await page.evaluate(() => { state.session = { userId: null, shiftUserId: null, shiftStart: null, locked: true }; localStorage.setItem('lndPublicDemo', JSON.stringify(state)); });
+  await page.reload();
+  await page.locator('#authUserList [data-auth-user="enhanced-attendant"]').click();
+  await page.locator('#authPin').fill('876543');
+  await page.locator('#authSignIn').click();
+  await expect(page.locator('#authOverlay')).toBeHidden();
+  expect(await page.evaluate(() => window.currentUser()?.id)).toBe('enhanced-attendant');
 });
 
 test('disabled release signs in enhanced-created and legacy accounts with their own role boundaries', async ({ page }) => {
