@@ -410,3 +410,5 @@ DEV .20 is live and the diagnostic controls are available to Owner/System Admini
 5. If any gesture still fails, open Settings → System → Inventory touch diagnostics · DEV, capture the failing gesture, and send only the copied report.
 
 Expected: portrait document scrolling works from inside and outside either list; landscape list scrolling remains contained and works. Report only failures or unexpected behavior; do not repeat accepted product configuration, pricing, extras, authentication, payment or printing checks. Estimated time: 8–12 minutes. Automated evidence is not physical acceptance. `INV-SCROLL-01` remains open until this check passes.
+
+Owner disposition: **checks A, B and C passed without exceptions**. `INV-SCROLL-01` is closed. DEV `.21` remains the physically accepted baseline. The diagnostic remains available in DEV but must be removed from the eventual Stable promotion package as a release cleanup item; no cleanup-only DEV publication is required.

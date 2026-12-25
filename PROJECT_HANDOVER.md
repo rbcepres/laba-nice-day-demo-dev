@@ -449,3 +449,11 @@ The owner still needs to use the touch diagnostic to locate the physical scroll 
 Candidate `a4d528b4d4cf0b3d0d3eee9c52a6bd4637ff1949` corrects responsive vertical scroll ownership. In portrait/narrow layout, the document scrolls when a gesture starts inside a list with no internal range; in landscape, the list retains its own range. The trigger was confirmed from the physical diagnostic and reproduced in the 480×1026 fixture. Evidence: focused 13/13, engine 47/47, full Playwright 206/206, one worker, managed Chrome, `artifacts/tablet-ux/host-side-runs/20261225T034754Z-13565-gated/`. `.20` is rollback. Full physical touch retest remains pending and is the only open .20 finding; do not repeat accepted .19 checks B–E. Stable is unchanged, INT-02 is paused, UX-MODAL-01 is proposal-only.
 
 Publication completed at DEV main `fd511d966d131f9c3d88c5f67e638e817749ba9f`; Pages build `1502198625` is built. Live index, service worker and manifest hashes match. Isolated managed Chrome confirmed live `.21`, expected service worker/cache, manifest, offline reload and zero page errors; Stable was not opened. Deployment evidence is at `artifacts/tablet-ux/host-side-runs/20261225T034754Z-13565-gated/deployment/`. Keep `.20` as rollback and `INV-SCROLL-01` open pending physical acceptance.
+
+## Current owner handover — 2026-12-25
+
+DEV `.21` physical acceptance checks A, B and C passed without exceptions. `INV-SCROLL-01` is closed. Keep `a4d528b4d4cf0b3d0d3eee9c52a6bd4637ff1949` as the physically accepted application baseline and `.20` as prior rollback. No accepted inventory, pricing or authentication work is reopened.
+
+The touch diagnostic remains in DEV `.21` for troubleshooting. Remove the diagnostic entrypoint, script and diagnostic-only data from the eventual Stable promotion package and verify those assets are absent. Do not publish another DEV version solely for cleanup. Stable is unchanged and has not been approved for deployment. INT-02 remains paused.
+
+UX-MODAL-01 is a complete proposal in `UX-MODAL-01_AUDIT.md` and remains unimplemented pending consolidated owner approval.
