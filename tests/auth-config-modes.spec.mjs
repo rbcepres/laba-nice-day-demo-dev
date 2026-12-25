@@ -231,6 +231,24 @@ test('disabled release verifies persisted .21 and .12 credential formats without
   expect(after.transactions).toEqual(before.transactions);
 });
 
+test('enabled-to-disabled transition preserves and accepts an enhanced credential without changing records', async ({ page }) => {
+  await openWithAuthMode(page, true);
+  await seedPersistedV6MixedCredentials(page);
+  const before = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+  await page.evaluate(() => { state.session = { userId: null, shiftUserId: null, shiftStart: null, locked: true }; localStorage.setItem('lndPublicDemo', JSON.stringify(state)); });
+  await page.route('**/release-config.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: `window.LND_RELEASE_CONFIG = Object.freeze({ candidateId: 'v16.5.13-dev.2.2.22', authenticationEnabled: false });` }));
+  await page.reload();
+  expect(await page.evaluate(() => window.LND_RELEASE_CONFIG.authenticationEnabled)).toBe(false);
+  await page.locator('#authUserList [data-auth-user="migrated-owner"]').click();
+  await page.locator('#authPin').fill('654321');
+  await page.locator('#authSignIn').click();
+  await expect(page.locator('#authOverlay')).toBeHidden();
+  const after = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+  expect(after.users.find(user => user.id === 'migrated-owner').credential).toEqual(before.users.find(user => user.id === 'migrated-owner').credential);
+  expect(after.users.find(user => user.id === 'migrated-owner').legacyPinHash).toEqual(before.users.find(user => user.id === 'migrated-owner').legacyPinHash);
+  expect(after.transactions).toEqual(before.transactions);
+});
+
 test('disabled compatibility approval verifies the selected enhanced credential and retains its lockout protection', async ({ page }) => {
   await openWithAuthMode(page, false);
   await seedPersistedV6MixedCredentials(page);
