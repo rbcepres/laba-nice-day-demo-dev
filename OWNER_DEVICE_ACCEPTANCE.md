@@ -385,3 +385,16 @@ Physical acceptance does not authorize Stable promotion. Stable remains live pro
 ### Publication prerequisite met
 
 DEV `.19` is live and browser/service-worker/offline checks passed. Use the numbered `.19` checklist above; physical touch and workflow acceptance remain owner evidence and are not inferred from automation. Rollback target is `.18`.
+
+## DEV .20 inventory touch diagnostic — targeted physical follow-up
+
+This is a diagnostic session for the still-open `INV-SCROLL-01` physical failure. It is not a request to repeat accepted `.19` checks B–E and is not a claim that scrolling is fixed. Use the Infinix tablet's DEV PWA only; do not enter business data.
+
+1. Confirm the app header shows `v16.5.13-dev.2.2.20` and sign in with Owner or System Administrator access.
+2. Open **Settings → System → Inventory touch diagnostics · DEV** and tap **Start capture**.
+3. Open **Inventory → By Product**. Try the swipe that previously failed from inside a product row, then from an empty part of the list. If possible, also start on the product name, status indicator, expand control, and overflow button.
+4. Switch to **By Packaging** and try the failing swipe from product text, packaging text, quantity/opened/total cells, and blank list space. Try outside the list once as a comparison.
+5. Return to **Settings → System**, tap **Stop and prepare report**, then **Copy report**. Paste only the generated diagnostic report into your reply. It contains event/layout metadata and no form values, customer/order content, stock values, or credentials.
+6. Report whether each swipe scrolled immediately, whether the failure occurred, and which starting area was involved. Do not send a screenshot if business data is visible.
+
+No other inventory, pricing, customer, payment, authentication, or printing test needs to be repeated in this session. Once the gesture boundary is understood and a correction is made, the only acceptance retest required is the affected physical scrolling behavior in both views.
