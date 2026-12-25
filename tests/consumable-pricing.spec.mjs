@@ -5,7 +5,7 @@ test('minimal managed-browser application smoke loads the isolated synthetic LND
   await expect(page.locator('#authOverlay')).toBeVisible();
   await expect(page.locator('header.top')).toBeVisible();
   const result=await page.evaluate(()=>({version:window.__lndCandidateVersion,seed:!!localStorage.getItem('lndPublicDemo'),serviceWorker:!!navigator.serviceWorker}));
-  expect(result.version).toBe('v16.5.13-dev.2.2.19');
+  expect(result.version).toBe('v16.5.13-dev.2.2.20');
   expect(result.seed).toBeTruthy();
   expect(result.serviceWorker).toBeTruthy();
 });
@@ -264,6 +264,109 @@ test('inventory product list accepts repeated vertical touch gestures in By Prod
   await cdp.detach();
 });
 
+test('inventory scroll event diagnostics cover row controls, ancestors, and default prevention in both views',async({page},testInfo)=>{
+  await page.setViewportSize({width:1097,height:634});
+  await ownerSession(page);
+  await page.addInitScript(()=>{
+    window.__lndScrollDiag={listeners:[],events:[],prevented:[],captures:[]};
+    const targetName=target=>target===window?'window':target===document?'document':target?.nodeType===1?`${target.tagName.toLowerCase()}${target.id?`#${target.id}`:''}${typeof target.className==='string'&&target.className.trim()?'.'+target.className.trim().split(/\s+/).join('.'):''}`:String(target);
+    const originalAdd=EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener=function(type,listener,options){
+      if(/^(touch|pointer|wheel)/.test(String(type)))window.__lndScrollDiag.listeners.push({type:String(type),target:targetName(this),capture:typeof options==='boolean'?options:!!options?.capture,passive:typeof options==='object'?options?.passive:null,registration:String(new Error().stack||'').split('\n').slice(2,5)});
+      return originalAdd.call(this,type,listener,options);
+    };
+    const originalPrevent=Event.prototype.preventDefault;
+    Event.prototype.preventDefault=function(){
+      if(/^(touch|pointer|wheel)/.test(this.type))window.__lndScrollDiag.prevented.push({type:this.type,target:targetName(this.target),cancelable:this.cancelable,stack:String(new Error().stack||'').split('\n').slice(1,4)});
+      return originalPrevent.call(this);
+    };
+    const originalCapture=Element.prototype.setPointerCapture;
+    Element.prototype.setPointerCapture=function(id){window.__lndScrollDiag.captures.push({action:'set',id,target:targetName(this)});return originalCapture.call(this,id);};
+    for(const type of ['touchstart','touchmove','touchend','touchcancel','pointerdown','pointermove','pointerup','pointercancel','wheel']){
+      document.addEventListener(type,event=>{
+        const list=document.querySelector('#inventoryRedesignRoot .ir-list-scroll');
+        window.__lndScrollDiag.events.push({type,target:targetName(event.target),path:event.composedPath().slice(0,5).map(targetName),defaultPrevented:event.defaultPrevented,cancelable:event.cancelable,pointerType:event.pointerType||null,touches:event.touches?.length??null,scrollTop:list?.scrollTop??null});
+      },{passive:true});
+    }
+  });
+  await page.reload();
+  await expect(page.locator('#authOverlay')).toBeHidden();
+  await page.evaluate(()=>{
+    const engine=window.lndInventoryEngineV2.engine();
+    if(!engine.setMode({operationId:'scroll-diag-packaged',actor:'Owner',reason:'Synthetic scroll diagnostics'},'packaged').ok)throw Error('Packaged mode setup failed');
+    for(let i=0;i<30;i++){
+      const id=`scroll-diag-${i}`;
+      if(!engine.addProduct({operationId:`${id}:product`,actor:'Owner',reason:'Synthetic scroll diagnostics'},{id,name:`Diagnostic Product ${i}`,category:i%2?'Fabcon':'Detergent',baseUnit:'mL',openingStock:0,openingStockTicks:0,approachingLowTicks:0,lowStockTicks:0,consumption:{usagePerLoad:0,extraServingQuantity:40,automaticDeduction:false}}).ok)throw Error('Synthetic product creation failed');
+      if(!engine.definePackage({operationId:`${id}:package`,actor:'Owner',reason:'Synthetic scroll diagnostics'},id,{id:`${id}:500`,label:'500 mL pouch',size:500}).ok)throw Error('Synthetic package creation failed');
+    }
+    state.inventoryPage='stock';state.inventoryStatusFilter='all';window.setInventoryView?.('by-product');window.renderInventory?.();save();
+  });
+  await page.locator('#nav [data-screen="inventory"]').click();
+  const cdp=await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  const observed=[];
+  for(const view of ['by-product','by-packaging']){
+    if(await page.locator('[data-ir-view]').count()&&await page.locator('#inventoryRedesignRoot').evaluate((root,current)=>root.classList.contains('ir-view-'+current),view)===false){
+      await page.locator('[data-ir-view]').click();
+      await page.getByRole('menuitemradio',{name:view==='by-product'?/By Product/:/By Packaging/}).click();
+    }
+    const targets=view==='by-product'?['.ir-name b','.ir-status','.ir-expand','.ir-overflow']:['.ir-name b','.ir-status','.ir-package-label','.ir-overflow'];
+    for(const selector of targets){
+      const list=page.locator('#inventoryRedesignRoot .ir-list-scroll');
+      await expect(list).toBeVisible();
+      // Wait for native touch momentum from the preceding gesture to finish
+      // before resetting scrollTop and measuring the next target.
+      await page.waitForTimeout(400);
+      await list.evaluate(element=>element.scrollTop=0);
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const target=page.locator(`#inventoryRedesignRoot .ir-product:first-of-type ${selector}`).first();
+      await expect(target).toBeVisible();
+      const before=await target.evaluate(element=>{
+        const chain=[];for(let node=element;node&&chain.length<10;node=node.parentElement){const s=getComputedStyle(node),r=node.getBoundingClientRect();chain.push({target:`${node.tagName.toLowerCase()}${node.id?'#'+node.id:''}${typeof node.className==='string'&&node.className.trim()?'.'+node.className.trim().split(/\s+/).join('.'):''}`,overflowX:s.overflowX,overflowY:s.overflowY,touchAction:s.touchAction,position:s.position,pointerEvents:s.pointerEvents,rect:{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height)},scrollTop:node.scrollTop,scrollHeight:node.scrollHeight,clientHeight:node.clientHeight});}const r=element.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return{rect:{x:r.x,y:r.y,width:r.width,height:r.height},hit:hit?`${hit.tagName.toLowerCase()}${hit.id?'#'+hit.id:''}${typeof hit.className==='string'&&hit.className.trim()?'.'+hit.className.trim().split(/\s+/).join('.'):''}`:null,hitIsTarget:!!hit&&(hit===element||element.contains(hit)),chain};
+      });
+      expect(before.hitIsTarget,`${view} ${selector} must be the actual touch hit target; diagnostic=${JSON.stringify(before)}`).toBeTruthy();
+      const x=Math.round(before.rect.x+before.rect.width/2),startY=Math.round(before.rect.y+before.rect.height*0.75);
+      if(startY<100||startY>560)throw Error(`Invalid diagnostic swipe point ${selector}: ${startY}`);
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:startY,id:1}]});
+      for(const delta of [30,60,90,120,150,180])await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:startY-delta,id:1}]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await page.waitForTimeout(400);
+      const after=await list.evaluate(element=>({scrollTop:element.scrollTop,scrollHeight:element.scrollHeight,clientHeight:element.clientHeight}));
+      observed.push({view,selector,before,after});
+      if(after.scrollTop<=0)await testInfo.attach(`scroll-${view}-${selector.replace(/[^a-z0-9]+/gi,'-')}.json`,{body:JSON.stringify({observed,events:await page.evaluate(()=>window.__lndScrollDiag)},null,2),contentType:'application/json'});
+      expect(after.scrollTop,`${view} gesture from ${selector} should scroll the owned list container`).toBeGreaterThan(0);
+    }
+  }
+  await page.locator('[data-ir-add]').click();
+  await expect(page.locator('#genericModal')).toHaveClass(/show/);
+  const duringModal=await page.evaluate(()=>({classOpen:document.body.classList.contains('modal-open'),touchAction:getComputedStyle(document.body).touchAction,position:getComputedStyle(document.body).position}));
+  expect(duringModal.classOpen).toBeTruthy();
+  await page.locator('#irCancel').click();
+  await expect(page.locator('#genericModal')).not.toHaveClass(/show/);
+  const afterModal=await page.evaluate(()=>({classOpen:document.body.classList.contains('modal-open'),touchAction:getComputedStyle(document.body).touchAction,position:getComputedStyle(document.body).position}));
+  expect(afterModal.classOpen).toBeFalsy();
+  await page.locator('#irSearch').focus();
+  await page.setViewportSize({width:1097,height:450});
+  const reducedList=page.locator('#inventoryRedesignRoot .ir-list-scroll');
+  await reducedList.evaluate(element=>element.scrollTop=0);
+  const reducedTarget=page.locator('#inventoryRedesignRoot .ir-product:first-of-type .ir-name b').first();
+  const reducedRect=await reducedTarget.boundingBox();
+  const reducedPoint={x:Math.round(reducedRect.x+reducedRect.width/2),y:Math.round(reducedRect.y+reducedRect.height/2)};
+  const reducedHit=await page.evaluate(({x,y})=>{const node=document.elementFromPoint(x,y);return node?.matches('.ir-name b')||!!node?.closest('.ir-name b')},{...reducedPoint});
+  if(reducedHit){
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...reducedPoint,id:1}]});
+    for(const delta of [25,55,85,115])await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:reducedPoint.x,y:reducedPoint.y-delta,id:1}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await expect.poll(()=>reducedList.evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
+  }
+  await page.setViewportSize({width:1097,height:634});
+  const events=await page.evaluate(()=>window.__lndScrollDiag);
+  expect(events.prevented,JSON.stringify(events.prevented)).toEqual([]);
+  expect(events.captures).toEqual([]);
+  await testInfo.attach('inventory-touch-event-diagnostic.json',{body:JSON.stringify({observed,events,modal:{duringModal,afterModal},reducedViewport:{height:450,hit:reducedHit,scrollTop:await reducedList.evaluate(element=>element.scrollTop)}},null,2),contentType:'application/json'});
+  await cdp.detach();
+});
+
 test('multiple loads retain independent product choices, premium fees, extra charges, and stock plans',async({page},testInfo)=>{
   await ownerSession(page);
   const result=await page.evaluate(()=>{
@@ -389,4 +492,37 @@ test('checkout persists linked charges and stock quantities through receipt and 
   } finally {
     await context.setOffline(false);
   }
+});
+
+test('DEV owner touch diagnostic is private, bounded, visible, and captures no business values', async ({ page }, testInfo) => {
+  await ownerSession(page);
+  await page.evaluate(() => {
+    history.replaceState(null, '', '/laba-nice-day-demo-dev/');
+    window.lndMountInventoryScrollDiagnostics();
+  });
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();
+  await page.locator('[data-settings-tab="system"]').click();
+  const panel = page.locator('#lndInventoryScrollDiag');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText(/does not record customer\/order details, stock values, field text or credentials/)).toBeVisible();
+  await testInfo.attach('inventory-scroll-diagnostic-ui.png', { body: await page.screenshot(), contentType: 'image/png' });
+
+  await panel.getByRole('button', { name: 'Start capture' }).click();
+  await page.evaluate(() => {
+    const sentinel = document.createElement('input');
+    sentinel.value = 'SYNTHETIC_PRIVATE_FIELD_SENTINEL';
+    document.body.append(sentinel);
+    const target = document.querySelector('#inventoryRedesignRoot') || document.body;
+    target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', pointerId: 73 }));
+    target.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', pointerId: 73 }));
+    sentinel.remove();
+  });
+  await panel.getByRole('button', { name: 'Stop and prepare report' }).click();
+  const reportText = await panel.locator('[data-scroll-diag-output]').inputValue();
+  const report = JSON.parse(reportText);
+  expect(report.events.map(event => event.kind)).toContain('pointerdown');
+  expect(report.events.map(event => event.kind)).toContain('pointermove');
+  expect(report.events.length).toBeLessThanOrEqual(180);
+  expect(reportText).not.toContain('SYNTHETIC_PRIVATE_FIELD_SENTINEL');
+  expect(reportText).not.toMatch(/7654321|customerName|payment|orderId/i);
 });
