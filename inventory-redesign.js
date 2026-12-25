@@ -741,6 +741,10 @@
     @media (max-width:760px),(orientation:portrait){
       #inventory.ir-layout-active.active{height:auto;max-height:none;min-height:calc(100dvh - 115px);overflow:visible}
       #inventoryRedesignRoot.ir-root{min-height:calc(100dvh - 145px);overflow:visible}
+      /* In these layouts the document owns vertical scrolling and the list
+         expands to its content. Containment on a non-scrollable list would
+         trap the gesture instead of allowing it to chain to the document. */
+      #inventoryRedesignRoot .ir-list-scroll{overscroll-behavior-y:auto}
       #inventoryRedesignRoot .ir-heading h2{font-size:19px}
       #inventoryRedesignRoot .ir-toolbar{grid-template-columns:minmax(0,1fr) auto auto}
       #inventoryRedesignRoot .ir-toolbar input{grid-column:1/-1}

@@ -5,7 +5,7 @@ test('minimal managed-browser application smoke loads the isolated synthetic LND
   await expect(page.locator('#authOverlay')).toBeVisible();
   await expect(page.locator('header.top')).toBeVisible();
   const result=await page.evaluate(()=>({version:window.__lndCandidateVersion,seed:!!localStorage.getItem('lndPublicDemo'),serviceWorker:!!navigator.serviceWorker}));
-  expect(result.version).toBe('v16.5.13-dev.2.2.20');
+  expect(result.version).toBe('v16.5.13-dev.2.2.21');
   expect(result.seed).toBeTruthy();
   expect(result.serviceWorker).toBeTruthy();
 });
@@ -504,25 +504,43 @@ test('DEV owner touch diagnostic is private, bounded, visible, and captures no b
   await page.locator('[data-settings-tab="system"]').click();
   const panel = page.locator('#lndInventoryScrollDiag');
   await expect(panel).toBeVisible();
-  await expect(panel.getByText(/does not record customer\/order details, stock values, field text or credentials/)).toBeVisible();
+  await expect(panel.getByText(/Only inventory gestures and scroll\/layout measurements are recorded/)).toBeVisible();
   await testInfo.attach('inventory-scroll-diagnostic-ui.png', { body: await page.screenshot(), contentType: 'image/png' });
 
   await panel.getByRole('button', { name: 'Start capture' }).click();
+  await page.locator('#nav [data-screen="inventory"]').click();
+  await page.evaluate(() => {
+    const engine=window.lndInventoryEngineV2.engine();
+    for(let i=0;i<6;i++){
+      const id=`privacy-diag-${i}`;
+      engine.addProduct({operationId:`${id}:add`,actor:'Owner',reason:'Synthetic privacy check'},{id,name:`Privacy Product ${i}`,category:'Detergent',baseUnit:'mL',openingStock:0,openingStockTicks:0,approachingLowTicks:0,lowStockTicks:0,consumption:{usagePerLoad:0,automaticDeduction:false}});
+      engine.definePackage({operationId:`${id}:package`,actor:'Owner',reason:'Synthetic privacy check'},id,{id:`${id}-500`,label:'500 mL pouch',size:500});
+    }
+    state.inventoryPage='stock';window.setInventoryView?.('by-packaging');window.renderInventory?.();save();
+  });
   await page.evaluate(() => {
     const sentinel = document.createElement('input');
     sentinel.value = 'SYNTHETIC_PRIVATE_FIELD_SENTINEL';
     document.body.append(sentinel);
-    const target = document.querySelector('#inventoryRedesignRoot') || document.body;
-    target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', pointerId: 73 }));
-    target.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', pointerId: 73 }));
+    const target = document.querySelector('#inventoryRedesignRoot .ir-row') || document.body;
+    target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', pointerId: 73, clientX: 200, clientY: 400 }));
+    target.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', pointerId: 73, clientX: 200, clientY: 320 }));
+    target.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', pointerId: 73, clientX: 200, clientY: 320 }));
     sentinel.remove();
   });
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();
+  await page.locator('[data-settings-tab="system"]').click();
   await panel.getByRole('button', { name: 'Stop and prepare report' }).click();
-  const reportText = await panel.locator('[data-scroll-diag-output]').inputValue();
+  const output=panel.locator('[data-scroll-diag-output]');await expect(output).toHaveValue(/gesture-summary-v2/);
+  const reportText = await output.inputValue();
   const report = JSON.parse(reportText);
-  expect(report.events.map(event => event.kind)).toContain('pointerdown');
-  expect(report.events.map(event => event.kind)).toContain('pointermove');
-  expect(report.events.length).toBeLessThanOrEqual(180);
+  expect(report.appVersion).toBe('v16.5.13-dev.2.2.21');
+  expect(report.gestures).toHaveLength(1);
+  expect(report.gestures[0].target).toContain('ir-');
+  expect(report.gestures[0].delta).toEqual([0,-80]);
+  expect(report.gestures[0].before.positions).toBeTruthy();
+  expect(report.gestures[0].after.positions).toBeTruthy();
+  expect(new TextEncoder().encode(reportText).length).toBeLessThan(4700);
   expect(reportText).not.toContain('SYNTHETIC_PRIVATE_FIELD_SENTINEL');
   expect(reportText).not.toMatch(/7654321|customerName|payment|orderId/i);
 });
