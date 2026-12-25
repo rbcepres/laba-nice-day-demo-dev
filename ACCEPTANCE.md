@@ -565,3 +565,13 @@ Fresh managed Chrome run `20261224T171940Z-69081-gated`, exact HEAD `750d84d1e4f
 ### DEV .19 deployment verification — 2026-12-25
 
 Published by fast-forwarding DEV `main` to `7e47b429da9249c1e26f86a4f6e3204dbb6655d`; Pages build `51634708699` succeeded. App source remains exactly tested candidate `750d84d1e4f15fbaf9979044ea3de5950a9b3592`; the release commit adds documentation only. HTTP 200 and SHA-256 matched the tested app, worker, manifest, inventory, pricing and auth files. Fresh Chrome verified the `.19` UI version, `.19` worker cache, worker control, manifest metadata and offline reload without page errors. DEV and Stable retain separate origins; Stable was not opened. Immediate rollback is `.18` `1bdfe9074921e9558de31b4e848a470e76be8034`. Physical acceptance of the three reported findings is still pending.
+
+### .19 physical acceptance disposition and .20 follow-up — 2026-12-25
+
+Owner report for DEV .19: A — Inventory scrolling **FAILED**; B — Existing product configuration **PASSED**; C — Pricing and automatic Full Service conversion **PASSED**; D — Conversion safeguards **PASSED**; E — Extras and inventory deductions **PASSED**. Formally close `INV-CONFIG-01` and `PRICE-CLARIFY-01`; preserve B–E and do not repeat them. `INV-SCROLL-01` remains failed/open.
+
+The physical scrolling failure has not been reproduced in managed Chrome. Automated repeated touch tests pass for both list views, including swipes begun on row text, status, expansion and actions. Browser tests cannot establish Android standalone PWA touch acceptance. The browser/runtime investigation and the distinction between confirmed findings and hypotheses are recorded in `DEVELOPMENT_STATUS.md`.
+
+Immutable local diagnostic candidate: `2651743a21d82fc95de5d6bef769fe3b4bc0ec60`, version `.20`; this candidate is **not published**, not a fix, and not physical acceptance. Fresh managed one-worker evidence: focused 13/13; pricing/inventory engine 47/47; retained Playwright 204/204. Evidence directory: `artifacts/tablet-ux/host-side-runs/20261225T024154Z-543-gated/`.
+
+`UX-MODAL-01` is a separate audit-only proposal in `UX-MODAL-01_AUDIT.md`; no dialog layout or text changes have been made.

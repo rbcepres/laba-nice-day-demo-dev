@@ -145,3 +145,11 @@ Approved DEV publication may proceed after preserving `.18` release `1bdfe907492
 ### Publication complete — DEV .19 — 2026-12-25
 
 Pages build `51634708699` succeeded for release/documentation commit `7e47b429da9249c1e26f86a4f6e3204dbb6655d`. The exact app files match tested candidate `750d84d1e4f15fbaf9979044ea3de5950a9b3592`. Live app/cache `.19`; SHA-256 match for index, worker, manifest, inventory-redesign, consumable-pricing and local-auth; live worker control, offline reload, DEV manifest and no uncaught page errors verified with fresh isolated Chrome. Stable remains unchanged and was not opened. `.18` `1bdfe9074921e9558de31b4e848a470e76be8034` is rollback. Physical retest remains pending.
+
+## DEV .20 diagnostic candidate — not published — 2026-12-25
+
+Candidate `2651743a21d82fc95de5d6bef769fe3b4bc0ec60` contains only the DEV-scoped owner touch diagnostic and candidate-version/service-worker asset updates. Fresh gates passed: focused 13/13, engine/pricing 47/47, complete retained Playwright 204/204, one worker, managed Chrome. Evidence: `artifacts/tablet-ux/host-side-runs/20261225T024154Z-543-gated/`.
+
+Release status: **not published**. The physical `.19` inventory scrolling failure remains unresolved; browser emulation is not physical acceptance. The diagnostic UI is a locally verified aid, not a correction. Do not represent `.20` as fixing scrolling. `INV-CONFIG-01` and `PRICE-CLARIFY-01` are closed as passed; `INV-SCROLL-01` remains open. No Stable change or INT-02 activity.
+
+`UX-MODAL-01` is an audit-only proposal in `UX-MODAL-01_AUDIT.md`; implementation and any modal content/design release are out of this candidate.

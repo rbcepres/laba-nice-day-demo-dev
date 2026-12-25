@@ -357,3 +357,9 @@ The owner marked all unmentioned .18 checks passed by exception and authorized o
 ### DEV .19 deployment status
 
 Published and live-verified on 2026-12-25. Pages build `51634708699`; tested app candidate `750d84d1e4f15fbaf9979044ea3de5950a9b3592`; release/docs checkpoint `7e47b429da9249c1e26f86a4f6e3204dbb6655d`. `.18` is rollback. Await only focused owner physical acceptance for the three .18 findings. Stable remains unchanged; INT-02 stays paused.
+
+## Current follow-up — INV-SCROLL-01 / UX-MODAL-01 — 2026-12-25
+
+`INV-CONFIG-01` and `PRICE-CLARIFY-01` are formally closed after owner .19 physical pass. `INV-SCROLL-01` remains failed: no physical root cause is confirmed. The target list is the vertical scroll owner; inspected app touch handlers do not prevent one-finger default scrolling or capture row pointers. Managed Chrome touch automation is green but does not count as physical acceptance. A DEV-only, owner-facing touch diagnostic was checkpointed in local candidate `.20` (`2651743a21d82fc95de5d6bef769fe3b4bc0ec60`) and verified 13 focused / 47 engine / 204 full browser checks. It is not published and is not a scroll fix. Next steps: decide/publish the diagnostic build so the Infinix can capture the failing gesture, assess its report, make only an evidence-based correction, then require the focused physical retest.
+
+`UX-MODAL-01` is a separate audit-only milestone. Deliverable `UX-MODAL-01_AUDIT.md` inventories active modal families and proposes plain-language content revisions, with the Consumables modal first and accepted package-opening dialog as reference. No text/design changes are authorized or included. Preserve all unrelated accepted behavior, keep INT-02 paused, and do not promote Stable.
