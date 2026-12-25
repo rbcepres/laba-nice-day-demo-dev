@@ -400,3 +400,13 @@ This is a diagnostic session for the still-open `INV-SCROLL-01` physical failure
 No other inventory, pricing, customer, payment, authentication, or printing test needs to be repeated in this session. Once the gesture boundary is understood and a correction is made, the only acceptance retest required is the affected physical scrolling behavior in both views.
 
 DEV .20 is live and the diagnostic controls are available to Owner/System Administrator accounts. The only required physical follow-up remains `INV-SCROLL-01`; .19 checks B–E passed and are not repeated here.
+
+## DEV .21 — focused physical scroll retest
+
+1. Update the separate DEV test tablet's installed LND PWA and confirm the header shows `v16.5.13-dev.2.2.21`.
+2. In portrait, open Inventory → By Product. Swipe vertically starting on product text and in blank list space. Repeat in By Packaging, including a swipe starting on packaging text. Confirm each gesture scrolls the inventory page smoothly.
+3. Rotate to landscape. In both views, swipe within the list and confirm the list scrolls while its headers and surrounding controls remain usable.
+4. Navigate away from Inventory and back, then open and close one inventory modal. Confirm scrolling remains responsive.
+5. If any gesture still fails, open Settings → System → Inventory touch diagnostics · DEV, capture the failing gesture, and send only the copied report.
+
+Expected: portrait document scrolling works from inside and outside either list; landscape list scrolling remains contained and works. Report only failures or unexpected behavior; do not repeat accepted product configuration, pricing, extras, authentication, payment or printing checks. Estimated time: 8–12 minutes. Automated evidence is not physical acceptance. `INV-SCROLL-01` remains open until this check passes.
