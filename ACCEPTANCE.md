@@ -666,3 +666,7 @@ G02 `.29` physical acceptance is owner accepted at 12/12 PASS. The owner explici
 - Consolidated plain-text physical checklist: `UXM_G02_G03_DEV30_PHYSICAL_ACCEPTANCE.txt`. G04 is gated on consolidated owner physical acceptance. These statuses distinguish automation from owner acceptance.
 
 Publication and public check: DEV `main` advanced by fast-forward to `39e922ce7ff24f09f03da4a66e871734b01506ce`. Cache-busted public app shell, release config, service worker, manifest, modal foundation, consumable modal and affected app modules returned HTTP 200 and matched committed bytes. The review page shows `.30`; configuration keeps enhanced authentication disabled. Physical acceptance remains deferred/not passed.
+
+## UX-MODAL-01 G04-A focused automation — 2026-12-27
+
+F13 add-on availability presentation and F22 customer create/edit forms passed focused synthetic regression: 7/7 with authentication disabled and 7/7 enabled. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T211934Z-72804-daily-focused/` and `20261226T211946Z-72897-daily-focused/`. These are focused automated results, not physical acceptance. The owner authorized one consolidated physical session for outstanding G02 refinements plus G03 and G04; all such physical acceptance remains deferred, not passed. Details: `UXM_G04A_CHECKPOINT_20261227.md`.

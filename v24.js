@@ -346,9 +346,15 @@
     if (!user || !window.hasPermission?.("customers.edit")) return window.toast?.("Customer edit permission required");
     ensureUiDefaults();
     const establishmentEnabled = state.uiSettings.establishmentSupport === true;
-    const promise = window.openModal('<div class="instruction-kicker">CUSTOMER RECORD</div><h2>Add Customer</h2><div class="field"><label for="acName">Name</label><input id="acName" autocomplete="name"></div><div class="field" style="margin-top:9px"><label for="acPhone">Contact</label><input id="acPhone" type="tel" inputmode="tel" autocomplete="tel"></div><div class="field" style="margin-top:9px"><label for="acAddress">Saved address</label><input id="acAddress" autocomplete="street-address"></div>' +
-      (establishmentEnabled ? '<div class="field" style="margin-top:9px"><label for="acType">Customer Type</label><select id="acType"><option value="individual">👤 Regular</option><option value="business">🏢 Establishment</option></select></div>' : '') +
-      '<div id="acError" class="notice" role="alert" aria-live="polite" hidden style="margin-top:9px"></div><div class="v24-duplicate-box" id="acDuplicateMatches" hidden></div><div class="actions"><button type="button" class="primary" id="acSave">Save Customer</button><button type="button" class="secondary" id="acCancel">Cancel</button></div>');
+    const promise = window.openLndDialog({
+      variant: "form", context: "Customer record", title: "Add customer",
+      description: "Name and contact are required. Saved address is optional. The record can be selected for future orders.",
+      initialFocus: "#acName", label: "Add customer",
+      contentHtml: '<div class="field"><label for="acName">Name · required</label><input id="acName" autocomplete="name"></div><div class="field" style="margin-top:9px"><label for="acPhone">Contact · required</label><input id="acPhone" type="tel" inputmode="tel" autocomplete="tel"></div><div class="field" style="margin-top:9px"><label for="acAddress">Saved address · optional</label><input id="acAddress" autocomplete="street-address"></div>' +
+        (establishmentEnabled ? '<div class="field" style="margin-top:9px"><label for="acType">Customer type</label><select id="acType"><option value="individual">Regular</option><option value="business">Establishment</option></select></div>' : '') +
+        '<div id="acError" class="notice" role="alert" aria-live="polite" hidden style="margin-top:9px"></div><div class="v24-duplicate-box" id="acDuplicateMatches" hidden></div>',
+      actionsHtml: '<div class="actions"><button type="button" class="secondary" id="acCancel">Cancel</button><button type="button" class="primary" id="acSave">Save customer</button></div>'
+    });
     const name = document.getElementById("acName"), phone = document.getElementById("acPhone");
     const address = document.getElementById("acAddress"), error = document.getElementById("acError"), warning = document.getElementById("acDuplicateMatches");
     let allowKey = "";
