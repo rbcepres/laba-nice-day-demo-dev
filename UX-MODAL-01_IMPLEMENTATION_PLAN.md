@@ -51,29 +51,29 @@ Decision statuses below mean **design approved** only. They do not mean implemen
 | UXM-F03 | Paid serving stepper and direct entry; show configured mL/price; separate free mL | G02 | Rounded steppers, collapsed free extras and configured serving volume implemented; both auth regressions passed; focused physical retest deferred |
 | UXM-F04 | Live “Stock to use” and extra-charge totals; show useful nonzero breakdowns and always show charge | G02 | Owner accepted in .29 (12/12); refinements automated in G02 checkpoint |
 | UXM-F05 | Role-aware, reason-specific unavailable-extra guidance; hide unusable controls; never convert paid to free | G02 | Owner accepted in .29 (12/12); no new restriction rules |
-| UXM-F06 | Preserve accepted package-opening behavior; accurately distinguish opening from consumption | G03-B | Design approved; awaiting post-release kickoff |
-| UXM-F07 | “Correct recorded stock,” explicit Add/Remove, signed result preview, existing reason/role/audit rules | G03-B | Design approved; awaiting post-release kickoff |
-| UXM-F08 | “Correct package counts,” preserve rows, show totals, enforce zero-net reconciliation | G03-B | Design approved; awaiting post-release kickoff |
-| UXM-F09 | Explain exception, order/load/product, recorded discrepancy, finding and action; retain owner gate | G03-B | Design approved; awaiting post-release kickoff |
-| UXM-F10 | Accurately label JSON export and media exclusions; distinguish download from verified backup/restore | G03-D | Design approved; awaiting post-release kickoff |
-| UXM-F11 | Separate zeroing balances from archiving configuration; retain exact typed phrases and destructive safeguards | G03-D | Design approved; awaiting post-release kickoff |
-| UXM-F12 | Context-specific cash/GCash labels, visible pending and confirmed payments, no duplicate collection | G03-C | Design approved; awaiting post-release kickoff |
+| UXM-F06 | Preserve accepted package-opening behavior; accurately distinguish opening from consumption | G03-B | Implemented; cumulative auth-enabled and auth-disabled regression passed; physical acceptance deferred |
+| UXM-F07 | “Correct recorded stock,” explicit Add/Remove, signed result preview, existing reason/role/audit rules | G03-B | Implemented with counted-stock parity and required reason; both cumulative auth regressions passed |
+| UXM-F08 | “Correct package counts,” preserve rows, show totals, enforce zero-net reconciliation | G03-B | Implemented with live zero-net preview; both cumulative auth regressions passed |
+| UXM-F09 | Explain exception, order/load/product, recorded discrepancy, finding and action; retain owner gate | G03-B | Implemented; historical and current stock context shown; both cumulative auth regressions passed |
+| UXM-F10 | Accurately label JSON export and media exclusions; distinguish download from verified backup/restore | G03-D | Implemented; manual export and reset-backup tests passed in both cumulative configurations |
+| UXM-F11 | Separate zeroing balances from archiving configuration; retain exact typed phrases and destructive safeguards | G03-D | Implemented; fail-closed backup and destructive safeguards retained; both cumulative regressions passed |
+| UXM-F12 | Context-specific cash/GCash labels, visible pending and confirmed payments, no duplicate collection | G03-C | Implemented; synthetic pending GCash and amount-specific action regression passed in both modes |
 | UXM-F13 | Distinguish no configuration, ineligible progress, no eligible loads and generic unavailability | G04-A | Design approved; awaiting post-release kickoff |
-| UXM-F14 | Identity-aware approval with exact operation context; preserve actor/approver distinction and boundary checks | G03-A | Design approved; awaiting post-release kickoff |
-| UXM-F15 | Target identity, accurate PIN reset consequences, existing constraints/reason/audit; no false session claims | G03-A | Design approved; awaiting post-release kickoff |
-| UXM-F16 | Saved historical total authoritative; never reconstruct from current prices or invent missing breakdowns | G03-C | Design approved; awaiting post-release kickoff |
-| UXM-F17 | Distinguish owner review from tracking off; explain actual deduction effect and role-specific next step | G03-B | Design approved; awaiting post-release kickoff |
+| UXM-F14 | Identity-aware approval with exact operation context; preserve actor/approver distinction and boundary checks | G03-A | Implemented and cumulatively verified; parent action retry after nested approval cancellation is covered |
+| UXM-F15 | Target identity, accurate PIN reset consequences, existing constraints/reason/audit; no false session claims | G03-A | Implemented and cumulatively verified; cancellation preserves values and permits a second authorized approval attempt |
+| UXM-F16 | Saved historical total authoritative; never reconstruct from current prices or invent missing breakdowns | G03-C | Implemented and covered by cumulative historical pricing/payment regression in both modes |
+| UXM-F17 | Distinguish owner review from tracking off; explain actual deduction effect and role-specific next step | G03-B | Implemented; both cumulative auth regressions passed |
 | UXM-F18 | Consistent Add/Save/Apply/Confirm/Continue/Back/Cancel/Close/Done/Discard vocabulary | G04-D | Design approved; awaiting post-release kickoff |
 | UXM-F19 | Machine display name and task-specific availability impact; preserve assignments and restrictions | G04-C | Design approved; awaiting post-release kickoff |
-| UXM-F20 | Scope-aware amendment/cancel impact for work, stock, price and payment; no implicit refunds | G03-C | Design approved; awaiting post-release kickoff |
-| UXM-F21 | “Correct recorded steps · Load n”; show before/after; preserve lifecycle and audit rules | G03-C | Design approved; awaiting post-release kickoff |
+| UXM-F20 | Scope-aware amendment/cancel impact for work, stock, price and payment; no implicit refunds | G03-C | Implemented as presentation copy over existing lifecycle rules; cumulative regression passed both modes |
+| UXM-F21 | “Correct recorded steps · Load n”; show before/after; preserve lifecycle and audit rules | G03-C | Implemented; cumulative automation passed in both auth modes |
 | UXM-F22 | Distinct Add/Edit customer actions, actual required fields, prefill and preserve order context | G04-A | Design approved; awaiting post-release kickoff |
 | UXM-F23 | Plain-language service effects from real configuration; owner-only advanced details | G04-C | Design approved; awaiting post-release kickoff |
 | UXM-F24 | Separate saved-order and print status; name actual destination and truthful transmission/completion state | G04-B | Design approved; awaiting post-release kickoff |
-| UXM-F25 | “Correct actual use · Load n”; absolute quantity, clear delta, price unchanged, existing stock/audit rules | G03-B | Design approved; awaiting post-release kickoff |
+| UXM-F25 | “Correct actual use · Load n”; absolute quantity, clear delta, price unchanged, existing stock/audit rules | G03-B | Implemented; configured/saved values, live stock effect, reason, price parity covered in both cumulative modes |
 | UXM-G01 | Incremental reusable dialog foundation for D01–D08, isolated worktree/checkpoint/rollback | G01 | Owner accepted on DEV .28; 7/7 physical PASS |
 | UXM-G02 | Consumables reference modal with strict business-logic parity; owner acceptance before later groups | G02 | .29 owner acceptance 12/12; three refinements implemented and cumulative automated regression passed both auth modes; retest deferred by owner |
-| UXM-G03 | Four separately checkpointed risk groups A–D, then combined acceptance | G03 | Owner authorized progression after safeguards; subgroup A next |
+| UXM-G03 | Four separately checkpointed risk groups A–D, then combined acceptance | G03 | A–D implemented; cumulative automation passed in both auth modes; physical acceptance deferred |
 | UXM-G04 | Four workflow checkpoints A–D; controlled consistency sweep, no open-ended redesign | G04 | Approved group; not started |
 | UXM-G05 | Incremental and final cumulative regression, visual review, physical checks and traceability | G05 | Continuous regression active; G01 cumulative automated run passed; final acceptance pending |
 
@@ -106,11 +106,11 @@ G01 foundation code is in `47aa9d256947a326f1feee326a05b2a64fa93c69`; the respon
 ## Current traceability disposition
 
 - UXM-D01–D08: G01 shared foundation implemented, automated verification passed in both auth modes, and owner physical acceptance passed 7/7 on DEV .28.
-- UXM-F01–F05: implemented in DEV .29; focused and cumulative automated verification passed in both authentication configurations. Physical/owner acceptance and business-outcome review remain pending.
-- UXM-F06–F25: approved and mapped to their groups; not started.
+- UXM-F01–F05: DEV .29 owner accepted 12/12. Three refinements are implemented and automated regression passed in both configurations; their physical retest is explicitly deferred by the owner, not passed.
+- UXM-F06–F12, F14–F17, F20–F21, F25: G03 A–D implemented and cumulative automated regression passed in both authentication configurations; physical acceptance remains deferred.
 - UXM-G01: accepted source checkpoint is `86648450e9d0e61e3f169c93dada0ce053edad5f`; owner acceptance and follow-up checkpoint are recorded in `UXM_G01_DEV28_PHYSICAL_ACCEPTANCE.md`.
-- UXM-G02: DEV .29 is published and byte-verified; owner physical acceptance is the gate before G03.
-- UXM-G03–G04: not started; preserve the approved group dependencies and acceptance gates.
+- UXM-G02: DEV .29 owner acceptance 12/12; remaining G02 refinement retest deferred by owner; G03 progression explicitly authorized after automated safeguards.
+- UXM-G03: A–D implementation checkpoints recorded in `UXM_G03_CHECKPOINT_20261227.md`; consolidated physical acceptance remains deferred and G04 is gated on it. G04 is not started.
 - UXM-G05: continuous regression applies; final cumulative acceptance pending.
 
 Historical pre-kickoff sequencing language in this plan is superseded by the owner’s parallel-workstream authorization and this checkpoint record.
@@ -234,3 +234,8 @@ G02 F01–F05 is implemented in the isolated continuation branch `feature/ux-mod
 Fresh synthetic, managed Chrome, one-worker verification: focused consumable browser suite **16/16 PASS** in both authentication configurations; 47 Node/core tests **47/47 PASS**; full auth-disabled browser regression **218 passed, 19 expected auth-only skips, 0 failed**; full auth-enabled browser regression **236 passed, 1 expected configuration skip, 0 failed**. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T102018Z-12507-gated/` and `artifacts/tablet-ux/host-side-runs/20261226T102457Z-13924-gated/`. Tests cover four configured Full Service supply/premium combinations, default identity/display/pricing/stock-plan alignment, premium return to defaults, multi-load independent selections/apply-all, conversion and savings, paid/free extras, unavailable-role guidance, narrow/reduced-height modal geometry, and persisted order/stock snapshots through the existing suite.
 
 DEV `.29` was published from commit `d42c41eb63b8b9b889e9f48ccb23203e15d8a976`; GitHub Pages run `51935348361` succeeded. The hosted review page, release configuration, service worker, app shell, shared modal assets, consumable modal and manifest all returned HTTP 200 and matched the committed local bytes. Config reports `.29` with enhanced authentication disabled; the worker cache is `lnd-demo-dev-v16.5.13-dev.2.2.29` and precaches `consumable-modal.js`. Physical acceptance remains pending; automated checks are not owner acceptance. Checklist: `UXM_G02_DEV29_PHYSICAL_ACCEPTANCE.md`. G03 remains gated on G02 physical acceptance. Stable remains Production `.3`; no Stable promotion is authorized. G04-B/F24 receipt preview work remains separate; INT-02 remains paused.
+
+
+## G03 A–D implementation checkpoint — 2026-12-27
+
+See `UXM_G03_CHECKPOINT_20261227.md` for the exact branch, commit ancestry, changed decision IDs, evidence directories and acceptance disposition. G03 source is locally checkpointed and cumulative automated verification passed in authentication-enabled and authentication-disabled configurations. No DEV publication occurred in this checkpoint. The owner-authorized G02 refinement physical retest and G03 physical acceptance are deferred, not passed. G04 remains gated on the consolidated physical acceptance. Stable remains `v16.5.13-auth-deferred.3`; Production source and artifacts are untouched.
