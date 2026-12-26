@@ -30,6 +30,8 @@ The exact `.3` pre-backup behavior is in G01 `.26`/`.27`. `inventory-redesign.js
 
 Supported credential records contain hashes/verifiers, not plaintext PIN values. Auth-disabled `.3` pre-operation backup preserves those credential records in their existing format (`pinHash` for legacy, `credential` verifier for enhanced records); enabled-mode export removes credential verifier and lockout/session secrets. No backup behavior is changed by G01-04.
 
-## Current gate
+## Publication and current gate
 
-Automated verification is complete. The next action is a scoped source/doc checkpoint, exact DEV `.27` publication and hosted asset verification. Owner physical acceptance remains pending. G01 is not accepted until G01-04 passes physically; G02 cannot start before that gate. No Stable deployment is authorized. INT-02 remains paused.
+Published as a fast-forward to DEV `main` at `a915d7e4614cc14483a22df23844f5571624db20` from `.26` app commit `ded01c1ef12b3957e2a84a8cc81e71f47070dd86`. The hosted review URL is <https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html>. Read-only public checks returned HTTP 200 and byte-identical copies of `ux-modal-g01-review.html`, `release-config.js`, `sw.js`, `ux-modal-foundation.css`, `ux-modal-foundation.js`, `index.html`, and `manifest.webmanifest`. The published candidate ID and cache are `.27`; `authenticationEnabled` is false. DEV branding and manifest are unchanged. No Production/Stable files or data were touched.
+
+Automated verification is complete; owner physical acceptance remains pending. G01 is not accepted until G01-04 passes physically; G02 cannot start before that gate. No Stable deployment is authorized. INT-02 remains paused.

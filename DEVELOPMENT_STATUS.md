@@ -614,3 +614,10 @@ The pending status above is superseded by fresh full runs after test selector/fi
 ## G01 `.26` DEV publication — 2026-12-26
 
 The auth-disabled G01 `.26` candidate is published to DEV at commit `ded01c1ef12b3957e2a84a8cc81e71f47070dd86`; Pages run `51913209977` succeeded. Public release config, service worker, manifest, `index.html`, shared modal assets and G01 review page matched the commit byte-for-byte. Candidate ID and service-worker cache show `.26`; enhanced auth remains disabled; the manifest retains DEV identity. Review page: `https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html`. Physical/owner G01 acceptance remains pending and G02 remains gated. Current Production remains `.2`; the isolated backup hotfix `.3` is not deployed.
+# UXM-G01 DEV `.27` — focused physical retest pending — 2026-12-26
+
+G01 `.26` physical result: version visibility, grouped actions, focused input, nested actions, repeat stability, and Operational dialog passed; G01-04 Preview failed on the Fold 7 cover screen. `.27` now decides the split from measured modal width (760 CSS px threshold), places long preview content left/actions right only when it fits, and keeps a single-column scrollable preview with visible footer when narrow. Receipt workflow was not changed.
+
+Focused modal regression passed 11/11 in both authentication modes. Full auth-disabled cumulative passed 215, skipped 19 configuration-specific cases, failed 0. Full auth-enabled cumulative passed 233, skipped 1 configuration-specific case, failed 0. Exact evidence paths are recorded in `UXM_G01_DEV27_CHECKPOINT_20261226.md`.
+
+DEV `.27` is published at `a915d7e4614cc14483a22df23844f5571624db20`, and public review/config/worker/foundation/index/manifest bytes match the tested worktree. Review page: <https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html>. Authentication remains disabled. G01-04 physical retest is pending; G01 is open and G02 remains gated. Production `.13-auth-deferred.2` stays separate and unchanged; `.3` remains undeployed. INT-02 remains paused.

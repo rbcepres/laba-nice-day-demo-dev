@@ -628,3 +628,8 @@ DEV publication completed at `ded01c1ef12b3957e2a84a8cc81e71f47070dd86`; GitHub 
 # G01 `.26` regression status after backup correction (2026-12-26)
 
 The `.3` production hotfix correction has been reconciled into G01 WIP. Hotfix-focused backup tests passed 7/7 in both auth configurations; this is not G01 acceptance. G01 cumulative verification in both configurations and all G01-01 through G01-05 physical retests remain pending. No DEV publication or physical/owner acceptance is claimed.
+# UXM-G01 DEV `.27` focused physical acceptance — 2026-12-26
+
+Owner acceptance on `.26` passed version visibility, grouped actions, focused input, nested actions, repeat interaction stability and Operational behavior. G01-04 failed because the two-column preview used the wrong width signal and left actions inaccessible. `.27` is published at `a915d7e4614cc14483a22df23844f5571624db20`; public release config keeps enhanced authentication disabled and core assets match the tested worktree.
+
+Retest only G01-04 using `UXM_G01_DEV27_PHYSICAL_ACCEPTANCE.md`: Folded/cover and unfolded/portrait/landscape states; single/two-column app preferences; actual modal width controls stacking versus two columns; preview scrolls independently; actions stay visible and tappable; no empty column or horizontal overflow. Do not create business records or use Production data. Physical acceptance remains pending. G02 is gated until this result passes.
