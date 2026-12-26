@@ -647,3 +647,11 @@ DEV `.29` was published from commit `d42c41eb63b8b9b889e9f48ccb23203e15d8a976`; 
 ## 2026-12-27 UX-MODAL-01 G02/G03 checkpoint
 
 G02 `.29` physical acceptance is owner accepted at 12/12 PASS. The owner explicitly deferred physical retest of the three refinements; record that retest as NOT TESTED, not passed. G03-A through G03-D are implemented and checkpointed. Full synthetic regression passed with enhanced authentication enabled (241 passed, one configuration-specific skip) and disabled (71/71 passed). Exact evidence and subgroup details: `UXM_G03_CHECKPOINT_20261227.md`. Consolidated `.30` candidate publication is still pending version/cache safeguards and publication verification. No Stable action occurred.
+
+## 2026-12-27 UX-MODAL-01 consolidated G02/G03 `.30` candidate
+
+The exact accepted `.29` baseline and G01 ancestry were preserved. The G02 refinements (rounded plus/minus steppers, collapsed free-extra sections that retain and surface nonzero values, and configured selected-product serving volume) and G03-A/B/C/D are implemented. Candidate version/cache markers are `.30`. Stale `.29` test identifiers were updated without relaxing the same-origin upgrade, worker/cache, offline, smoke or review-version assertions.
+
+Fresh synthetic one-worker cumulative regression: enhanced authentication enabled **241 passed, 1 configuration-specific skip, 0 failed**, with 47/47 Node core tests; disabled **71 passed, 0 failed**. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T172828Z-53430-auth-enabled/` and `artifacts/tablet-ux/host-side-runs/20261226T173344Z-54760-auth-disabled/`. Both include the relevant app and modal, backup, inventory, pricing and authentication paths. Consolidated owner checklist: `UXM_G02_G03_DEV30_PHYSICAL_ACCEPTANCE.txt`.
+
+G01 remains owner accepted 7/7. G02 `.29` original scope remains owner accepted 12/12; its three refinements are **NOT TESTED — owner-authorized physical retest deferral**. G03 physical acceptance is **NOT TESTED — owner-authorized deferral**. DEV `.30` publication is the next release action after checkpoint/integrity safeguards; G04 remains gated on consolidated physical acceptance. Stable remains v16.5.13-auth-deferred.3, unchanged; enhanced authentication stays disabled for this DEV candidate; INT-02 stays paused.

@@ -5,7 +5,7 @@ test('minimal managed-browser application smoke loads the isolated synthetic LND
   await expect(page.locator('#authOverlay')).toBeVisible();
   await expect(page.locator('header.top')).toBeVisible();
   const result=await page.evaluate(()=>({candidate:window.LND_RELEASE_CONFIG?.candidateId,seed:!!localStorage.getItem('lndPublicDemo'),serviceWorker:!!navigator.serviceWorker}));
-  expect(result.candidate).toBe('v16.5.13-dev.2.2.29');
+  expect(result.candidate).toBe('v16.5.13-dev.2.2.30');
   expect(result.seed).toBeTruthy();
   expect(result.serviceWorker).toBeTruthy();
 });

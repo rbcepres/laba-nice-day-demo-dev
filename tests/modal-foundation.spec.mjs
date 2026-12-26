@@ -219,7 +219,7 @@ test('foundation content and actions remain reachable across landscape, portrait
 test('unlinked G01 physical review page exposes working variants, input focus, scroll and Back behavior', async ({ page }) => {
   await page.goto('/ux-modal-g01-review.html');
   await expect(page.getByRole('heading', { name: 'UX-MODAL-01 · G01 physical review' })).toBeVisible();
-  await expect(page.locator('#review-version')).toHaveText('v16.5.13-dev.2.2.29');
+  await expect(page.locator('#review-version')).toHaveText('v16.5.13-dev.2.2.30');
   await page.getByRole('button', { name: 'Open Compact example' }).click();
   await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'compact');
   await expect(page.locator('#review-done')).toHaveText('Done');

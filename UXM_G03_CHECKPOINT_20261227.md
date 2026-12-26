@@ -68,3 +68,13 @@ Historical initial failed runs and diagnostics are retained in their run folders
 - G03 physical acceptance: **NOT TESTED — owner-authorized deferral while engineering proceeds**.
 - No DEV `.30` publication has occurred yet. The consolidated G02/G03 candidate remains to be versioned, safeguarded and published under standing DEV authorization.
 - G04 remains gated on consolidated physical acceptance. INT-02 remains paused.
+
+## Consolidated `.30` candidate — automated verification update
+
+- Version: `v16.5.13-dev.2.2.30`; authentication remains disabled in the candidate configuration.
+- The `.30` version bump exposed stale `.29` pins in four test files, including the same-origin upgrade/cache assertions. Those expected identifiers were corrected to `.30`; the upgrade, cache identity, offline reload and preserved Stable fixture checks remained intact.
+- Authentication enabled: **241 passed, 1 configuration-specific skip, 0 failed**. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T172828Z-53430-auth-enabled/`.
+- Authentication disabled: **71 passed, 0 failed**. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T173344Z-54760-auth-disabled/`.
+- The enabled run includes 47/47 Node core checks, same-origin synthetic Stable `.12` upgrade and service-worker replacement, both auth configuration coverage, backup fail-closed safeguards, G02 and G03 coverage, modal geometry and offline behavior.
+- Consolidated physical checklist: `UXM_G02_G03_DEV30_PHYSICAL_ACCEPTANCE.txt`. G02 refinement retest and G03 physical acceptance remain **NOT TESTED — owner-authorized deferral**, not passed. G01 remains accepted at 7/7; G02 `.29` remains accepted at 12/12 for the original scope.
+- Candidate publication and its public verification are tracked separately from this automated result. G04 remains gated on consolidated owner physical acceptance. Production `.3` remains untouched; INT-02 remains paused.

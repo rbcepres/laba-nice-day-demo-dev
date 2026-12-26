@@ -1,0 +1,50 @@
+UX-MODAL-01 — Consolidated G02/G03 DEV .30 physical acceptance
+
+Candidate: v16.5.13-dev.2.2.30
+Review page: https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html
+Application page: https://rbcepres.github.io/laba-nice-day-demo-dev/
+Use hosted DEV only. Use synthetic accounts, customers, orders, payments and inventory.
+Do not enter shop business data. This is physical acceptance; browser automation is not a substitute.
+Production remains v16.5.13-auth-deferred.3. No Stable deployment is part of this checklist.
+
+Record each item PASS, FAIL, NOT TESTED or BLOCKED with a short note. Stop and preserve screenshots if a business result differs from the expected behavior.
+
+G02 — three deferred refinement retests
+
+1. Open Choose Supplies on a synthetic order. Confirm each quantity stepper has rounded plus/minus controls with comfortable touch targets. Confirm direct numeric entry still works.
+2. Expand a free-extra section, enter a nonzero volume, then collapse it. Confirm the nonzero amount remains apparent while collapsed. Reopen it and confirm the value remains. Save/reopen the order and confirm it persists.
+3. Select products with different configured serving volumes. Confirm the displayed serving volume follows the selected product/configuration. Confirm the Stock to use summary uses that volume, paid extra charges remain correct, and saved order/actual-use snapshots retain the same products and quantities. Do not infer a universal volume; use the displayed configured product value.
+
+G03-A — user management and scoped approval
+
+4. As Owner, open Edit User for a synthetic attendant. Confirm the selected account and role are clear. If a PIN reset is exercised, confirm its consequence is explained and an approver is requested only where the configured authentication behavior requires it. Cancel an approval once, return to the parent form, then retry and confirm parent entries remain and actions still work.
+5. Confirm attendant restrictions remain in effect and historical actor/approver attribution is clear. Do not change or reset a real account.
+
+G03-B — inventory operations
+
+6. Open a package-opening choice. Confirm the dialog explains the load need, available stock and any additional amount. Cancel and verify no stock changed.
+7. On synthetic inventory, preview a physical stock correction. Confirm Add/Remove, counted amount, signed difference and reason are explicit. Cancel once; verify no movement. If completing the synthetic operation, verify the recorded correction matches the displayed difference.
+8. Preview package reconciliation. Confirm current and corrected totals are clear and the proposed distribution is zero-net. Do not confirm an inconsistent plan.
+9. Review a synthetic inventory exception. Confirm order/load, event-time quantities, current recorded stock and the action are clear; resolving the exception must not deduct stock again.
+10. Review the inventory-tracking-off or migration state if available. Confirm its effect and next action are explained without implying that historic records or stock were changed.
+11. Review actual-use correction on a synthetic order. Confirm configured and saved quantities, stock effect and required reason are clear. Confirm the order price does not change.
+
+G03-C — payment, history and lifecycle
+
+12. Open payment entry on a synthetic order. Confirm customer/order context, pending GCash entries and the exact amount/method being recorded. Use synthetic payment data only.
+13. Open an older synthetic transaction after changing current service prices. Confirm the saved historical total is authoritative and is not recalculated from current prices.
+14. Review amendment/cancellation consequences for work, stock, price and payment. Do not cancel a non-synthetic order.
+15. Review progress correction wording and confirm it describes correcting recorded steps. If testing execution, use a synthetic order and verify its audit entry.
+
+G03-D — backup and reset safeguards
+
+16. On hosted DEV with synthetic records, open manual JSON export. Confirm the message distinguishes download from verified backup and discloses that IndexedDB GCash proof and merchant QR images are excluded. If exporting, use only synthetic data and discard the file securely after review.
+17. Review Reset Stock Quantities and Reset Inventory Configuration separately. Confirm distinct consequences and typed phrases. Do not run either reset unless the hosted DEV fixture is explicitly synthetic and disposable; never perform these actions on Stable.
+18. If a backup failure state is available without altering persistent data, confirm a failed backup does not enable the destructive action or claim success. Do not manufacture a failure by changing shared infrastructure.
+
+Final review
+
+19. Check the version identifier shows v16.5.13-dev.2.2.30. Confirm the page works after rotation and at narrow/wide sizes. Confirm no unexpected data loss or unintended price/stock change.
+20. Send the result for each numbered item and report any issue before G04 begins. G04 is gated on consolidated owner physical acceptance.
+
+Previously accepted behavior to carry forward without unnecessary repetition: G01 7/7 PASS; G02 .29 12/12 PASS, including F05. G02 refinement retests and G03 physical acceptance are currently NOT TESTED, not passed.
