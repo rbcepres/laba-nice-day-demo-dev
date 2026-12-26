@@ -131,7 +131,11 @@
 #genericModalBox.uxm-dialog--operational .cp-free input { width: 100%; }
 #genericModalBox.uxm-dialog--operational .cp-paid { margin: 9px 0; }
 #genericModalBox.uxm-dialog--operational .cp-stepper { display: grid; grid-template-columns: 44px minmax(50px, 1fr) 44px; gap: 6px; margin-top: 6px; }
-#genericModalBox.uxm-dialog--operational .cp-stepper button { width: 44px; padding: 0; }
+#genericModalBox.uxm-dialog--operational .cp-stepper button { width: 44px; height: 44px; min-width: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 22px; line-height: 1; }
+#genericModalBox.uxm-dialog--operational .cp-free-extra { margin-top: 8px; border-top: 1px solid #e5ecef; padding-top: 7px; }
+#genericModalBox.uxm-dialog--operational .cp-free-extra > summary { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #344c5a; font-size: 12px; font-weight: 750; cursor: pointer; }
+#genericModalBox.uxm-dialog--operational .cp-free-saved { color: #174d6a; font-size: 11px; font-weight: 800; }
+#genericModalBox.uxm-dialog--operational .cp-free-extra .cp-free { padding: 6px 0 2px; }
 #genericModalBox.uxm-dialog--operational .cp-line-summary { display: grid; gap: 5px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #e5ecef; color: #425966; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
 #genericModalBox.uxm-dialog--operational .cp-load-summary { display: grid; gap: 5px; margin-top: 10px; padding: 9px 10px; border-radius: 9px; background: #f1f6f8; }
 #genericModalBox.uxm-dialog--operational .cp-summary-pair { display: flex; justify-content: space-between; gap: 12px; color: #294353; font-size: 13px; }

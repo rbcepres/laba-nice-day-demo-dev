@@ -47,18 +47,21 @@
       ? 'Paid extras are unavailable because no active Load Add-on is configured for this supply. Configure a linked Load Add-on in Services to offer paid extras.'
       : 'Paid extras are unavailable for this supply. Ask a manager if the paid option is needed.';
     const paidControl = addon
-      ? '<div class="cp-paid" data-cp-paid-group="' + kind + '" data-cp-index="' + ref.index + '" ' + (isShop ? '' : 'hidden') + '><label>Paid extra servings · ' + h(addon.name) + ' · ' + h(refProductExtra(kind, product)) + ' mL / serving · ' + money(addon.price) + '</label><div class="cp-stepper"><button type="button" data-cp-step="-1" data-cp-kind="' + kind + '" data-cp-index="' + ref.index + '" aria-label="Remove one paid serving">−</button><input type="number" inputmode="numeric" min="0" step="1" value="' + paid + '" data-cp-paid="' + kind + '" data-cp-index="' + ref.index + '" aria-label="Paid ' + kind + ' servings"><button type="button" data-cp-step="1" data-cp-kind="' + kind + '" data-cp-index="' + ref.index + '" aria-label="Add one paid serving">+</button></div></div>'
+      ? '<div class="cp-paid" data-cp-paid-group="' + kind + '" data-cp-index="' + ref.index + '" ' + (isShop ? '' : 'hidden') + '><label>Paid extra servings · ' + h(addon.name) + ' · <span data-cp-serving-size="' + kind + '" data-cp-index="' + ref.index + '">' + h(refProductExtra(kind, product)) + '</span> mL / serving · ' + money(addon.price) + '</label><div class="cp-stepper"><button type="button" data-cp-step="-1" data-cp-kind="' + kind + '" data-cp-index="' + ref.index + '" aria-label="Remove one paid serving">−</button><input type="number" inputmode="numeric" min="0" step="1" value="' + paid + '" data-cp-paid="' + kind + '" data-cp-index="' + ref.index + '" aria-label="Paid ' + kind + ' servings"><button type="button" data-cp-step="1" data-cp-kind="' + kind + '" data-cp-index="' + ref.index + '" aria-label="Add one paid serving">+</button></div></div>'
       : '<p class="cp-unavailable" data-cp-unavailable="' + kind + '" data-cp-index="' + ref.index + '" ' + (isShop ? '' : 'hidden') + '>' + h(noAddonText) + '</p>';
     return '<section class="cp-consumable" data-cp-supply="' + kind + '"><h4>' + label(kind) + '</h4><label class="cp-product-label">Choose ' + label(kind).toLowerCase() + '<select data-cp-source="' + kind + '" data-cp-index="' + ref.index + '" aria-label="' + label(kind) + ' for ' + h(ref.label) + '">' + renderSourceOptions(ref, kind) + '</select></label>'
       + (ref.serviceId === 'full' && !allowedNonShop(ref) ? '<small class="cp-required">Required shop supply for Full Service.</small>' : '')
-      + paidControl + '<label class="cp-free">Free extra amount (mL)<input type="number" inputmode="decimal" min="0" step="1" value="' + free + '" data-cp-complimentary="' + kind + '" data-cp-index="' + ref.index + '" aria-label="Free extra ' + label(kind).toLowerCase() + ' in milliliters" ' + (isShop ? '' : 'disabled') + '></label>'
+      + paidControl + '<details class="cp-free-extra" data-cp-free-section="' + kind + '" data-cp-index="' + ref.index + '"><summary>Free extra amount (mL)' + (free > 0 ? '<span class="cp-free-saved">Saved: ' + free + ' mL</span>' : '') + '</summary><label class="cp-free">Amount (mL)<input type="number" inputmode="decimal" min="0" step="1" value="' + free + '" data-cp-complimentary="' + kind + '" data-cp-index="' + ref.index + '" aria-label="Free extra ' + label(kind).toLowerCase() + ' in milliliters" ' + (isShop ? '' : 'disabled') + '></label></details>'
       + '<div class="cp-line-summary" data-cp-line-summary="' + kind + '" data-cp-index="' + ref.index + '" aria-live="polite"></div></section>';
   }
 
   function refProductExtra(kind, productId) {
+    const line = helpers()?.lineFor({[kind]: productId}, kind);
+    const n = Number(line?.extraServingQuantity);
+    if (Number.isFinite(n) && n >= 0) return n;
     const item = productList(kind).find(value => String(value.id) === String(productId));
-    const n = Number(item?.consumption?.extraServingQuantity ?? item?.extraServingQuantity);
-    return Number.isFinite(n) && n >= 0 ? n : (kind === 'detergent' ? 40 : 20);
+    const configured = Number(item?.consumption?.extraServingQuantity ?? item?.extraServingQuantity);
+    return Number.isFinite(configured) && configured >= 0 ? configured : (kind === 'detergent' ? 40 : 20);
   }
 
   function draftFor(box, ref) {
@@ -88,6 +91,16 @@
         if (free) free.disabled = !isShop;
         if (!isShop) { if (paid) paid.value = '0'; if (free) free.value = '0'; draft[kind + 'PaidServings'] = 0; draft[kind + 'ComplimentaryMl'] = 0; }
         const line = helpers().lineFor(draft, kind); lines.push(line);
+        const servingSize = box.querySelector('[data-cp-serving-size="' + kind + '"][data-cp-index="' + ref.index + '"]');
+        if (servingSize) servingSize.textContent = String(line.extraServingQuantity);
+        const freeSection = box.querySelector('[data-cp-free-section="' + kind + '"][data-cp-index="' + ref.index + '"]');
+        if (freeSection) {
+          const saved = freeSection.querySelector('.cp-free-saved');
+          if (line.complimentaryExtraQuantity > 0) {
+            if (!saved) freeSection.querySelector('summary')?.insertAdjacentHTML('beforeend', '<span class="cp-free-saved"></span>');
+            freeSection.querySelector('.cp-free-saved').textContent = 'Saved: ' + line.complimentaryExtraQuantity + ' mL';
+          } else saved?.remove();
+        }
         const summary = box.querySelector('[data-cp-line-summary="' + kind + '"][data-cp-index="' + ref.index + '"]');
         if (!summary) continue;
         const parts = [];

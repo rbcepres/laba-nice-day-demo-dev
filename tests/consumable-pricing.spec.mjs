@@ -107,10 +107,19 @@ test('New Order per-load editor saves a customer-provided fabcon choice and pric
   await expect(dialog.locator('.cp-load')).toHaveCount(1);
   await page.screenshot({path:testInfo.outputPath('per-load-consumable-editor.png'),fullPage:false});
   const det=dialog.locator('[data-cp-source="detergent"]');
+  const freeSection=dialog.locator('[data-cp-free-section="detergent"]');
+  await expect(freeSection).not.toHaveAttribute('open', '');
   await expect(det.locator('option[value="none"]')).toHaveText('None');
   await det.selectOption(await page.evaluate(()=>state.inventory.defaults.detergent));
+  const stepperButtons=dialog.locator('[data-cp-step="1"]');
+  const stepperGeometry=await stepperButtons.first().evaluate(button=>({rect:button.getBoundingClientRect().toJSON(),radius:getComputedStyle(button).borderRadius}));
+  expect(stepperGeometry.rect.width).toBeGreaterThanOrEqual(44);
+  expect(stepperGeometry.rect.height).toBeGreaterThanOrEqual(44);
+  expect(stepperGeometry.radius).toBe('50%');
   await dialog.locator('[data-cp-paid="detergent"]').fill('2');
+  await freeSection.locator('summary').click();
   await dialog.locator('[data-cp-complimentary="detergent"]').fill('25');
+  await expect(freeSection.locator('.cp-free-saved')).toHaveText('Saved: 25 mL');
   await dialog.locator('[data-cp-source="fabcon"]').selectOption('customer');
   await expect(dialog.locator('[data-cp-paid-group="fabcon"]')).toBeHidden();
   await expect(dialog.locator('[data-cp-complimentary="fabcon"]')).toBeDisabled();
@@ -128,6 +137,14 @@ test('New Order per-load editor saves a customer-provided fabcon choice and pric
   expect(saved.charges).toHaveLength(2);
   expect(saved.charges.map(charge=>[charge.component,charge.amount]).sort(([a],[b])=>a.localeCompare(b))).toEqual([['initial_consumable',15],['paid_extra',30]]);
   expect(saved.plan).toEqual([{productId:expect.any(String),qty:175,unit:'mL',containerId:null}]);
+  await page.evaluate(()=>{window.manageServiceLoadSupplies('regular');});
+  const reopened=page.locator('#genericModal');
+  const reopenedFree=reopened.locator('[data-cp-free-section="detergent"]');
+  await expect(reopenedFree).not.toHaveAttribute('open', '');
+  await expect(reopenedFree.locator('.cp-free-saved')).toHaveText('Saved: 25 mL');
+  await reopenedFree.locator('summary').click();
+  await expect(reopened.locator('[data-cp-complimentary="detergent"]')).toHaveValue('25');
+  await reopened.locator('#cpCancel').click();
 });
 
 test('Full Service editor displays configured default IDs and keeps selected products, premiums, snapshots, and stock plans aligned',async({page})=>{
@@ -138,18 +155,19 @@ test('Full Service editor displays configured default IDs and keeps selected pro
     const update=(id,patch,op)=>{const result=engine.updateProduct({operationId:op,actor:'Owner',reason:'Synthetic Full Service default and premium fixture'},id,patch);if(!result.ok)throw new Error(result.code)};
     update(detergent.id,{name:'Wings',category:'detergent',consumption:{...detergent.consumption,usagePerLoad:70,extraServingQuantity:40,automaticDeduction:true},pricing:{surchargePerLoad:0}},'cp-fs-wings');
     update(fabcon.id,{name:'Champion Pink',category:'fabcon',consumption:{...fabcon.consumption,usagePerLoad:80,extraServingQuantity:20,automaticDeduction:true},pricing:{surchargePerLoad:0}},'cp-fs-champion');
-    const add=(id,name,category)=>{const result=engine.addProduct({operationId:'cp-add-'+id,actor:'Owner',reason:'Synthetic Full Service premium fixture'},{id,name,category:category==='detergent'?'Detergent':'Fabcon',baseUnit:'mL',openingStock:1000,openingStockTicks:1000000,approachingLowTicks:0,lowStockTicks:0,consumption:{usagePerLoad:category==='detergent'?70:80,extraServingQuantity:category==='detergent'?40:20,automaticDeduction:true},pricing:{surchargePerLoad:30}});if(!result.ok)throw new Error(result.code)};
+    const add=(id,name,category)=>{const result=engine.addProduct({operationId:'cp-add-'+id,actor:'Owner',reason:'Synthetic Full Service premium fixture'},{id,name,category:category==='detergent'?'Detergent':'Fabcon',baseUnit:'mL',openingStock:1000,openingStockTicks:1000000,approachingLowTicks:0,lowStockTicks:0,consumption:{usagePerLoad:category==='detergent'?70:80,automaticDeduction:true},pricing:{surchargePerLoad:30}});if(!result.ok)throw new Error(result.code);const product=engine.snapshot().products.find(item=>item.id===id),configured=engine.updateProduct({operationId:'cp-config-'+id,actor:'Owner',reason:'Synthetic premium serving-volume configuration'},id,{consumption:{...product.consumption,usagePerLoad:category==='detergent'?70:80,extraServingQuantity:category==='detergent'?20:20,automaticDeduction:true}});if(!configured.ok)throw new Error(configured.code)};
     add('cp-fs-ariel','Ariel','detergent');add('cp-fs-downy','Downy','fabcon');
     state.inventory.defaults={...state.inventory.defaults,detergent:detergent.id,fabcon:fabcon.id};
     state.inventory.automaticDeduction=true;
-    return {detergentId:detergent.id,fabconId:fabcon.id,initialDet:engine.total(detergent.id),initialFab:engine.total(fabcon.id)};
+    return {detergentId:detergent.id,fabconId:fabcon.id,initialDet:engine.total(detergent.id),initialFab:engine.total(fabcon.id),premiumDetServing:engine.snapshot().products.find(item=>item.id==='cp-fs-ariel').consumption.extraServingQuantity};
   });
   const combinations=[
-    {det:fixture.detergentId,fab:fixture.fabconId,names:['Wings','Champion Pink'],price:210,premiums:0},
-    {det:'cp-fs-ariel',fab:fixture.fabconId,names:['Ariel','Champion Pink'],price:240,premiums:30},
-    {det:fixture.detergentId,fab:'cp-fs-downy',names:['Wings','Downy'],price:240,premiums:30},
-    {det:'cp-fs-ariel',fab:'cp-fs-downy',names:['Ariel','Downy'],price:270,premiums:60}
+    {det:fixture.detergentId,fab:fixture.fabconId,names:['Wings','Champion Pink'],servings:[40,20],price:210,premiums:0},
+    {det:'cp-fs-ariel',fab:fixture.fabconId,names:['Ariel','Champion Pink'],servings:[20,20],price:240,premiums:30},
+    {det:fixture.detergentId,fab:'cp-fs-downy',names:['Wings','Downy'],servings:[40,20],price:240,premiums:30},
+    {det:'cp-fs-ariel',fab:'cp-fs-downy',names:['Ariel','Downy'],servings:[20,20],price:270,premiums:60}
   ];
+  expect(fixture.premiumDetServing).toBe(20);
   const observed=[];
   for(const [index,combo] of combinations.entries()){
     await page.evaluate(()=>{cart={full:1};cartOptions={full:[{detergent:'shop',fabcon:'shop'}]};window.renderCart();});
@@ -162,6 +180,8 @@ test('Full Service editor displays configured default IDs and keeps selected pro
     await expect(fab.locator('option:checked')).toHaveText('Champion Pink · Default');
     await det.selectOption(combo.det);await fab.selectOption(combo.fab);
     await expect(dialog.locator('.cp-load-summary').first()).toContainText(String(combo.price));
+    await expect(dialog.locator('[data-cp-serving-size="detergent"]').first()).toHaveText(String(combo.servings[0]));
+    await expect(dialog.locator('[data-cp-serving-size="fabcon"]').first()).toHaveText(String(combo.servings[1]));
     await expect(dialog.locator('.cp-load-summary').first()).toContainText('Additional charges');
     await expect(dialog.locator('[data-cp-source="detergent"] option:checked').first()).toHaveText(displayName(combo.names[0],combo.det,fixture.detergentId));
     await expect(dialog.locator('[data-cp-source="fabcon"] option:checked').first()).toHaveText(displayName(combo.names[1],combo.fab,fixture.fabconId));
@@ -252,6 +272,7 @@ test('Consumables editor remains usable in narrow and reduced-height layouts wit
   const dialog=page.locator('#genericModal'),box=page.locator('#genericModalBox'),content=box.locator('.uxm-dialog__content'),save=box.locator('#cpSave');
   await expect(dialog).toHaveClass(/show/);
   await expect(box.locator('.cp-load')).toHaveCount(3);
+  await box.locator('[data-cp-free-section="detergent"][data-cp-index="2"] summary').click();
   await box.locator('[data-cp-complimentary="detergent"][data-cp-index="2"]').focus();
   const geometry=await page.evaluate(()=>{
     const modal=document.querySelector('#genericModalBox'),content=modal.querySelector('.uxm-dialog__content'),footer=modal.querySelector('.uxm-dialog__footer'),button=modal.querySelector('#cpSave'),input=modal.querySelector('[data-cp-complimentary="detergent"][data-cp-index="2"]');
