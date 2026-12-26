@@ -610,3 +610,7 @@ The locally authorized Production backup correction from hotfix `.3` commit `0a9
 ## G01 `.26` cumulative verification — 2026-12-26
 
 The pending status above is superseded by fresh full runs after test selector/fixture corrections. Auth-disabled: **214 passed, 19 configuration-specific skips, 0 failed**. Auth-enabled: **232 passed, 1 configuration-specific skip, 0 failed**. Both used one managed Chrome worker and synthetic fixtures. Evidence directories: `artifacts/tablet-ux/host-side-runs/20261226T065112Z-82653-full/` and `artifacts/tablet-ux/host-side-runs/20261226T065613Z-84092-auth-enabled/`. G01 automated findings G01-01–05 passed; physical acceptance remains pending. G02 stays gated.
+
+## G01 `.26` DEV publication — 2026-12-26
+
+The auth-disabled G01 `.26` candidate is published to DEV at commit `ded01c1ef12b3957e2a84a8cc81e71f47070dd86`; Pages run `51913209977` succeeded. Public release config, service worker, manifest, `index.html`, shared modal assets and G01 review page matched the commit byte-for-byte. Candidate ID and service-worker cache show `.26`; enhanced auth remains disabled; the manifest retains DEV identity. Review page: `https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html`. Physical/owner G01 acceptance remains pending and G02 remains gated. Current Production remains `.2`; the isolated backup hotfix `.3` is not deployed.

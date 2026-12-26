@@ -41,3 +41,11 @@ Focused backup tests pass **7/7 in each auth configuration**, and shared Node en
 ## Unresolved
 
 - Create a scoped checkpoint and verified recovery bundle, verify/publish exact `.26` to DEV, then complete G01 physical and owner acceptance.
+
+## `.26` DEV publication and remaining acceptance — 2026-12-26
+
+Published G01 `.26` as a fast-forward from DEV `.25`: commit `ded01c1ef12b3957e2a84a8cc81e71f47070dd86`, Pages run `51913209977` succeeded. The GitHub Pages endpoint returned byte-identical `index.html`, `release-config.js`, `sw.js`, `manifest.webmanifest`, shared modal CSS/JS and review page. Live release configuration is `.26`, enhanced authentication is disabled, service-worker cache is version-qualified to `.26`, and the manifest remains `Laba Nice Day DEV` with the DEV origin scope. Review URL: `https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html`.
+
+Owner-facing focused physical retest is `UXM_G01_DEV26_PHYSICAL_ACCEPTANCE.md`. G01 remains physically and owner-acceptance pending; G02 is still gated. Production remains on the unmodified `.2` release, and isolated `.3` hotfix is not deployed. Do not promote to Stable.
+
+Recovery: Git bundle `/Users/rcepres/LND/recovery/lnd-ux-modal-g01-dev26-20261226.bundle`, SHA-256 `3768c1b4ef0b08f3958e4c56b153b3cc24d8647a9330515e56d2d8f9f6634ac7`; independently restored and `git fsck --full --no-reflogs` passed. Preserved tracked artifact diffs are in `/Users/rcepres/LND/recovery/lnd-ux-modal-g01-dev26-preserved-artifact-changes.patch`, SHA-256 `8614f1dd8f08a2c6aaff891f93d26eeb173c9320532cb3cff268e56b33565bf2`; patch applicability was checked in the independent clone. Remaining screenshot/artifact changes in the worktree were excluded from the source commit and remain untouched.

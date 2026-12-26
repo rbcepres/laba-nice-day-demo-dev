@@ -621,6 +621,10 @@ G01 physical acceptance is pending. Owner instructions are in `UXM_G01_DEV25_PHY
 ## G01 `.26` cumulative verification — 2026-12-26
 
 Auth-disabled cumulative: **214 passed, 19 configuration-specific skips, 0 failed**. Auth-enabled cumulative: **232 passed, 1 configuration-specific skip, 0 failed**. Both used one managed Chrome worker with synthetic fixtures. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T065112Z-82653-full/` and `artifacts/tablet-ux/host-side-runs/20261226T065613Z-84092-auth-enabled/`. Automated checks cover G01-01–05 and reconciled backup paths. No DEV publication or physical acceptance is claimed at this checkpoint; G02 remains gated.
+
+## G01 `.26` DEV publication — 2026-12-26
+
+DEV publication completed at `ded01c1ef12b3957e2a84a8cc81e71f47070dd86`; GitHub Pages run `51913209977` succeeded. The live candidate config identifies `.26` and `authenticationEnabled: false`. `index.html`, release config, service worker, DEV manifest, foundation CSS/JS and review page are byte-identical to the commit. Hosted review page: `https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html`. Automated acceptance is green in both auth configurations as recorded above. Physical and owner acceptance remain **pending**, not passed. G02 remains gated.
 # G01 `.26` regression status after backup correction (2026-12-26)
 
 The `.3` production hotfix correction has been reconciled into G01 WIP. Hotfix-focused backup tests passed 7/7 in both auth configurations; this is not G01 acceptance. G01 cumulative verification in both configurations and all G01-01 through G01-05 physical retests remain pending. No DEV publication or physical/owner acceptance is claimed.

@@ -190,6 +190,8 @@ G01 physical acceptance is pending. Owner instructions are in `UXM_G01_DEV25_PHY
 ## G01 `.26` cumulative verification — 2026-12-26
 
 The isolated Production backup correction from hotfix source commit `0a9a81307d6ec92b0dc63d4f8992804aac82f9e8` is reconciled into G01 without modifying the Production candidate. Auth-disabled cumulative: **214 passed / 19 configuration-specific skips / 0 failed**; auth-enabled cumulative: **232 passed / 1 configuration-specific skip / 0 failed**. Both used one managed Chrome worker with synthetic fixtures. See `UXM_G01_DEV26_CHECKPOINT_20261226.md` for exact evidence and branch status. G01 publication and physical acceptance remain pending; G02 remains gated.
+
+G01 `.26` is now published to shared DEV at commit `ded01c1ef12b3957e2a84a8cc81e71f47070dd86` (Pages run `51913209977`). Exact public asset checks passed; the review page is `https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html`. Use `UXM_G01_DEV26_PHYSICAL_ACCEPTANCE.md` for owner testing. Physical/owner acceptance is still an exit gate; G02 may start only after that gate passes.
 # G01 `.26` — Production backup correction reconciled, regression pending (2026-12-26)
 
 The isolated `.3` backup correction was reconciled into the existing `.26` WIP at `/Users/rcepres/LND/worktrees/lnd-ux-modal-g01-dev24`. G01 implementation files and uncommitted acceptance evidence were preserved. The correction restores disabled-auth inventory reset/archive pre-backup while preserving `.12` credential-record compatibility; enhanced-auth pre-backups still use the credential-free snapshot. Manual JSON download feedback and reset audit ordering are aligned with the hotfix. No DEV or Stable publication occurred.
