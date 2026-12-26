@@ -27,7 +27,7 @@ test('DEV install metadata uses distinct name and icons without changing PWA ide
   for (const icon of [...manifest.icons.map(item => item.src), 'dev-favicon.png']) {
     expect(serviceWorker).toContain(`./${icon}`);
   }
-  expect(serviceWorker).toContain('lnd-demo-dev-v16.5.13-dev.2.2.23');
+  expect(serviceWorker).toContain('lnd-demo-dev-v16.5.13-dev.2.2.24');
 });
 
 test('DEV header and installation icons are shown only on the DEV URL', async ({ page }) => {
@@ -67,4 +67,21 @@ test('DEV header and installation icons are shown only on the DEV URL', async ({
   await expect(page).toHaveTitle('Laba Nice Day');
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', './icon-192.png');
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', './icon-192.png');
+});
+
+
+test('G01 DEV target keeps DEV install identity and excludes the Production custom-domain file', async ({ page }) => {
+  await page.goto('/');
+  expect(manifest.name).toBe('Laba Nice Day DEV');
+  expect(manifest.short_name).toBe('LND DEV');
+  expect(manifest.start_url).toBe('./');
+  expect(manifest.scope).toBe('./');
+  expect(manifest.icons.every(item => item.src.startsWith('dev-icon-'))).toBe(true);
+  expect(serviceWorker).toContain('lnd-demo-dev-v16.5.13-dev.2.2.24');
+  expect(await page.title()).toBe('Laba Nice Day');
+  await expect(page.locator('#lndDevIndicator')).toBeHidden();
+  const productionDomain = await page.request.get(new URL('/CNAME', page.url()).href);
+  expect(productionDomain.status()).toBe(404);
+  const assets = await page.evaluate(() => caches.keys());
+  expect(assets).not.toContain('lnd-demo-v16.5.13-auth-deferred-1');
 });
