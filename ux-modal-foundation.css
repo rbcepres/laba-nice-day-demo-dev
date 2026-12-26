@@ -111,3 +111,38 @@
   .uxm-dialog__footer .actions > * { flex: 1 1 132px; }
   .uxm-dialog__footer .actions > :first-child { margin-right: 0; }
 }
+
+/* G02 consumables use the Operational foundation without changing legacy dialogs. */
+#genericModalBox.uxm-dialog--operational .cp-instructions { margin: 0; padding: 10px 12px; border-radius: 9px; background: #eef7fb; color: #294d60; line-height: 1.4; }
+#genericModalBox.uxm-dialog--operational [hidden] { display: none !important; }
+#genericModalBox.uxm-dialog--operational .cp-apply { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border: 1px solid var(--line, #e0e8ed); border-radius: 10px; background: #f8fafb; }
+#genericModalBox.uxm-dialog--operational .cp-apply p { flex: 1 1 100%; margin: 0; color: var(--muted, #506875); font-size: 13px; }
+#genericModalBox.uxm-dialog--operational #cpApplyStatus { color: #285c42; font-size: 12px; }
+#genericModalBox.uxm-dialog--operational .cp-load-list { display: grid; gap: 12px; min-width: 0; }
+#genericModalBox.uxm-dialog--operational .cp-load { min-width: 0; padding: 12px; border: 1px solid var(--line, #e0e8ed); border-radius: 12px; background: #fff; }
+#genericModalBox.uxm-dialog--operational .cp-load > h3 { margin: 0 0 9px; font-size: 15px; }
+#genericModalBox.uxm-dialog--operational .cp-supply-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#genericModalBox.uxm-dialog--operational .cp-consumable { min-width: 0; padding: 10px; border: 1px solid #e2e9ed; border-radius: 10px; background: #fbfcfd; }
+#genericModalBox.uxm-dialog--operational .cp-consumable h4 { margin: 0 0 8px; font-size: 14px; }
+#genericModalBox.uxm-dialog--operational .cp-product-label,
+#genericModalBox.uxm-dialog--operational .cp-free,
+#genericModalBox.uxm-dialog--operational .cp-paid > label { display: grid; gap: 5px; color: #344c5a; font-size: 12px; font-weight: 700; }
+#genericModalBox.uxm-dialog--operational .cp-product-label select,
+#genericModalBox.uxm-dialog--operational .cp-free input { width: 100%; }
+#genericModalBox.uxm-dialog--operational .cp-paid { margin: 9px 0; }
+#genericModalBox.uxm-dialog--operational .cp-stepper { display: grid; grid-template-columns: 44px minmax(50px, 1fr) 44px; gap: 6px; margin-top: 6px; }
+#genericModalBox.uxm-dialog--operational .cp-stepper button { width: 44px; padding: 0; }
+#genericModalBox.uxm-dialog--operational .cp-line-summary { display: grid; gap: 5px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #e5ecef; color: #425966; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+#genericModalBox.uxm-dialog--operational .cp-load-summary { display: grid; gap: 5px; margin-top: 10px; padding: 9px 10px; border-radius: 9px; background: #f1f6f8; }
+#genericModalBox.uxm-dialog--operational .cp-summary-pair { display: flex; justify-content: space-between; gap: 12px; color: #294353; font-size: 13px; }
+#genericModalBox.uxm-dialog--operational .cp-summary-pair b { text-align: right; }
+#genericModalBox.uxm-dialog--operational .cp-auto-full,
+#genericModalBox.uxm-dialog--operational .cp-required,
+#genericModalBox.uxm-dialog--operational .cp-unavailable { display: block; margin: 7px 0 0; color: #526b79; font-size: 12px; line-height: 1.4; }
+#genericModalBox.uxm-dialog--operational .cp-auto-full { padding: 7px 9px; border-left: 3px solid #1684c2; background: #edf7fc; color: #174d6a; }
+#genericModalBox.uxm-dialog--operational .cp-validation { padding: 9px 10px; border: 1px solid #d99100; border-radius: 8px; background: #fff8df; color: #684b00; }
+@media (max-width: 620px) {
+  #genericModalBox.uxm-dialog--operational .cp-supply-grid { grid-template-columns: minmax(0, 1fr); }
+  #genericModalBox.uxm-dialog--operational .cp-load { padding: 9px; }
+  #genericModalBox.uxm-dialog--operational .cp-consumable { padding: 9px; }
+}

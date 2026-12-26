@@ -46,11 +46,11 @@ Decision statuses below mean **design approved** only. They do not mean implemen
 | UXM-D06 | Compact touch-first controls, approx. 44 CSS px where practical, appropriate steppers/selectors | G01 | Owner accepted; DEV .28 physical 7/7 PASS |
 | UXM-D07 | Inline field feedback, persistent consequential failures, duplicate-submit prevention and truthful success | G01 | Owner accepted; DEV .28 physical 7/7 PASS |
 | UXM-D08 | Contextual focus, safe Back/Escape, focus containment/restoration and accessible controls | G01 | Owner accepted; DEV .28 physical 7/7 PASS |
-| UXM-F01 | “Choose supplies,” service/load context, concise usage/charge explanation, “Save load choices” | G02 | Design approved; implementation active |
-| UXM-F02 | Separate Detergent/Fabcon groups; exact “Customer provided” and “None” alternatives | G02 | Design approved; implementation active |
-| UXM-F03 | Paid serving stepper and direct entry; show configured mL/price; separate free mL | G02 | Design approved; implementation active |
-| UXM-F04 | Live “Stock to use” and extra-charge totals; show useful nonzero breakdowns and always show charge | G02 | Design approved; implementation active |
-| UXM-F05 | Role-aware, reason-specific unavailable-extra guidance; hide unusable controls; never convert paid to free | G02 | Design approved; implementation active |
+| UXM-F01 | “Choose supplies,” service/load context, concise usage/charge explanation, “Save load choices” | G02 | Implemented in .29; automated regression passed both auth modes; owner physical acceptance pending |
+| UXM-F02 | Separate Detergent/Fabcon groups; exact “Customer provided” and “None” alternatives | G02 | Implemented in .29; automated regression passed both auth modes; owner physical acceptance pending |
+| UXM-F03 | Paid serving stepper and direct entry; show configured mL/price; separate free mL | G02 | Implemented in .29; automated regression passed both auth modes; owner physical acceptance pending |
+| UXM-F04 | Live “Stock to use” and extra-charge totals; show useful nonzero breakdowns and always show charge | G02 | Implemented in .29; automated regression passed both auth modes; owner physical acceptance pending |
+| UXM-F05 | Role-aware, reason-specific unavailable-extra guidance; hide unusable controls; never convert paid to free | G02 | Implemented in .29; automated regression passed both auth modes; owner physical acceptance pending |
 | UXM-F06 | Preserve accepted package-opening behavior; accurately distinguish opening from consumption | G03-B | Design approved; awaiting post-release kickoff |
 | UXM-F07 | “Correct recorded stock,” explicit Add/Remove, signed result preview, existing reason/role/audit rules | G03-B | Design approved; awaiting post-release kickoff |
 | UXM-F08 | “Correct package counts,” preserve rows, show totals, enforce zero-net reconciliation | G03-B | Design approved; awaiting post-release kickoff |
@@ -72,7 +72,7 @@ Decision statuses below mean **design approved** only. They do not mean implemen
 | UXM-F24 | Separate saved-order and print status; name actual destination and truthful transmission/completion state | G04-B | Design approved; awaiting post-release kickoff |
 | UXM-F25 | “Correct actual use · Load n”; absolute quantity, clear delta, price unchanged, existing stock/audit rules | G03-B | Design approved; awaiting post-release kickoff |
 | UXM-G01 | Incremental reusable dialog foundation for D01–D08, isolated worktree/checkpoint/rollback | G01 | Owner accepted on DEV .28; 7/7 physical PASS |
-| UXM-G02 | Consumables reference modal with strict business-logic parity; owner acceptance before later groups | G02 | Authorized; implementation active |
+| UXM-G02 | Consumables reference modal with strict business-logic parity; owner acceptance before later groups | G02 | .29 implemented; focused and cumulative automated regression passed both auth modes; physical/owner acceptance pending |
 | UXM-G03 | Four separately checkpointed risk groups A–D, then combined acceptance | G03 | Approved group; not started |
 | UXM-G04 | Four workflow checkpoints A–D; controlled consistency sweep, no open-ended redesign | G04 | Approved group; not started |
 | UXM-G05 | Incremental and final cumulative regression, visual review, physical checks and traceability | G05 | Continuous regression active; G01 cumulative automated run passed; final acceptance pending |
@@ -98,10 +98,10 @@ G01 foundation code is in `47aa9d256947a326f1feee326a05b2a64fa93c69`; the respon
 ## Current traceability disposition
 
 - UXM-D01–D08: G01 shared foundation implemented, automated verification passed in both auth modes, and owner physical acceptance passed 7/7 on DEV .28.
-- UXM-F01–F05: G02 is authorized and implementation is active; strict business-outcome parity remains required.
+- UXM-F01–F05: implemented in DEV .29; focused and cumulative automated verification passed in both authentication configurations. Physical/owner acceptance and business-outcome review remain pending.
 - UXM-F06–F25: approved and mapped to their groups; not started.
 - UXM-G01: accepted source checkpoint is `86648450e9d0e61e3f169c93dada0ce053edad5f`; owner acceptance and follow-up checkpoint are recorded in `UXM_G01_DEV28_PHYSICAL_ACCEPTANCE.md`.
-- UXM-G02: active; owner acceptance is the gate before G03.
+- UXM-G02: candidate .29 is ready for DEV publication; owner physical acceptance is the gate before G03.
 - UXM-G03–G04: not started; preserve the approved group dependencies and acceptance gates.
 - UXM-G05: continuous regression applies; final cumulative acceptance pending.
 
@@ -215,3 +215,14 @@ G01 `.26` is now published to shared DEV at commit `ded01c1ef12b3957e2a84a8cc81e
 The isolated `.3` backup correction was reconciled into the existing `.26` WIP at `/Users/rcepres/LND/worktrees/lnd-ux-modal-g01-dev24`. G01 implementation files and uncommitted acceptance evidence were preserved. The correction restores disabled-auth inventory reset/archive pre-backup while preserving `.12` credential-record compatibility; enhanced-auth pre-backups still use the credential-free snapshot. Manual JSON download feedback and reset audit ordering are aligned with the hotfix. No DEV or Stable publication occurred.
 
 The `.3` focused backup/browser tests passed 7/7 in both auth configurations, with Node inventory/pricing/helper checks 49/49; enabled cumulative passed 221/221. Disabled cumulative was 197 passed / 5 unrelated unchanged-test failures / 19 skipped. G01 cumulative verification in both configurations must now be run against the reconciled WIP. G01 physical acceptance remains open and G02 remains gated.
+
+
+## UXM-G01 acceptance and G02 candidate — 2026-12-26
+
+Owner accepted DEV `v16.5.13-dev.2.2.28` G01 at **7/7 PASS**: six carried-forward checks plus all five G01-04 retests (Fold closed; unfolded portrait; unfolded landscape; live fold/unfold and rotation; both app column preferences). Accepted G01 application source is `86648450e9d0e61e3f169c93dada0ce053edad5f`; its source remains an ancestor of the active G02 line. G01 is closed for this group. Evidence is indexed in `UXM_G01_DEV28_CHECKPOINT.md` and `UXM_G01_DEV28_PHYSICAL_ACCEPTANCE.md`.
+
+G02 F01–F05 is implemented in the isolated continuation branch `feature/ux-modal-g01-dev24` at `/Users/rcepres/LND/worktrees/lnd-ux-modal-g01-dev24`. Candidate `v16.5.13-dev.2.2.29` adds the operational Choose supplies editor with service/load context, unified named product/Customer provided/None selection, paid-serving and free-mL controls, live Stock to use/additional-charge/estimated-price summaries, automatic Full Service savings feedback and role-aware unavailable paid-extra guidance. Apply-first-load-to-all copies supply choices while retaining per-load paid/free extras and independent exceptions. The UI delegates calculations, validation, snapshots, stock plans and persistence to the existing consumable pricing and inventory paths; no pricing or inventory engine change is intended. The existing Production `.3` backup correction remains in the branch.
+
+Fresh synthetic, managed Chrome, one-worker verification: focused consumable browser suite **16/16 PASS** in both authentication configurations; 47 Node/core tests **47/47 PASS**; full auth-disabled browser regression **218 passed, 19 expected auth-only skips, 0 failed**; full auth-enabled browser regression **236 passed, 1 expected configuration skip, 0 failed**. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T102018Z-12507-gated/` and `artifacts/tablet-ux/host-side-runs/20261226T102457Z-13924-gated/`. Tests cover four configured Full Service supply/premium combinations, default identity/display/pricing/stock-plan alignment, premium return to defaults, multi-load independent selections/apply-all, conversion and savings, paid/free extras, unavailable-role guidance, narrow/reduced-height modal geometry, and persisted order/stock snapshots through the existing suite.
+
+Candidate `.29` is eligible for normal DEV publication after the scoped checkpoint. Physical acceptance is pending; these automated checks are not owner acceptance. G03 remains gated on G02 physical acceptance. Stable remains Production `.3`; no Stable promotion is authorized. G04-B/F24 receipt preview work remains separate; INT-02 remains paused.

@@ -145,6 +145,7 @@
   window.calculateConsumableOrderPricing=orderLoads;
   window.consumableOrderChargeLines=chargeLines;
   window.consumablePricingForLoad=loadEntry;
+  window.LNDConsumablePricingUiHelpers={lineFor,isShopSelection,serviceConfigurationError,loadAddon};
   window.applyConsumablePricingSnapshot=applySnapshot;
   window.validateConsumableOrder=validateCart;
   window.cartSubtotal=()=>{reconcileAutoFullConversions();return (baseCartSubtotal?.()||0)+orderLoads().reduce((sum,entry)=>sum+entry.adjustment,0);};

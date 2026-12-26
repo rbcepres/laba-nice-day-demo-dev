@@ -5,7 +5,7 @@ test('minimal managed-browser application smoke loads the isolated synthetic LND
   await expect(page.locator('#authOverlay')).toBeVisible();
   await expect(page.locator('header.top')).toBeVisible();
   const result=await page.evaluate(()=>({candidate:window.LND_RELEASE_CONFIG?.candidateId,seed:!!localStorage.getItem('lndPublicDemo'),serviceWorker:!!navigator.serviceWorker}));
-  expect(result.candidate).toBe('v16.5.13-dev.2.2.28');
+  expect(result.candidate).toBe('v16.5.13-dev.2.2.29');
   expect(result.seed).toBeTruthy();
   expect(result.serviceWorker).toBeTruthy();
 });
@@ -107,13 +107,15 @@ test('New Order per-load editor saves a customer-provided fabcon choice and pric
   await expect(dialog.locator('.cp-load')).toHaveCount(1);
   await page.screenshot({path:testInfo.outputPath('per-load-consumable-editor.png'),fullPage:false});
   const det=dialog.locator('[data-cp-source="detergent"]');
-  await expect(det.locator('option[value="none"]')).toHaveText('No consumable');
+  await expect(det.locator('option[value="none"]')).toHaveText('None');
   await det.selectOption(await page.evaluate(()=>state.inventory.defaults.detergent));
   await dialog.locator('[data-cp-paid="detergent"]').fill('2');
   await dialog.locator('[data-cp-complimentary="detergent"]').fill('25');
   await dialog.locator('[data-cp-source="fabcon"]').selectOption('customer');
-  await expect(dialog.locator('[data-cp-paid="fabcon"]')).toBeDisabled();
-  await expect(dialog.locator('[data-cp-preview="detergent"]')).toContainText('175 mL');
+  await expect(dialog.locator('[data-cp-paid-group="fabcon"]')).toBeHidden();
+  await expect(dialog.locator('[data-cp-complimentary="fabcon"]')).toBeDisabled();
+  await expect(dialog.locator('[data-cp-line-summary="detergent"]')).toContainText('175 mL');
+  await expect(dialog.locator('#cpSave')).toHaveText('Save load choices');
   await dialog.locator('#cpSave').click();
   await expect(dialog).not.toHaveClass(/show/);
   await expect(page.locator('#total')).toContainText('235');
@@ -159,6 +161,8 @@ test('Full Service editor displays configured default IDs and keeps selected pro
     await expect(det.locator('option:checked')).toHaveText('Wings · Default');
     await expect(fab.locator('option:checked')).toHaveText('Champion Pink · Default');
     await det.selectOption(combo.det);await fab.selectOption(combo.fab);
+    await expect(dialog.locator('.cp-load-summary').first()).toContainText(String(combo.price));
+    await expect(dialog.locator('.cp-load-summary').first()).toContainText('Additional charges');
     await expect(dialog.locator('[data-cp-source="detergent"] option:checked').first()).toHaveText(displayName(combo.names[0],combo.det,fixture.detergentId));
     await expect(dialog.locator('[data-cp-source="fabcon"] option:checked').first()).toHaveText(displayName(combo.names[1],combo.fab,fixture.fabconId));
     await dialog.locator('#cpSave').click();await expect(dialog).not.toHaveClass(/show/);
@@ -208,6 +212,85 @@ test('Full Service editor displays configured default IDs and keeps selected pro
   expect(final.transaction.loads[0].consumablePricing.supplies.map(line=>line.productId)).toEqual([fixture.detergentId,fixture.fabconId]);
   expect(final.transaction.loads[0].consumablePricing.supplies.map(line=>line.productName)).toEqual(['Wings','Champion Pink']);
   expect(final.defaults).toEqual({det:'Wings · Default',fab:'Champion Pink · Default'});
+});
+
+test('Consumables apply-to-all keeps per-load extras and independent exceptions through auto Full Service conversion',async({page})=>{
+  await ownerSession(page);
+  const setup=await page.evaluate(()=>{
+    const engine=window.lndInventoryEngineV2.engine(),det=state.inventory.defaults.detergent,fab=state.inventory.defaults.fabcon;
+    for(const [id,usage,serving] of [[det,70,40],[fab,80,20]]){const item=engine.snapshot().products.find(product=>product.id===id);const result=engine.updateProduct({operationId:'cp-apply-config-'+id,actor:'Owner',reason:'Synthetic G02 parity fixture'},id,{consumption:{...item.consumption,usagePerLoad:usage,extraServingQuantity:serving,automaticDeduction:true},pricing:{surchargePerLoad:0}});if(!result.ok)throw new Error(result.code)}
+    state.inventory.automaticDeduction=true;
+    cart={regular:3};cartOptions={regular:[{detergent:'customer',fabcon:'customer'},{detergent:'customer',fabcon:'customer'},{detergent:'customer',fabcon:'customer'}]};window.renderCart();
+    return {det,fab};
+  });
+  await page.evaluate(()=>{window.manageServiceLoadSupplies('regular');});
+  const dialog=page.locator('#genericModal');
+  await expect(dialog.locator('.cp-load')).toHaveCount(3);
+  await dialog.locator('[data-cp-source="detergent"][data-cp-index="0"]').selectOption(setup.det);
+  await dialog.locator('[data-cp-source="fabcon"][data-cp-index="0"]').selectOption(setup.fab);
+  await dialog.locator('#cpApplyAll').click();
+  await expect(dialog.locator('[data-cp-source="detergent"][data-cp-index="2"]')).toHaveValue(setup.det);
+  await expect(dialog.locator('[data-cp-source="fabcon"][data-cp-index="2"]')).toHaveValue(setup.fab);
+  await dialog.locator('[data-cp-paid="detergent"][data-cp-index="1"]').fill('2');
+  await dialog.locator('[data-cp-source="detergent"][data-cp-index="2"]').selectOption('customer');
+  await dialog.locator('#cpSave').click();
+  const result=await page.evaluate(()=>({cart:structuredClone(cart),options:structuredClone(cartOptions),total:window.cartSubtotal(),loads:window.loadsFromCart('cp-apply-all').map(load=>({serviceId:load.serviceId,supplies:load.consumablePricing.supplies.map(line=>({source:line.source,id:line.productId,quantity:line.actualQuantity,paid:line.paidExtraCharge})),plan:window.buildInventoryPlan(load)})).sort((a,b)=>a.serviceId.localeCompare(b.serviceId))}));
+  expect(result.cart).toEqual({full:2,regular:1});
+  expect(result.total).toBe(655);
+  expect(result.loads.map(load=>load.serviceId)).toEqual(['full','full','regular']);
+  expect(result.loads[0].supplies.map(line=>line.source)).toEqual(['shop','shop']);
+  expect(result.loads[1].supplies.map(line=>line.paid)).toEqual([30,0]);
+  expect(result.loads[2].supplies.map(line=>line.source)).toEqual(['customer','shop']);
+  expect(result.loads[2].plan.map(line=>line.productId)).toEqual([setup.fab]);
+  expect(result.loads[2].plan.map(line=>line.qty)).toEqual([80]);
+});
+
+test('Consumables editor remains usable in narrow and reduced-height layouts with a persistent action footer',async({page},testInfo)=>{
+  await ownerSession(page);
+  await page.setViewportSize({width:390,height:520});
+  await page.evaluate(()=>{cart={full:3};cartOptions={full:Array.from({length:3},()=>({detergent:'shop',fabcon:'shop'}))};window.renderCart();window.manageServiceLoadSupplies('full');});
+  const dialog=page.locator('#genericModal'),box=page.locator('#genericModalBox'),content=box.locator('.uxm-dialog__content'),save=box.locator('#cpSave');
+  await expect(dialog).toHaveClass(/show/);
+  await expect(box.locator('.cp-load')).toHaveCount(3);
+  await box.locator('[data-cp-complimentary="detergent"][data-cp-index="2"]').focus();
+  const geometry=await page.evaluate(()=>{
+    const modal=document.querySelector('#genericModalBox'),content=modal.querySelector('.uxm-dialog__content'),footer=modal.querySelector('.uxm-dialog__footer'),button=modal.querySelector('#cpSave'),input=modal.querySelector('[data-cp-complimentary="detergent"][data-cp-index="2"]');
+    return {viewport:[innerWidth,innerHeight],modal:modal.getBoundingClientRect().toJSON(),content:{client:content.clientHeight,scroll:content.scrollHeight},footer:footer.getBoundingClientRect().toJSON(),button:button.getBoundingClientRect().toJSON(),input:input.getBoundingClientRect().toJSON(),documentWidth:document.documentElement.scrollWidth};
+  });
+  expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewport[0]);
+  expect(geometry.content.scroll).toBeGreaterThan(geometry.content.client);
+  expect(geometry.button.top).toBeGreaterThanOrEqual(geometry.modal.top);
+  expect(geometry.button.bottom).toBeLessThanOrEqual(geometry.modal.bottom);
+  expect(geometry.input.left).toBeGreaterThanOrEqual(geometry.modal.left);
+  expect(geometry.input.right).toBeLessThanOrEqual(geometry.modal.right);
+  await page.screenshot({path:testInfo.outputPath('g02-consumables-narrow-short-viewport.png'),fullPage:false});
+  await content.evaluate(element=>element.scrollTop=element.scrollHeight);
+  await expect(save).toBeVisible();
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect(dialog).not.toHaveClass(/show/);
+});
+
+test('Unavailable paid extras give role-aware guidance and keep free extras separate',async({page})=>{
+  await ownerSession(page);
+  await page.evaluate(()=>{
+    const addon=state.catalog.find(item=>item.kind==='load_addon'&&item.inventoryCategory==='detergent');if(!addon)throw new Error('Synthetic detergent Load Add-on fixture is missing');addon.active=false;
+    cart={regular:1};cartOptions={regular:[{detergent:state.inventory.defaults.detergent,fabcon:'customer'}]};save();window.renderCart();
+  });
+  await page.evaluate(()=>{window.manageServiceLoadSupplies('regular');});
+  let dialog=page.locator('#genericModal');
+  await expect(dialog.locator('[data-cp-unavailable="detergent"]')).toContainText('Configure a linked Load Add-on');
+  await expect(dialog.locator('[data-cp-paid="detergent"]')).toHaveCount(0);
+  await expect(dialog.locator('[data-cp-complimentary="detergent"]')).toBeEnabled();
+  await dialog.locator('[data-cp-source="detergent"]').selectOption('customer');
+  await expect(dialog.locator('[data-cp-unavailable="detergent"]')).toBeHidden();
+  await expect(dialog.locator('[data-cp-complimentary="detergent"]')).toBeDisabled();
+  await dialog.locator('#cpCancel').click();
+  await page.evaluate(()=>{const attendant=state.users.find(user=>user.role==='attendant');state.session={userId:attendant.id,shiftUserId:attendant.id,shiftStart:Date.now(),locked:false};save();});
+  await page.evaluate(()=>{window.manageServiceLoadSupplies('regular');});
+  dialog=page.locator('#genericModal');
+  await expect(dialog.locator('[data-cp-unavailable="detergent"]')).toContainText('Ask a manager');
+  await dialog.locator('#cpCancel').click();
 });
 
 test('Regular Wash/Dry/Fold options automatically become Full Service when both shop supplies are selected',async({page},testInfo)=>{
