@@ -625,3 +625,9 @@ DEV `.27` is published at `a915d7e4614cc14483a22df23844f5571624db20`, and public
 ## DEV .28 G01 preview correction
 
 Published application commit 86648450e9d0e61e3f169c93dada0ce053edad5f, Pages run 51927049548. Public assets match. Both authentication modes passed focused and cumulative regression. See UXM_G01_DEV28_CHECKPOINT.md for evidence. G01-04 awaits owner physical acceptance.
+
+## G01 accepted; G02 implementation active — 2026-12-26
+
+Owner completed the five DEV `.28` G01-04 physical scenarios and reported PASS: Fold closed; unfolded portrait; unfolded landscape; live fold/unfold and rotation; both app column preferences. Carry forward the six previously accepted G01 checks. Overall G01 physical acceptance is **7/7 PASS**. Exact accepted application source remains `86648450e9d0e61e3f169c93dada0ce053edad5f`; test and publication evidence remains indexed in `UXM_G01_DEV28_CHECKPOINT.md` and `UXM_G01_DEV28_PHYSICAL_ACCEPTANCE.md`.
+
+G02 is authorized and in progress on isolated branch `feature/ux-modal-g01-dev24`, worktree `/Users/rcepres/LND/worktrees/lnd-ux-modal-g01-dev24`, based on the accepted `.28` source. F01–F05 scope is unchanged. Production `.3` remains separate and live; no Stable promotion is authorized. G03 remains gated on G02 owner acceptance. G04-B/F24 receipt layout remains separate; INT-02 remains paused.

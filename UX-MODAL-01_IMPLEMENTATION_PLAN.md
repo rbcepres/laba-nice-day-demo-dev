@@ -38,19 +38,19 @@ Decision statuses below mean **design approved** only. They do not mean implemen
 
 | Immutable ID | Approved decision / trace target | Implementation group | Current status |
 |---|---|---|---|
-| UXM-D01 | Four variants: Compact, Form, Operational, Preview; retain specialized auth/printing and incremental migration | G01 | Implemented; automated verification passed; physical acceptance pending |
-| UXM-D02 | Context-aware hierarchy; concise purpose, useful details, clear consequences | G01 | Implemented; automated verification passed; physical acceptance pending |
-| UXM-D03 | Predictable secondary/primary actions; persistent footer for long dialogs; contextual labels | G01 | Implemented; automated verification passed; physical acceptance pending |
-| UXM-D04 | Landscape, portrait, phone, short viewport, keyboard and rotation behavior | G01 | Implemented; responsive automation passed; physical keyboard/rotation acceptance pending |
-| UXM-D05 | One visible dialog preferred; preserve parent state; exact scoped approvals invalidated by material changes | G01 | Implemented; automated nested-state verification passed; physical acceptance pending |
-| UXM-D06 | Compact touch-first controls, approx. 44 CSS px where practical, appropriate steppers/selectors | G01 | Implemented; 44 px minimum on foundation controls; physical touch acceptance pending |
-| UXM-D07 | Inline field feedback, persistent consequential failures, duplicate-submit prevention and truthful success | G01 | Implemented; automated feedback/duplicate-submit verification passed; physical acceptance pending |
-| UXM-D08 | Contextual focus, safe Back/Escape, focus containment/restoration and accessible controls | G01 | Implemented; automated focus/Escape verification passed; physical acceptance pending |
-| UXM-F01 | “Choose supplies,” service/load context, concise usage/charge explanation, “Save load choices” | G02 | Design approved; awaiting post-release kickoff |
-| UXM-F02 | Separate Detergent/Fabcon groups; exact “Customer provided” and “None” alternatives | G02 | Design approved; awaiting post-release kickoff |
-| UXM-F03 | Paid serving stepper and direct entry; show configured mL/price; separate free mL | G02 | Design approved; awaiting post-release kickoff |
-| UXM-F04 | Live “Stock to use” and extra-charge totals; show useful nonzero breakdowns and always show charge | G02 | Design approved; awaiting post-release kickoff |
-| UXM-F05 | Role-aware, reason-specific unavailable-extra guidance; hide unusable controls; never convert paid to free | G02 | Design approved; awaiting post-release kickoff |
+| UXM-D01 | Four variants: Compact, Form, Operational, Preview; retain specialized auth/printing and incremental migration | G01 | Owner accepted; DEV .28 physical 7/7 PASS |
+| UXM-D02 | Context-aware hierarchy; concise purpose, useful details, clear consequences | G01 | Owner accepted; DEV .28 physical 7/7 PASS |
+| UXM-D03 | Predictable secondary/primary actions; persistent footer for long dialogs; contextual labels | G01 | Owner accepted; DEV .28 physical 7/7 PASS |
+| UXM-D04 | Landscape, portrait, phone, short viewport, keyboard and rotation behavior | G01 | Owner accepted; DEV .28 physical 7/7 PASS |
+| UXM-D05 | One visible dialog preferred; preserve parent state; exact scoped approvals invalidated by material changes | G01 | Owner accepted; DEV .28 physical 7/7 PASS |
+| UXM-D06 | Compact touch-first controls, approx. 44 CSS px where practical, appropriate steppers/selectors | G01 | Owner accepted; DEV .28 physical 7/7 PASS |
+| UXM-D07 | Inline field feedback, persistent consequential failures, duplicate-submit prevention and truthful success | G01 | Owner accepted; DEV .28 physical 7/7 PASS |
+| UXM-D08 | Contextual focus, safe Back/Escape, focus containment/restoration and accessible controls | G01 | Owner accepted; DEV .28 physical 7/7 PASS |
+| UXM-F01 | “Choose supplies,” service/load context, concise usage/charge explanation, “Save load choices” | G02 | Design approved; implementation active |
+| UXM-F02 | Separate Detergent/Fabcon groups; exact “Customer provided” and “None” alternatives | G02 | Design approved; implementation active |
+| UXM-F03 | Paid serving stepper and direct entry; show configured mL/price; separate free mL | G02 | Design approved; implementation active |
+| UXM-F04 | Live “Stock to use” and extra-charge totals; show useful nonzero breakdowns and always show charge | G02 | Design approved; implementation active |
+| UXM-F05 | Role-aware, reason-specific unavailable-extra guidance; hide unusable controls; never convert paid to free | G02 | Design approved; implementation active |
 | UXM-F06 | Preserve accepted package-opening behavior; accurately distinguish opening from consumption | G03-B | Design approved; awaiting post-release kickoff |
 | UXM-F07 | “Correct recorded stock,” explicit Add/Remove, signed result preview, existing reason/role/audit rules | G03-B | Design approved; awaiting post-release kickoff |
 | UXM-F08 | “Correct package counts,” preserve rows, show totals, enforce zero-net reconciliation | G03-B | Design approved; awaiting post-release kickoff |
@@ -71,8 +71,8 @@ Decision statuses below mean **design approved** only. They do not mean implemen
 | UXM-F23 | Plain-language service effects from real configuration; owner-only advanced details | G04-C | Design approved; awaiting post-release kickoff |
 | UXM-F24 | Separate saved-order and print status; name actual destination and truthful transmission/completion state | G04-B | Design approved; awaiting post-release kickoff |
 | UXM-F25 | “Correct actual use · Load n”; absolute quantity, clear delta, price unchanged, existing stock/audit rules | G03-B | Design approved; awaiting post-release kickoff |
-| UXM-G01 | Incremental reusable dialog foundation for D01–D08, isolated worktree/checkpoint/rollback | G01 | Implemented; automated verification passed; physical acceptance pending |
-| UXM-G02 | Consumables reference modal with strict business-logic parity; owner acceptance before later groups | G02 | Approved group; not started |
+| UXM-G01 | Incremental reusable dialog foundation for D01–D08, isolated worktree/checkpoint/rollback | G01 | Owner accepted on DEV .28; 7/7 physical PASS |
+| UXM-G02 | Consumables reference modal with strict business-logic parity; owner acceptance before later groups | G02 | Authorized; implementation active |
 | UXM-G03 | Four separately checkpointed risk groups A–D, then combined acceptance | G03 | Approved group; not started |
 | UXM-G04 | Four workflow checkpoints A–D; controlled consistency sweep, no open-ended redesign | G04 | Approved group; not started |
 | UXM-G05 | Incremental and final cumulative regression, visual review, physical checks and traceability | G05 | Continuous regression active; G01 cumulative automated run passed; final acceptance pending |
@@ -97,10 +97,12 @@ G01 foundation code is in `47aa9d256947a326f1feee326a05b2a64fa93c69`; the respon
 
 ## Current traceability disposition
 
-- UXM-D01–D08: implemented in the shared foundation; automated verification passed; physical acceptance pending.
-- UXM-F01–F25: approved and mapped to their groups; implementation not started.
-- UXM-G01: implementation and automated verification passed; checkpoint is committed; physical tablet acceptance pending.
-- UXM-G02–G04: not started; preserve the approved group dependencies and acceptance gates.
+- UXM-D01–D08: G01 shared foundation implemented, automated verification passed in both auth modes, and owner physical acceptance passed 7/7 on DEV .28.
+- UXM-F01–F05: G02 is authorized and implementation is active; strict business-outcome parity remains required.
+- UXM-F06–F25: approved and mapped to their groups; not started.
+- UXM-G01: accepted source checkpoint is `86648450e9d0e61e3f169c93dada0ce053edad5f`; owner acceptance and follow-up checkpoint are recorded in `UXM_G01_DEV28_PHYSICAL_ACCEPTANCE.md`.
+- UXM-G02: active; owner acceptance is the gate before G03.
+- UXM-G03–G04: not started; preserve the approved group dependencies and acceptance gates.
 - UXM-G05: continuous regression applies; final cumulative acceptance pending.
 
 Historical pre-kickoff sequencing language in this plan is superseded by the owner’s parallel-workstream authorization and this checkpoint record.

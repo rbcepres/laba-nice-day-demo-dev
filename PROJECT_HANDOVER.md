@@ -489,4 +489,6 @@ G01 physical acceptance is pending. Owner instructions are in `UXM_G01_DEV25_PHY
 
 ## DEV .28 and Production .3 handover
 
-DEV .28 is published and verified. Use UXM_G01_DEV28_PHYSICAL_ACCEPTANCE.md for the Fold preview retest before starting G02. Production .3 is a separate release and its three focused physical backup checks passed on DEV .27. The frozen .3 candidate awaits release-specific authorization and operational safeguards. Stable remains on .2. INT-02 remains paused.
+DEV .28 is published and verified. Owner completed the five preview retests; all passed. Combined with the six prior results, G01 physical acceptance is 7/7 PASS. G01 accepted source is `86648450e9d0e61e3f169c93dada0ce053edad5f`; evidence and outcome are in `UXM_G01_DEV28_CHECKPOINT.md` and `UXM_G01_DEV28_PHYSICAL_ACCEPTANCE.md`.
+
+G02 is now authorized and active on isolated branch `feature/ux-modal-g01-dev24` at `/Users/rcepres/LND/worktrees/lnd-ux-modal-g01-dev24`. Implement F01–F05 with business-outcome parity; use synthetic fixtures and run both authentication configurations. Do not publish before automated safeguards pass. G03 remains gated on G02 owner acceptance. Production `.3` is separate and live; no Stable promotion. Preserve the G04-B/F24 receipt preview follow-up separately. INT-02 remains paused.

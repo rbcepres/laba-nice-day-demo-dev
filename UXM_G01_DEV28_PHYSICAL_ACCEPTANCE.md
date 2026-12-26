@@ -1,4 +1,4 @@
-# DEV .28 G01-04 Fold preview retest
+# DEV .28 G01-04 Fold preview retest — owner accepted
 
 Open the [hosted G01 review page](https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html) and confirm it shows `v16.5.13-dev.2.2.28`. Use the existing DEV browser or PWA on the Fold 7.
 
@@ -6,7 +6,19 @@ Open the [hosted G01 review page](https://rbcepres.github.io/laba-nice-day-demo-
 2. Reopen Preview and unfold the device. When the modal has room for both columns, confirm the document is on the left and the buttons are on the right. Scroll the document and tap a button without scrolling back to the top.
 3. Rotate with the preview open, then refold. Confirm the layout responds to the available width, with no blank column, clipping, horizontal overflow or action buttons outside the visible modal. Try both app column settings.
 
-Report the fold state, orientation and any failure. If a failure recurs, capture the displayed version and a screenshot with the whole viewport visible. The other six G01 results remain accepted. G02 requires a pass on this retest.
+## Owner result — 2026-12-26
+
+The owner completed all five focused preview scenarios on DEV `.28` and reported **PASS**:
+
+- Fold closed.
+- Fold unfolded portrait.
+- Fold unfolded landscape.
+- Live fold/unfold and rotation transitions.
+- Both application column preferences.
+
+Carry forward the six previously accepted G01 results: version visibility, grouped actions, focused-input visibility, nested dialog actions, repeated interaction stability, and Operational dialog behavior. Overall G01 physical acceptance is **7/7 PASS**. This is owner-reported physical acceptance; browser screenshots remain synthetic and are not substitutes for the physical result.
+
+G01 is closed for its accepted scope. Preserve application source commit `86648450e9d0e61e3f169c93dada0ce053edad5f`, DEV `.28` publication identity and the owner-provided results above. G02 is authorized and may proceed from this checkpoint. G03 remains gated on G02 owner acceptance.
 
 ## Why .27 missed the failure
 

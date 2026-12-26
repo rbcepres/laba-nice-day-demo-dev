@@ -637,3 +637,7 @@ Retest only G01-04 using `UXM_G01_DEV27_PHYSICAL_ACCEPTANCE.md`: Folded/cover an
 ## DEV .28 G01-04 physical retest
 
 Owner reports both Fold layouts failed in .27. The six previously accepted behaviors remain PASS. The corrected .28 build is live on DEV and awaits the focused retest in UXM_G01_DEV28_PHYSICAL_ACCEPTANCE.md. G02 remains gated. The .27 backup physical passes are separately applicable to the frozen Production .3 hotfix.
+
+### Owner result — G01 closed
+
+Owner reports all five G01-04 scenarios passed on DEV `.28`: Fold closed, unfolded portrait, unfolded landscape, live fold/unfold and rotation transitions, and both application column preferences. Carry forward six previously accepted G01 results. Overall G01 physical acceptance: **7/7 PASS**. Application source: `86648450e9d0e61e3f169c93dada0ce053edad5f`; review page: `https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html`. G01 is accepted. G02 is authorized; G03 remains gated on G02 owner acceptance.
