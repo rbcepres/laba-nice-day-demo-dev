@@ -621,3 +621,7 @@ G01 `.26` physical result: version visibility, grouped actions, focused input, n
 Focused modal regression passed 11/11 in both authentication modes. Full auth-disabled cumulative passed 215, skipped 19 configuration-specific cases, failed 0. Full auth-enabled cumulative passed 233, skipped 1 configuration-specific case, failed 0. Exact evidence paths are recorded in `UXM_G01_DEV27_CHECKPOINT_20261226.md`.
 
 DEV `.27` is published at `a915d7e4614cc14483a22df23844f5571624db20`, and public review/config/worker/foundation/index/manifest bytes match the tested worktree. Review page: <https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html>. Authentication remains disabled. G01-04 physical retest is pending; G01 is open and G02 remains gated. Production `.13-auth-deferred.2` stays separate and unchanged; `.3` remains undeployed. INT-02 remains paused.
+
+## DEV .28 G01 preview correction
+
+Published application commit 86648450e9d0e61e3f169c93dada0ce053edad5f, Pages run 51927049548. Public assets match. Both authentication modes passed focused and cumulative regression. See UXM_G01_DEV28_CHECKPOINT.md for evidence. G01-04 awaits owner physical acceptance.

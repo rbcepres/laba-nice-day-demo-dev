@@ -486,3 +486,7 @@ G01 physical acceptance is pending. Owner instructions are in `UXM_G01_DEV25_PHY
 - Next owner action: complete the focused G01-04 checklist in `UXM_G01_DEV27_PHYSICAL_ACCEPTANCE.md`. G01 remains open; G02 cannot begin until that physical gate passes.
 - Production remains `v16.5.13-auth-deferred.2`; no modal change is in Production. Production `.3` backup hotfix remains separate and undeployed. G01 contains the automated `.3` backup correction; `.26` physical review did not test it. INT-02 remains paused.
 - Preserve the other uncommitted artifact-image changes in the G01 worktree. Do not stage or overwrite them. The private `.27` recovery bundle covers the published candidate and this documentation checkpoint; its verification details are in the handover response.
+
+## DEV .28 and Production .3 handover
+
+DEV .28 is published and verified. Use UXM_G01_DEV28_PHYSICAL_ACCEPTANCE.md for the Fold preview retest before starting G02. Production .3 is a separate release and its three focused physical backup checks passed on DEV .27. The frozen .3 candidate awaits release-specific authorization and operational safeguards. Stable remains on .2. INT-02 remains paused.

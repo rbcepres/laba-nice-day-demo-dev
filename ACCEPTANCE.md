@@ -633,3 +633,7 @@ The `.3` production hotfix correction has been reconciled into G01 WIP. Hotfix-f
 Owner acceptance on `.26` passed version visibility, grouped actions, focused input, nested actions, repeat interaction stability and Operational behavior. G01-04 failed because the two-column preview used the wrong width signal and left actions inaccessible. `.27` is published at `a915d7e4614cc14483a22df23844f5571624db20`; public release config keeps enhanced authentication disabled and core assets match the tested worktree.
 
 Retest only G01-04 using `UXM_G01_DEV27_PHYSICAL_ACCEPTANCE.md`: Folded/cover and unfolded/portrait/landscape states; single/two-column app preferences; actual modal width controls stacking versus two columns; preview scrolls independently; actions stay visible and tappable; no empty column or horizontal overflow. Do not create business records or use Production data. Physical acceptance remains pending. G02 is gated until this result passes.
+
+## DEV .28 G01-04 physical retest
+
+Owner reports both Fold layouts failed in .27. The six previously accepted behaviors remain PASS. The corrected .28 build is live on DEV and awaits the focused retest in UXM_G01_DEV28_PHYSICAL_ACCEPTANCE.md. G02 remains gated. The .27 backup physical passes are separately applicable to the frozen Production .3 hotfix.
