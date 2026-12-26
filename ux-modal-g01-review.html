@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d78b5">
+  <title>UX-MODAL G01 physical review · DEV</title>
+  <link rel="stylesheet" href="./ux-modal-foundation.css">
+  <style>
+    :root { --line:#d9e4ea; --muted:#526a78; font-family: system-ui, -apple-system, sans-serif; color:#183442; background:#f1f5f7; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:20px; }
+    main { width:min(760px,100%); margin:0 auto; padding:20px; border:1px solid var(--line); border-radius:18px; background:#fff; }
+    h1 { margin:0 0 8px; font-size:24px; } p { line-height:1.5; }
+    .review-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:18px; }
+    button { min-height:44px; padding:10px 14px; border:1px solid #afc1cb; border-radius:10px; background:#fff; color:#183442; font:inherit; font-weight:700; }
+    button.primary { background:#0878aa; border-color:#0878aa; color:#fff; }
+    button:focus-visible,input:focus-visible { outline:3px solid #247baa; outline-offset:2px; }
+    #genericModal { display:none; position:fixed; z-index:20; inset:0; align-items:center; justify-items:center; padding:9px; background:#102b4666; }
+    #genericModal.show { display:grid; }
+    #genericModalBox { width:min(560px,100%); max-height:calc(100dvh - 18px); overflow:auto; padding:20px; border:1px solid var(--line); border-radius:16px; background:#fff; box-shadow:0 18px 48px #102b4640; }
+    #genericModalBox:focus { outline:none; }
+    .field { display:grid; gap:6px; margin:12px 0; }
+    .field input { min-height:44px; width:100%; padding:10px; border:1px solid #aebfc8; border-radius:8px; font:inherit; }
+    .actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+    .actions > :first-child { margin-right:auto; }
+    .review-note { margin-top:18px; padding:12px; border-radius:10px; background:#eaf3f7; font-size:14px; }
+    @media(max-width:520px) { body{padding:10px} main{padding:15px} .review-grid{grid-template-columns:1fr} }
+  </style>
+  <script>
+    (() => {
+      const stack=[];
+      window.openModal=html=>{
+        const modal=document.getElementById('genericModal'), box=document.getElementById('genericModalBox');
+        modal.setAttribute('aria-hidden','false');
+        if(modal.classList.contains('show')) stack.push(box.innerHTML);
+        else { stack.length=0; history.pushState({uxmReview:true},'',location.href); }
+        box.innerHTML=html; modal.classList.add('show');
+      };
+      window.closeModal=value=>{
+        const modal=document.getElementById('genericModal'), box=document.getElementById('genericModalBox');
+        if(stack.length){box.innerHTML=stack.pop(); return value;}
+        modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); box.innerHTML='';
+        if(history.state?.uxmReview) history.back();
+        return value;
+      };
+      window.addEventListener('popstate',()=>{
+        const modal=document.getElementById('genericModal');
+        if(modal?.classList.contains('show')) window.closeModal(null);
+        else modal?.setAttribute('aria-hidden','true');
+      });
+    })();
+  </script>
+  <script defer src="./ux-modal-foundation.js"></script>
+</head>
+<body>
+  <main>
+    <h1>UX-MODAL-01 · G01 physical review</h1>
+    <p>This isolated review page uses synthetic examples to check the shared dialog foundation. It does not read or change LND business records.</p>
+    <div class="review-grid">
+      <button data-open="compact">Open Compact example</button>
+      <button data-open="form">Open Form and keyboard example</button>
+      <button data-open="operational">Open long Operational example</button>
+      <button data-open="preview">Open Preview example</button>
+      <button data-open="nested">Open nested-dialog example</button>
+    </div>
+    <p class="review-note">Try tapping inside the dialog, scrolling the long example, rotating the device, opening the keyboard, using Android Back, and closing with the visible action. This page is not linked from the LND app.</p>
+  </main>
+  <div id="genericModal" aria-hidden="true"><section id="genericModalBox" tabindex="-1"></section></div>
+  <script>
+    const closeAction='<div class="actions"><button id="review-close" class="secondary" data-close aria-label="Close">Close</button><button id="review-done" class="primary" data-close aria-label="Done">Done</button></div>';
+    function show(kind) {
+      const title={compact:'Confirm this choice',form:'Enter a short note',operational:'Review the task details',preview:'Review the document'}[kind]||'Review';
+      const long=kind==='operational'?'<p>Example details for scrolling. '.repeat(42)+'</p>':'';
+      const body=kind==='form'?'<div class="field"><label for="review-note">Optional note</label><input id="review-note" placeholder="Type a note"></div>':long||'<p>Check the title, content spacing and visible actions.</p>';
+      window.openLndDialog({variant:kind==='nested'?'compact':kind,context:'Synthetic G01 review',title,description:'This preview contains no shop records.',contentHtml:body,actionsHtml:closeAction,initialFocus:kind==='form'?'#review-note':null});
+      document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>window.closeModal('closed'),{once:true}));
+      if(kind==='nested'){
+        const opener=document.createElement('button');opener.textContent='Open a child dialog';opener.id='open-child';
+        document.querySelector('.uxm-dialog__content').append(opener);
+        opener.addEventListener('click',()=>{
+          window.openLndDialog({variant:'preview',context:'Nested example',title:'Child dialog',description:'Close this to return to the parent.',contentHtml:'<p>The parent remains available underneath.</p>',actionsHtml:'<div class="actions"><button id="child-back">Back to parent</button></div>'});
+          document.getElementById('child-back').addEventListener('click',()=>window.closeModal('back'),{once:true});
+        },{once:true});
+      }
+    }
+    document.querySelectorAll('[data-open]').forEach(button=>button.addEventListener('click',()=>show(button.dataset.open)));
+  </script>
+</body>
+</html>

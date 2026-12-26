@@ -593,3 +593,11 @@ DEV publication: release/documentation checkpoint `fd511d966d131f9c3d88c5f67e638
 ## DEV .23 focused physical retest — pending
 
 The owner-reported `.22` checks for version/PIN sign-in, permissions, inventory preservation, historical data/images and offline operation remain accepted. Two `.22` findings are corrected in local candidate `9edaa4e01af4f75f4c311d742e6ad0592a2b681e`, version `v16.5.13-dev.2.2.23`. After publication, retest: (1) Settings → Access & Security → Users & Access → Edit for a synthetic attendant; edit the name, verify the role stays Attendant, set a test PIN, and sign in with it; (2) with Full Service, verify Wings + Champion Pink `₱210`, Ariel + Champion Pink `₱240`, Wings + Downy `₱240`, Ariel + Downy `₱270`; switch Ariel/Downy back to defaults and verify `₱210`; (3) save one synthetic default Full Service order and check Transaction Details show Wings/Champion Pink, expected `70 mL` / `80 mL` usage and matching stock deductions; reopen its supply editor and verify the same defaults. Do not repeat unrelated `.21` physical scenarios. Physical acceptance has not yet been performed on `.23`.
+## DEV .23 owner acceptance and G01 .24 — 2026-12-26
+
+The owner accepted hosted DEV `v16.5.13-dev.2.2.23`: version/PIN sign-in, Edit User/PIN reset, default consumables, premium pricing, saved order/usage, and data preservation/offline all passed. The accepted `.22` evidence remains applicable to unaffected scenarios. Root causes and regression coverage for the two `.22` defects are recorded in the `.23` development history and test suite.
+
+G01 candidate `v16.5.13-dev.2.2.24` is based on `.23` and includes the shared modal foundation. Auth-disabled regression passed 61/61; auth-enabled regression passed 47/47 engine tests and 227/228 browser tests (one expected configuration-specific skip). Evidence directories: `artifacts/tablet-ux/host-side-runs/20261226T012144Z-38594-auth-disabled/` and `artifacts/tablet-ux/host-side-runs/20261226T012256Z-38915-auth-enabled/`. These are automated results only. G01 physical acceptance is pending; G02 must not start before it passes.
+
+Production remains NO-GO. No Stable deployment is authorized. The physical rollback/forward-recovery rehearsal is **NOT TESTED — owner-approved exception**, not a passed test.
+

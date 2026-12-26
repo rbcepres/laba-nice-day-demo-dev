@@ -169,3 +169,38 @@ test('foundation content and actions remain reachable across landscape, portrait
     await page.evaluate(() => window.closeModal(null));
   }
 });
+
+
+test('unlinked G01 physical review page exposes working variants, input focus, scroll and Back behavior', async ({ page }) => {
+  await page.goto('/ux-modal-g01-review.html');
+  await expect(page.getByRole('heading', { name: 'UX-MODAL-01 · G01 physical review' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open Compact example' }).click();
+  await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'compact');
+  await expect(page.locator('#review-done')).toHaveText('Done');
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.locator('#genericModal')).not.toHaveClass(/show/);
+
+  await page.getByRole('button', { name: 'Open Form and keyboard example' }).click();
+  await expect(page.locator('#review-note')).toBeFocused();
+  await page.locator('#review-note').fill('Synthetic note');
+  expect(await page.locator('#review-note').inputValue()).toBe('Synthetic note');
+  await page.getByRole('button', { name: 'Close' }).click();
+
+  await page.getByRole('button', { name: 'Open long Operational example' }).click();
+  const scroll = await page.locator('.uxm-dialog__content').evaluate(element => {
+    element.scrollTop = element.scrollHeight;
+    const footer = document.querySelector('#genericModalBox .uxm-dialog__footer').getBoundingClientRect(); return { range: element.scrollHeight - element.clientHeight, position: element.scrollTop, footerVisible: footer.bottom <= innerHeight && footer.top >= 0 };
+  });
+  expect(scroll.range).toBeGreaterThan(0);
+  expect(scroll.position).toBeGreaterThan(0);
+  expect(scroll.footerVisible).toBe(true);
+  await page.locator('#review-done').click();
+
+  await page.getByRole('button', { name: 'Open nested-dialog example' }).click();
+  await page.locator('#open-child').click();
+  await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'preview');
+  await page.getByRole('button', { name: 'Back to parent' }).click();
+  await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'compact');
+  await page.goBack();
+  await expect(page.locator('#genericModal')).not.toHaveClass(/show/);
+});

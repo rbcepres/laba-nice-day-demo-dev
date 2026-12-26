@@ -572,3 +572,12 @@ DEV `main` release/documentation checkpoint `fd511d966d131f9c3d88c5f67e638e81774
 ## DEV .23 — authentication-deferred acceptance corrections — 2026-12-26
 
 DEV .22 physical acceptance identified an inert Edit User action and a Full Service supply display mismatch. The Edit User failure was an undefined `esc` call in the disabled-auth legacy editor; Stable .12 already supported PIN reset in Edit User. The supply editor compared its internal `shop` alias with product IDs and displayed the first catalog entries instead of configured defaults. Both are corrected in local candidate `9edaa4e01af4f75f4c311d742e6ad0592a2b681e` / `v16.5.13-dev.2.2.23`. Cumulative managed-browser regression passed 54/54 with auth disabled; auth-enabled passed 47 core and 219 browser tests with one auth-disabled-only test skipped. Evidence: `20261225T235121Z-25314-auth-disabled/` and `20261225T235235Z-25630-auth-enabled/`. G01 publication remains held pending physical acceptance of .23; Production remains NO-GO and Stable unchanged. See `AUTH_DEFERRED_DEV_23_FINDINGS.md`.
+## DEV .24 — UX-MODAL-01 G01 foundation — 2026-12-26
+
+- Base: owner-accepted DEV `.23`, `v16.5.13-dev.2.2.23`, application commit `9edaa4e01af4f75f4c311d742e6ad0592a2b681e`. G01 is isolated in `/Users/rcepres/LND/worktrees/lnd-ux-modal-g01-dev24`, branch `feature/ux-modal-g01-dev24`, Git common dir `/Users/rcepres/LND/laba-nice-day-demo-dev/.git`. Production and rollback worktrees were not modified.
+- Candidate: `v16.5.13-dev.2.2.24`, application checkpoint `cac3cd157be560dd77e7f8fe12bc69eaa8885612`. Includes the G01 shared foundation and a synthetic, unlinked review page at `ux-modal-g01-review.html`; no user-facing app workflow has yet been migrated.
+- Auth-disabled managed Chrome: **61/61**, one worker, synthetic Stable fixture, port 4176. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T012144Z-38594-auth-disabled/`.
+- Auth-enabled: Node engine **47/47**; managed Chrome **227 passed, 1 expected skip**, one worker, synthetic Stable fixture, port 4176. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T012256Z-38915-auth-enabled/`.
+- Browser checks cover the four shared variants, accessible dialog/actions, focus containment/restoration, nested parent state, keyboard and responsive content/footer access. This is automated evidence, not physical acceptance.
+- G01 hosted DEV physical acceptance is pending. G02 remains gated. No Stable deployment occurred. Production remains NO-GO. Authentication implementation is retained; activation is deferred for Production.
+

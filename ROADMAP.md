@@ -8,6 +8,13 @@ The inline validation correction is included in immutable candidate `57113ae95d3
 
 # LND Roadmap
 
+## DEV .23 accepted; UX-MODAL-01 G01 .24 review gate — 2026-12-26
+
+- Owner accepted DEV `.23` (`9edaa4e01af4f75f4c311d742e6ad0592a2b681e`) with all six focused checks passing; retain `.22` evidence for unaffected behavior.
+- G01 uses that accepted app source as its base and is isolated from Production. `.24` candidate checkpoint `cac3cd157be560dd77e7f8fe12bc69eaa8885612` passed auth-disabled 61/61 and auth-enabled 47/47 engine plus 227/228 browser (one expected skip). See the implementation plan and evidence paths for details.
+- Next: publish only after release safeguards, request focused hosted DEV physical acceptance for shared variant layout/touch, keyboard, scrolling, rotation, focus and Back behavior. G02 starts automatically only after G01 owner acceptance.
+- Production remains NO-GO; revised candidate, off-device backup, co-owner maintenance coordination and explicit approval remain open. Physical rollback rehearsal is NOT TESTED under owner-approved exception. INT-02 remains paused.
+
 ## Consumable pricing and release recovery
 
 Integrated consumable pricing is approved scope for the next Stable release. Continue from the recovered .17 baseline and verify the replayed .18 implementation before DEV publication. The release combines accepted inventory UX, accepted INT-01, INV-OVERRIDE-01 and the approved pricing rules. INT-02 is paused and excluded. Stable promotion requires consolidated acceptance, backup verification and explicit approval.
