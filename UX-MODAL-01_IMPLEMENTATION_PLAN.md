@@ -64,11 +64,11 @@ Decision statuses below mean **design approved** only. They do not mean implemen
 | UXM-F16 | Saved historical total authoritative; never reconstruct from current prices or invent missing breakdowns | G03-C | Implemented and covered by cumulative historical pricing/payment regression in both modes |
 | UXM-F17 | Distinguish owner review from tracking off; explain actual deduction effect and role-specific next step | G03-B | Implemented; both cumulative auth regressions passed |
 | UXM-F18 | Consistent Add/Save/Apply/Confirm/Continue/Back/Cancel/Close/Done/Discard vocabulary | G04-D | Design approved; awaiting post-release kickoff |
-| UXM-F19 | Machine display name and task-specific availability impact; preserve assignments and restrictions | G04-C | Design approved; awaiting post-release kickoff |
+| UXM-F19 | Machine display name and task-specific availability impact; preserve assignments and restrictions | G04-C | Implemented; focused disabled/enabled auth regression passed; cumulative pending |
 | UXM-F20 | Scope-aware amendment/cancel impact for work, stock, price and payment; no implicit refunds | G03-C | Implemented as presentation copy over existing lifecycle rules; cumulative regression passed both modes |
 | UXM-F21 | “Correct recorded steps · Load n”; show before/after; preserve lifecycle and audit rules | G03-C | Implemented; cumulative automation passed in both auth modes |
 | UXM-F22 | Distinct Add/Edit customer actions, actual required fields, prefill and preserve order context | G04-A | Implemented; focused disabled/enabled auth regression passed; cumulative pending |
-| UXM-F23 | Plain-language service effects from real configuration; owner-only advanced details | G04-C | In progress |
+| UXM-F23 | Plain-language service effects from real configuration; owner-only advanced details | G04-C | Implemented; focused disabled/enabled auth regression passed; cumulative pending |
 | UXM-F24 | Separate saved-order and print status; name actual destination and truthful transmission/completion state | G04-B | In progress |
 | UXM-F25 | “Correct actual use · Load n”; absolute quantity, clear delta, price unchanged, existing stock/audit rules | G03-B | Implemented; configured/saved values, live stock effect, reason, price parity covered in both cumulative modes |
 | UXM-G01 | Incremental reusable dialog foundation for D01–D08, isolated worktree/checkpoint/rollback | G01 | Owner accepted on DEV .28; 7/7 physical PASS |

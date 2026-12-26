@@ -89,3 +89,62 @@ test('F13 add-on status explains configuration and eligibility while keeping una
   });
   expect(states).toEqual({ disabled: true, noLoads: true });
 });
+
+test('F13 distinguishes missing configuration and incompatible service progress without offering an add-on', async ({ page }) => {
+  await page.goto('/');
+  await ownerSession(page);
+  const states = await page.evaluate(() => {
+    const savedCatalog = state.catalog, savedCart = cart;
+    state.catalog = structuredClone(state.catalog);
+    cart = {};
+    state.catalog = state.catalog.filter(item => item.id !== 'rinse');
+    renderOrderCycleAddons();
+    const missing = document.querySelector('#orderCycleAddons [data-addon-state="unconfigured"]');
+    const missingControl = missing?.querySelector('[data-addon-plus]');
+    state.catalog.find(item => item.id === 'extrawash').active = true;
+    state.catalog.find(item => item.id === 'rinse') || state.catalog.push({ id:'rinse', name:'Rinse', kind:'load_addon', price:0, active:true, workflow:['wash'] });
+    cart = { dry: 1 };
+    document.getElementById('orderMode').value = 'normal';
+    renderOrderCycleAddons();
+    const row = document.querySelector('#orderCycleAddons [data-addon-state="ineligible-progress"]');
+    const status = row?.querySelector('.addon-availability')?.textContent || '';
+    const control = row?.querySelector('[data-addon-plus]');
+    state.catalog = savedCatalog;
+    cart = savedCart;
+    renderOrderCycleAddons();
+    return { missing:!!missing, missingControl:!!missingControl, progress:!!row, status, control:!!control };
+  });
+  expect(states).toMatchObject({ missing:true, missingControl:false, progress:true, control:false });
+  expect(states.status).toContain('no washing step');
+});
+
+test('G04-C machine and service administration explain current effects and keep edits in shared dialogs', async ({ page }) => {
+  await page.goto('/');
+  await ownerSession(page);
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();
+  await page.locator('[data-settings-tab="machines"]').click();
+  await expect(page.locator('[data-machine-impact="W1"]')).toContainText('Available for new assignments');
+  await page.locator('[data-machine-edit="W1"]').click();
+  await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'form');
+  await expect(page.locator('#genericModalBox')).toContainText('Shop maximum capacity filters eligible loads');
+  await page.locator('#meCancel').click();
+  await page.locator('[data-settings-tab="services"]').click();
+  const serviceId = await page.evaluate(() => state.catalog.find(item => item.id === 'regular')?.id);
+  await expect(page.locator(`[data-service-effect="${serviceId}"]`)).toContainText('Creates a physical load');
+  await page.locator(`[data-edit="${serviceId}"]`).click();
+  await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'operational');
+  await expect(page.locator('#genericModalBox .uxm-dialog__description')).toContainText('Enabled');
+  await expect(page.locator('#sePrice')).toHaveValue('190');
+  await page.locator('#seCancel').click();
+  expect(await page.evaluate(() => state.catalog.find(item => item.id === 'regular').price)).toBe(190);
+  await page.evaluate(() => {
+    state.transactions.push({ id:'SYN-G04-MACHINE', customer:'Synthetic Machine Customer', loads:[{ id:'SYN-G04-LOAD', serviceId:'regular', machine:'W1', stage:'washing', operationsTracked:true }] });
+    renderMachineConfig();
+  });
+  await page.locator('[data-settings-tab="machines"]').click();
+  await expect(page.locator('[data-machine-impact="W1"]')).toContainText('In use by');
+  await page.locator('[data-machine-status="W1"]').click();
+  await expect(page.locator('#genericModal')).toBeHidden();
+  const guarded = await page.evaluate(() => state.machines.find(machine => machine.id === 'W1').operational);
+  expect(guarded).toBe(true);
+});

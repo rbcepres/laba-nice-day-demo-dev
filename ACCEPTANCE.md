@@ -670,3 +670,7 @@ Publication and public check: DEV `main` advanced by fast-forward to `39e922ce7f
 ## UX-MODAL-01 G04-A focused automation — 2026-12-27
 
 F13 add-on availability presentation and F22 customer create/edit forms passed focused synthetic regression: 7/7 with authentication disabled and 7/7 enabled. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T211934Z-72804-daily-focused/` and `20261226T211946Z-72897-daily-focused/`. These are focused automated results, not physical acceptance. The owner authorized one consolidated physical session for outstanding G02 refinements plus G03 and G04; all such physical acceptance remains deferred, not passed. Details: `UXM_G04A_CHECKPOINT_20261227.md`.
+
+## UX-MODAL-01 G04-C focused automation — 2026-12-27
+
+Synthetic machine/service administration regression passed 9/9 with authentication disabled and 9/9 enabled. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T213808Z-75064-daily-focused/` and `20261226T213824Z-75174-daily-focused/`. This verifies implemented dialog presentation and existing machine restrictions only; cumulative regression and owner physical acceptance remain pending. The G02/G03/G04 physical session is deferred, not passed. See `UXM_G04C_CHECKPOINT_20261227.md`.

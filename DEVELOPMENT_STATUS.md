@@ -659,3 +659,7 @@ G01 remains owner accepted 7/7. G02 `.29` original scope remains owner accepted 
 ## 2026-12-27 UX-MODAL-01 G04-A checkpoint
 
 G04-A F13 and F22 are implemented in the continuing `.30` lineage. Add-on rows now explain configured/disabled/order-mode/load/progress eligibility states without changing eligibility or pricing rules. Customer Add/Edit uses the G01 form foundation with required name/contact and optional address; existing duplicate handling, attendant approval, audits, and persistence remain active. Focused synthetic tests passed 7/7 in authentication-disabled and 7/7 in authentication-enabled configurations. Evidence and recovery details: `UXM_G04A_CHECKPOINT_20261227.md`. This is implementation and focused automation status only; cumulative regression and physical acceptance are pending. G04-B/C/D continue under the approved plan; the consolidated G02/G03/G04 physical session remains deferred, not passed. Stable `.3` is unchanged.
+
+## 2026-12-27 UX-MODAL-01 G04-C checkpoint
+
+G04-C F19 and F23 are implemented and focused synthetic checks passed 9/9 with authentication disabled and 9/9 enabled. Machine administration now explains actual assignment availability and retains in-use restrictions; service admin summaries derive plain-language effects from persisted configuration. Shared dialogs cover machine edit/add/availability/attention and service editing. Evidence: `UXM_G04C_CHECKPOINT_20261227.md`. Cumulative regression remains pending; physical acceptance is deferred, not passed.
