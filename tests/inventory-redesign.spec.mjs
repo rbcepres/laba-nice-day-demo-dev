@@ -222,3 +222,38 @@ test('attendant cannot access detailed inventory history or stock-management con
   await page.locator('#nav [data-screen="inventory"]').click();
   await expect(page.locator('[data-ir-add]')).toHaveCount(0);await expect(page.locator('[data-ir-page="history"]')).toHaveCount(0);await expect(page.locator('[data-ir-actions]')).toHaveCount(0);
 });
+
+test('G03-B recorded stock correction previews a signed amount and commits the same physical count',async({page})=>{
+  await owner(page);await page.locator('#nav [data-screen="inventory"]').click();
+  const before=await page.evaluate(()=>{const engine=window.lndInventoryEngineV2.engine();return engine.totalTicks('det-default')/1000;});
+  await page.locator('#inventoryRedesignRoot [data-ir-actions="det-default"]').click();
+  await page.locator('#irContextMenu [data-ir-submenu="correct"]').click();
+  await page.locator('#irContextMenu [data-ir-menu="adjust"]').click();
+  const modal=page.locator('#genericModalBox .ir-inventory-dialog');await expect(modal).toContainText('Correct recorded stock');
+  await modal.locator('#irActualLoose').fill(String(before+15));await modal.locator('#irCorrectionDirection').selectOption('add');
+  await expect(modal.locator('#irCorrectionAmount')).toHaveValue('15');await expect(modal.locator('#irAdjustmentPreview')).toContainText(`Add 15`);
+  await modal.locator('#irReason').fill('Synthetic counted stock correction');await modal.locator('#irSubmit').click();
+  await expect.poll(()=>page.evaluate(()=>window.lndInventoryEngineV2.engine().totalTicks('det-default')/1000)).toBe(before+15);
+  const movement=await page.evaluate(()=>window.lndInventoryEngineV2.engine().snapshot().movements.filter(row=>row.productId==='det-default').at(-1));
+  expect(movement).toMatchObject({kind:'stock_adjustment',quantityDeltaTicks:15000,reason:'Synthetic counted stock correction'});
+});
+
+test('G03-B package-count correction previews and preserves the total',async({page})=>{
+  await owner(page);await page.locator('#nav [data-screen="servicesAdmin"]').click();await page.locator('[data-settings-tab="inventory"]').click();
+  await page.locator('#inventoryModeSelect').selectOption('packaged');await page.locator('#nav [data-screen="inventory"]').click();
+  const before=await page.evaluate(()=>window.lndInventoryEngineV2.engine().totalTicks('det-default'));
+  await page.locator('#inventoryRedesignRoot [data-ir-actions="det-default"]').click();await page.locator('#irContextMenu [data-ir-submenu="correct"]').click();await page.locator('#irContextMenu [data-ir-menu="reconcile"]').click();
+  const modal=page.locator('#genericModalBox .ir-inventory-dialog');await expect(modal).toContainText('Correct package counts');await expect(modal.locator('#irSubmit')).toHaveText('Save package counts');await expect(modal.locator('#irReconPreview')).toContainText('matches current total');
+  await modal.locator('#irReconLoose').fill('1');await expect(modal.locator('#irReconPreview')).toContainText('difference');await modal.locator('#irReconLoose').fill('0');
+  await modal.locator('#irReconReason').fill('Synthetic packaging recount');await modal.locator('#irSubmit').click();
+  await expect.poll(()=>page.evaluate(()=>window.lndInventoryEngineV2.engine().totalTicks('det-default'))).toBe(before);
+});
+
+test('G03-C payment entry exposes the existing pending GCash ledger and labels only the matching amount',async({page})=>{
+  await owner(page);
+  await page.evaluate(()=>{const id='g03-payment-synthetic',payment=window.newPaymentEntry(id,'GCash',40),order={id,createdAt:Date.now(),customer:'Synthetic Payment Customer',items:[],charges:[{name:'Initial order',amount:190}],payments:[payment],loads:[]};state.transactions.push(order);save();window.__g03PaymentDialog=window.collectPayment(order);});
+  const modal=page.locator('#genericModal');await expect(modal).toContainText('Record payment · Order #g03-payment-synthetic');await expect(modal).toContainText('GCash · Pending Verification');await expect(modal).toContainText('Remaining balance ₱150');
+  await modal.locator('#payMethod').selectOption('GCash');await expect(modal.locator('#payRecord')).toHaveText('Record ₱150 GCash as pending');
+  await modal.locator('#payCancel').click();
+  const saved=await page.evaluate(()=>{const order=state.transactions.find(item=>item.id==='g03-payment-synthetic');return{total:window.chargeTotal(order),payments:order.payments.length,balance:window.balance(order)}});expect(saved).toEqual({total:190,payments:1,balance:150});
+});

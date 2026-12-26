@@ -33,6 +33,7 @@ async function confirmReset(page,{kind,reason='Preparing synthetic inventory for
   const downloadEvent=page.waitForEvent('download');
   await page.locator(kind==='configuration'?'#resetInventoryConfiguration':'#resetInventoryStock').click();
   await expect(page.locator('#irResetConfirm')).toBeDisabled();
+  await expect(page.locator('#genericModal')).toContainText('business-data JSON backup');await expect(page.locator('#genericModal')).toContainText('excludes IndexedDB GCash proof images and the merchant GCash QR image');await expect(page.locator('#irResetPhrase')).toHaveAttribute('autocomplete','off');
   await page.locator('#irResetDownload').click();
   const download=await downloadEvent;
   const artifactPath=await download.path();
@@ -107,14 +108,14 @@ test('failed reset backup generation cannot unlock destructive confirmation or c
   await page.evaluate(()=>{state.syntheticBackupFailure=()=>{};if(window.LND_RELEASE_CONFIG.authenticationEnabled===true)window.lndCredentialFreeState=()=>{throw new Error('synthetic backup generation failure')}});
   await page.locator('#irResetDownload').click();
   await expect(page.locator('#irResetBackupAck')).toBeDisabled();await expect(page.locator('#irResetConfirm')).toBeDisabled();
-  await expect(page.locator('#toast')).toContainText('Backup could not be created');
+  await expect(page.locator('#toast')).toContainText('Business-data JSON backup could not be created');
   const after=await snapshot(page);expect(after.inventoryCore).toEqual(before.inventoryCore);
   expect(after.audit.filter(item=>item.action==='INVENTORY_RESET_BACKUP_EXPORTED')).toHaveLength(before.audit.filter(item=>item.action==='INVENTORY_RESET_BACKUP_EXPORTED').length);
 });
 
 test('manual JSON backup export downloads valid data with the candidate version in either auth mode',async({page})=>{
   await owner(page);await page.evaluate(()=>{state.syntheticBackupProbe={id:'synthetic-backup-probe',label:'not a real shop record'};save()});
-  await page.locator('#nav [data-screen="dashboard"]').click();const pendingDownload=page.waitForEvent('download');await page.locator('#exportBackup').click();
+  await page.locator('#nav [data-screen="dashboard"]').click();await expect(page.locator('#exportBackup')).toHaveText('Export business-data JSON backup');await expect(page.locator('#dashboard')).toContainText('excludes IndexedDB GCash proof images and the merchant GCash QR image');const pendingDownload=page.waitForEvent('download');await page.locator('#exportBackup').click();
   if(await page.evaluate(()=>window.LND_RELEASE_CONFIG.authenticationEnabled===true))await authorizeCurrentOwner(page);
   const download=await pendingDownload,backup=JSON.parse(await readFile(await download.path(),'utf8'));
   expect(backup.app).toBeTruthy();expect(backup.schemaVersion).toBeGreaterThan(0);

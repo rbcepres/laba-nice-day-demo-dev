@@ -71,6 +71,22 @@ test('INV-OVERRIDE-01: Stable .12 baseline masks explicit quantities; integrated
   expect(upgraded).toMatchObject({ productUsage: 70, default: [{ productId: baseline.ids.detergent, qty: 70 }], explicit105: [{ productId: baseline.ids.detergent, qty: 105 }], explicitZero: [], explicit25: [{productId:baseline.ids.detergent,qty:25}], explicitFraction:[{productId:baseline.ids.detergent,qty:12.5}], invalidNegativeFallsBack:[{productId:baseline.ids.detergent,qty:70}], customerSupplied: [], twoLoads: [[{ productId: baseline.ids.detergent, qty: 105 }], [{ productId: baseline.ids.fabcon, qty: 100 }]] });
 });
 
+test('Correct actual use shows configured and saved quantities, previews stock effect, and never changes order pricing', async ({ page }) => {
+  await signInOwner(page);
+  const setup=await page.evaluate(()=>{const load={id:'actual-use-load-1',serviceId:'full',weightKg:7,consumables:{detergent:state.inventory.defaults.detergent,fabcon:state.inventory.defaults.fabcon},consumptionOverride:{detergentMl:105,fabconMl:95}};const transaction={id:'actual-use-order-1',customer:'Synthetic Customer',total:210,loads:[load],payments:[]};state.transactions.push(transaction);save();const configured={...load};delete configured.consumptionOverride;return{loadId:load.id,configuredDet:window.requiredMl(configured,'detergent'),configuredFab:window.requiredMl(configured,'fabcon'),price:window.chargeTotal?.(transaction)??transaction.total};});
+  await page.evaluate(()=>{const load=state.transactions.find(order=>order.id==='actual-use-order-1').loads[0];window.__actualUseDialog=window.adjustLoadConsumables(load)});
+  const dialog=page.locator('#genericModalBox');await expect(dialog).toHaveAttribute('data-uxm-variant','operational');
+  await expect(dialog).toContainText(`Correct actual use · Load #${setup.loadId}`);
+  await expect(dialog.locator('#ovDet')).toHaveValue('105');await expect(dialog.locator('#ovFab')).toHaveValue('95');
+  await expect(dialog.locator('#ovDet').locator('..')).toContainText(`Configured ${setup.configuredDet} mL · Previously saved 105 mL`);
+  await page.locator('#ovDet').fill('0');await page.locator('#ovFab').fill('120');
+  await expect(page.locator('#ovStockEffect')).toContainText('recorded use decreases by 105 mL');
+  await expect(page.locator('#ovStockEffect')).toContainText('25 mL more stock will be deducted');
+  await page.locator('#ovReason').fill('Synthetic actual-use correction');await page.locator('#ovSave').click();
+  const result=await page.evaluate(()=>{const order=state.transactions.find(item=>item.id==='actual-use-order-1'),load=order.loads[0],audit=state.audit.find(item=>item.action==='CONSUMPTION_OVERRIDE_CONFIGURED'&&item.entityId===load.id);return{override:load.consumptionOverride,total:window.chargeTotal?.(order)??order.total,audit}});
+  expect(result.override).toMatchObject({detergentMl:0,fabconMl:120,reason:'Synthetic actual-use correction'});expect(result.total).toBe(setup.price);expect(result.audit?.reason).toBe('Synthetic actual-use correction');
+});
+
 test('INV-OVERRIDE-01: per-load quantities drive exact basic and packaged consumption, shortage exceptions and idempotent retry',async({page})=>{
   await page.request.post('/__test__/upgrade-stable');await page.evaluate(()=>localStorage.clear());await page.goto('/upgrade/');
   await page.waitForFunction(()=>typeof window.buildInventoryPlan==='function'&&window.lndInventoryEngineV2?.engine());

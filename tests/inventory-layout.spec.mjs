@@ -222,7 +222,7 @@ test('package-selection, preferred-unavailable, stock-alert and reconciliation v
   await page.locator('#irPackagePlanCancel').click();expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().totalTicks('visual-short'))).toBe(setup.short);
 
   await page.locator('[data-ir-actions="visual-ariel"]').click();await page.locator('[data-ir-submenu="correct"]').click();await page.locator('[data-ir-menu="reconcile"]').click();
-  await expect(page.locator('#genericModal')).toContainText('Total stock remains');
+  await expect(page.locator('#genericModal')).toContainText('final total must remain unchanged');
   await page.screenshot({path:path.join(evidence,'packaging-reconciliation-1097x634.png')});await page.locator('#irCancel').click();
 
   await page.locator('#nav [data-screen="pos"]').click();

@@ -91,7 +91,7 @@ test('required stock adjustment reason stays inline and preserves entered values
   await dialog.locator('#irSubmit').click();
   await expect(dialog).toBeVisible();await expect(dialog.locator('#irReason')).toHaveAttribute('aria-invalid','true');await expect(dialog.locator('#irReason').locator('xpath=following-sibling::*[contains(@class,"ir-inline-error")]')).toContainText('required');await expect(dialog.locator('#irActualLoose')).toHaveValue('123');
   expect(await page.evaluate(()=>({total:window.lndInventoryEngineV2.engine().totalTicks('det-default'),moves:window.lndInventoryEngineV2.engine().snapshot().movements.length}))).toEqual(before);
-  await dialog.locator('#irReason').fill('Synthetic physical count');await dialog.locator('#irSubmit').click();await expect(dialog).toBeHidden();
+  await dialog.locator('#irReason').fill('Synthetic physical count');await dialog.locator('#irCorrectionDirection').selectOption('remove');await expect(dialog.locator('#irCorrectionAmount')).toHaveValue(String(before.total/1000-123));await dialog.locator('#irSubmit').click();await expect(dialog).toBeHidden();
   expect(await page.evaluate(()=>window.lndInventoryEngineV2.engine().totalTicks('det-default'))).toBe(123000);
 });
 
