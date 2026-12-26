@@ -70,6 +70,24 @@
   min-height: 0;
   min-width: 0;
 }
+#genericModalBox.uxm-dialog--preview-split > .uxm-dialog__content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.uxm-print-document {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.uxm-print-document .print-preview-sheet {
+  max-height: none !important;
+  overflow: visible !important;
+}
+.print-preview-controls { display: grid; gap: 10px; min-width: 0; }
 #genericModalBox.uxm-dialog--preview-split > .uxm-dialog__header { grid-area: header; }
 #genericModalBox.uxm-dialog--preview-split > .uxm-dialog__content {
   grid-area: document;

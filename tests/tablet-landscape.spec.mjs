@@ -254,7 +254,7 @@ test('receipt preview keeps content scrollable and actions visible without chang
   await page.locator('#nav [data-screen="orders"]').click();
   await page.locator('#activeTransactions .txn-card [data-menu]').first().click();
   await page.locator('#activeTransactions .txn-card [data-print-receipt]').first().click();
-  await expect(page.locator('#genericModalBox.print-preview-modal')).toBeVisible();
+  await expect(page.locator('#genericModalBox[data-uxm-variant="preview"]')).toBeVisible();
   await expect(page.locator('.bt-preview-scroll')).toContainText('TOTAL');
   await expect(page.locator('.bt-preview-scroll')).toContainText('Regular Service');
   const scroll = page.locator('.bt-preview-scroll');
@@ -270,7 +270,7 @@ test('receipt preview keeps content scrollable and actions visible without chang
   const actionPopup = page.locator('#activeTransactions .txn-card .action-pop').first();
   if (await actionPopup.isHidden()) await page.locator('#activeTransactions .txn-card [data-menu]').first().click();
   await page.locator('#activeTransactions .txn-card [data-print-label]').first().click();
-  await expect(page.locator('#genericModalBox.print-preview-modal')).toBeVisible();
+  await expect(page.locator('#genericModalBox[data-uxm-variant="preview"]')).toBeVisible();
   await expect(page.locator('.bt-preview-scroll')).toContainText(/REGULAR SERVICE/i);
   await expect(page.locator('#btLabelPreviewCancel')).toHaveText('Close');
   const labelFooter = await page.locator('.bt-preview-footer').boundingBox();

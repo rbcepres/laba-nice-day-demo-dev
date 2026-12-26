@@ -123,7 +123,7 @@ test('receipt and label previews use landscape columns, keep controls fixed, and
   const transaction = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).transactions[0], storageKey);
   await mkdir(evidence, { recursive: true });
   await page.evaluate(t => btPrintReceipt(t), transaction);
-  const modal = page.locator('#genericModalBox.print-preview-modal');
+  const modal = page.locator('#genericModalBox[data-uxm-variant="preview"]');
   await expect(modal).toBeVisible();
   const receiptPreview = page.locator('#genericModalBox .bt-preview-scroll');
   await expect(receiptPreview).toContainText('Total payments recorded');
@@ -151,8 +151,8 @@ test('receipt and label previews use landscape columns, keep controls fixed, and
     const g=await readLayout();
     expect(g.display).toBe('grid');
     expect(g.columns.trim().split(/\s+/)).toHaveLength(2);
-    expect(g.preview.x).toBeGreaterThanOrEqual(g.transport.right-1);
-    expect(g.preview.x).toBeGreaterThan(g.modal.x+g.modal.width*0.43);
+      expect(g.preview.right).toBeLessThanOrEqual(g.transport.x+1);
+      expect(g.preview.x).toBeLessThan(g.modal.x+g.modal.width*0.57);
     expect(g.preview.width).toBeGreaterThan(400);
     expect(g.previewOverflow).toBe('auto');
     expect(await receiptPreview.evaluate(e => e.innerHTML)).toBe(receiptMarkupBeforeResize);
@@ -165,6 +165,14 @@ test('receipt and label previews use landscape columns, keep controls fixed, and
     }
     if (height===634) await page.screenshot({path:path.join(evidence,'receipt-preview-two-column-1097x634.png')});
     if (height===450) await page.screenshot({path:path.join(evidence,'receipt-preview-two-column-1097x450.png')});
+    const actionCheck=await page.evaluate(()=>{
+      const preview=document.querySelector('.bt-preview-scroll'),footer=document.querySelector('.bt-preview-footer'),button=document.querySelector('#btPreviewCancel');
+      const before=button.getBoundingClientRect(),footerBefore=footer.getBoundingClientRect();
+      preview.scrollTop=preview.scrollHeight;
+      const after=button.getBoundingClientRect(),footerAfter=footer.getBoundingClientRect(),point=document.elementFromPoint(after.left+after.width/2,after.top+after.height/2);
+      return {scrollable:preview.scrollHeight>preview.clientHeight,buttonStable:Math.abs(before.top-after.top)<1&&Math.abs(footerBefore.top-footerAfter.top)<1,hit:point===button||button.contains(point),buttonVisible:after.top>=0&&after.bottom<=innerHeight};
+    });
+    expect(actionCheck).toMatchObject({buttonStable:true,hit:true,buttonVisible:true});
   }
   await page.locator('#btPreviewCancel').click();
 
@@ -177,8 +185,8 @@ test('receipt and label previews use landscape columns, keep controls fixed, and
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const labelLayout=await readLayout();
   expect(labelLayout.display).toBe('grid');
-  expect(labelLayout.preview.x).toBeGreaterThanOrEqual(labelLayout.transport.right-1);
-  expect(labelLayout.preview.x).toBeGreaterThan(labelLayout.modal.x+labelLayout.modal.width*0.43);
+  expect(labelLayout.preview.right).toBeLessThanOrEqual(labelLayout.transport.x+1);
+  expect(labelLayout.preview.x).toBeLessThan(labelLayout.modal.x+labelLayout.modal.width*0.57);
   expect(labelLayout.footer.bottom).toBeLessThanOrEqual(labelLayout.modal.bottom+1);
   const labelPrint=await page.locator('#btLabelPreviewNext').boundingBox();
   expect(labelPrint.y).toBeGreaterThanOrEqual(labelLayout.footer.y-1);
@@ -191,8 +199,8 @@ test('receipt and label previews use landscape columns, keep controls fixed, and
   await page.evaluate(t=>window.btPrintReceipt(t),transaction);
   await expect(modal).toBeVisible();
   const portrait=await readLayout();
-  expect(portrait.display).not.toBe('grid');
-  expect(portrait.preview.y).toBeGreaterThanOrEqual(portrait.transport.y);
-  expect(portrait.footer.y).toBeGreaterThanOrEqual(portrait.preview.y);
+  expect(portrait.display).toBe('grid');
+  expect(portrait.preview.right).toBeLessThanOrEqual(portrait.transport.x+1);
+  expect(portrait.footer.x).toBeGreaterThan(portrait.preview.x);
   await page.screenshot({path:path.join(evidence,'receipt-preview-single-column-800x1280.png')});
 });
