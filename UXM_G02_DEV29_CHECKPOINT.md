@@ -43,6 +43,6 @@ Relevant coverage includes the four configured Full Service product/premium comb
 
 This is automated verification only. DEV .29 physical acceptance is pending; no G02 owner acceptance is claimed. G03 remains gated on G02 physical acceptance.
 
-## Next gate
+## Publication and next gate
 
-After this checkpoint is committed and applicable DEV publication safeguards pass, publish .29 to the DEV Pages repository only. Then request the focused G02 physical acceptance checklist. Preserve accepted G01 .28 evidence. No Stable deployment is authorized. G04-B/F24 remains separate; INT-02 remains paused.
+DEV `.29` was published from commit `d42c41eb63b8b9b889e9f48ccb23203e15d8a976`; GitHub Pages run `51935348361` succeeded. The hosted review page, release configuration, service worker, app shell, shared modal assets, consumable modal and manifest all returned HTTP 200 and matched the committed local bytes. Config reports `.29` with enhanced authentication disabled; the worker cache is `lnd-demo-dev-v16.5.13-dev.2.2.29` and precaches `consumable-modal.js`. Physical acceptance remains pending; automated checks are not owner acceptance. Checklist: `UXM_G02_DEV29_PHYSICAL_ACCEPTANCE.md`. G03 remains gated on G02 physical acceptance. Preserve accepted G01 .28 evidence. No Stable deployment is authorized. G04-B/F24 remains separate; INT-02 remains paused.
