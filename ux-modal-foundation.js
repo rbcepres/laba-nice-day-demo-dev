@@ -10,6 +10,7 @@
   const managed = [];
   let sequence = 0;
   let previewSizer = null;
+  let stopPreviewViewport = null;
   const escapeText = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -17,6 +18,8 @@
   function clearDecoration(modal = box()) {
     previewSizer?.disconnect();
     previewSizer = null;
+    stopPreviewViewport?.();
+    stopPreviewViewport = null;
     modal?.classList.remove('uxm-dialog', 'uxm-dialog--compact', 'uxm-dialog--form', 'uxm-dialog--operational', 'uxm-dialog--preview', 'uxm-dialog--preview-split', 'uxm-dialog--preview-wide');
     if (!modal) return;
     delete modal.dataset.uxmVariant;
@@ -33,6 +36,7 @@
   function decorate(options = {}) {
     const modal = box();
     if (!modal || !options.variant) return;
+    clearDecoration(modal);
     const variant = variants.has(options.variant) ? options.variant : 'form';
     modal.classList.add('uxm-dialog', `uxm-dialog--${variant}`);
     modal.dataset.uxmVariant = variant;
@@ -58,9 +62,33 @@
       const longContent = markedDocument || (content?.textContent?.trim().length || 0) >= 320;
       modal.classList.toggle('uxm-dialog--preview-split', layout === 'split' || (layout === 'auto' && longContent));
       if (modal.classList.contains('uxm-dialog--preview-split')) {
+        const overlay = modal.parentElement;
+        const viewport = window.visualViewport;
+        const updateViewport = () => {
+          overlay.style.setProperty('--uxm-preview-height', `${viewport?.height ?? innerHeight}px`);
+          overlay.style.setProperty('--uxm-preview-width', `${viewport?.width ?? innerWidth}px`);
+          overlay.style.setProperty('--uxm-preview-top', `${viewport?.offsetTop ?? 0}px`);
+          overlay.style.setProperty('--uxm-preview-left', `${viewport?.offsetLeft ?? 0}px`);
+        };
+        overlay.classList.add('uxm-preview-overlay');
+        updateViewport();
+        window.addEventListener('resize', updateViewport);
+        viewport?.addEventListener('resize', updateViewport);
+        viewport?.addEventListener('scroll', updateViewport);
+        stopPreviewViewport = () => {
+          window.removeEventListener('resize', updateViewport);
+          viewport?.removeEventListener('resize', updateViewport);
+          viewport?.removeEventListener('scroll', updateViewport);
+          overlay.classList.remove('uxm-preview-overlay');
+          for (const property of ['height', 'width', 'top', 'left']) {
+            overlay.style.removeProperty(`--uxm-preview-${property}`);
+          }
+        };
         const updatePreviewColumns = () => {
-          // Use this modal's measured width, not viewport width or the app column preference.
-          modal.classList.toggle('uxm-dialog--preview-wide', modal.clientWidth >= 760);
+          const style = getComputedStyle(modal);
+          const usableWidth = modal.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          // Budget for a 360px document, 210px of controls and an 18px gap.
+          modal.classList.toggle('uxm-dialog--preview-wide', usableWidth >= 588);
         };
         updatePreviewColumns();
         if (typeof ResizeObserver === 'function') {
@@ -164,7 +192,7 @@
       decorate(parent.options);
       if (current?.opener?.isConnected) current.opener.focus({ preventScroll: true });
     }
-    else if (!modal?.classList.contains('show')) {
+    else {
       clearDecoration();
       const target = current?.opener;
       if (target?.isConnected) target.focus({ preventScroll: true });

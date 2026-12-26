@@ -164,6 +164,8 @@ Candidate `.27` is published and byte-verified on DEV at commit `a915d7e4614cc14
 
 The `.27` review page exposes only the candidate version; the main application dialogs receive no release-version label. The automated geometry matrix covers Fold cover-like and unfolded-like portrait/landscape widths, constrained modal widths inside a wide viewport, long content scroll, footer/button viewport visibility, no horizontal overflow, and both simulated host column-preference values. These browser results do not replace the requested Fold 7 physical G01-04 retest.
 
+The owner reported G01-04 FAIL on .27 on both Fold screens. All six other accepted G01 behaviors retain PASS. The .27 layout tests supplied balanced markup and explicit modal widths, and missed both malformed markup behind the review button and the unsuitable unfolded breakpoint. DEV .28 corrects the fixture, bounds the Preview to its visible viewport, and reserves separate grid tracks for the preview and actions. The updated mobile browser regression reproduces the .27 failure on the actual review path and checks visible, hittable buttons at three scroll positions across in-place resizes. G01-04 remains open pending the focused physical retest. G04-B/F24 retains the equivalent receipt layout work. G02 remains gated.
+
 ## Effort and dependencies
 
 | Group | Provisional active engineering estimate | Dependency / exit gate |

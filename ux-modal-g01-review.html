@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d78b5">
   <title>UX-MODAL G01 physical review · DEV</title>
-  <link rel="stylesheet" href="./ux-modal-foundation.css?v=v16.5.13-dev.2.2.27">
-  <script src="./release-config.js?v=v16.5.13-dev.2.2.27"></script>
+  <link rel="stylesheet" href="./ux-modal-foundation.css?v=v16.5.13-dev.2.2.28">
+  <script src="./release-config.js?v=v16.5.13-dev.2.2.28"></script>
   <style>
     :root { --line:#d9e4ea; --muted:#526a78; font-family: system-ui, -apple-system, sans-serif; color:#183442; background:#f1f5f7; }
     * { box-sizing:border-box; }
@@ -60,7 +60,7 @@
       });
     })();
   </script>
-  <script defer src="./ux-modal-foundation.js?v=v16.5.13-dev.2.2.27"></script>
+  <script defer src="./ux-modal-foundation.js?v=v16.5.13-dev.2.2.28"></script>
 </head>
 <body>
   <main>
@@ -83,7 +83,9 @@
     function show(kind) {
       const title={compact:'Confirm this choice',form:'Enter a short note',operational:'Review the task details',preview:'Review the document'}[kind]||'Review';
       const long=kind==='operational'?'<p>Example details for scrolling. '.repeat(42)+'</p>':'';
-      const preview=kind==='preview'?'<div data-uxm-preview-document><p>Preview a long document without leaving the action controls behind. '.repeat(32)+'</p></div>':'';
+      const preview=kind==='preview'
+        ? '<div data-uxm-preview-document><p>' + 'Preview a long document without leaving the action controls behind. '.repeat(64) + '</p></div>'
+        : '';
       const nestedParent=kind==='nested'?'<div class="field"><label for="nested-note">Parent note</label><input id="nested-note" value="Keep this parent entry"></div>':'';
       const body=kind==='form'?'<div class="field"><label for="review-note">Optional note</label><input id="review-note" placeholder="Type a note"></div>':kind==='nested'?nestedParent:long||'<p>Check the title, content spacing and visible actions.</p>';
       window.openLndDialog({variant:kind==='nested'?'compact':kind,context:'Synthetic G01 review',title,description:'This preview contains no shop records.',contentHtml:preview||body,actionsHtml:closeAction,initialFocus:kind==='form'?'#review-note':null});

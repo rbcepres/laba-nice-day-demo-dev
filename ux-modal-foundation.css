@@ -49,12 +49,39 @@
 #genericModalBox.uxm-dialog--form { width: min(520px, 100%); }
 #genericModalBox.uxm-dialog--operational { width: min(760px, 100%); }
 #genericModalBox.uxm-dialog--preview { width: min(900px, 100%); }
-#genericModalBox.uxm-dialog--preview.uxm-dialog--preview-split {
-  display: flex;
-  flex-direction: column;
-  height: min(760px, calc(var(--lnd-visual-height, 100dvh) - 18px));
-  min-height: min(420px, calc(var(--lnd-visual-height, 100dvh) - 18px));
+#genericModal.show.uxm-preview-overlay {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  box-sizing: border-box;
+  inset: var(--uxm-preview-top) auto auto var(--uxm-preview-left);
+  width: var(--uxm-preview-width);
+  height: var(--uxm-preview-height);
+  max-height: none;
+  padding: 9px;
+  overflow: hidden;
 }
+#genericModalBox.uxm-dialog--preview.uxm-dialog--preview-split {
+  box-sizing: border-box;
+  display: grid;
+  grid-template: "header" auto "document" minmax(0, 1fr) "controls" auto / minmax(0, 1fr);
+  height: min(760px, 100%);
+  max-height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+#genericModalBox.uxm-dialog--preview-split > .uxm-dialog__header { grid-area: header; }
+#genericModalBox.uxm-dialog--preview-split > .uxm-dialog__content {
+  grid-area: document;
+  overflow-wrap: anywhere;
+}
+#genericModalBox.uxm-dialog--preview-split > .uxm-dialog__footer {
+  grid-area: controls;
+  position: static;
+  min-width: 0;
+  margin: 0;
+}
+#genericModalBox.uxm-dialog--preview-split > .uxm-dialog__footer .actions { flex-wrap: wrap; }
 #genericModalBox.uxm-dialog button,
 #genericModalBox.uxm-dialog input,
 #genericModalBox.uxm-dialog select,
@@ -69,26 +96,15 @@
   #genericModalBox.uxm-dialog { width: 100%; gap: 10px; padding: 14px; border-radius: 16px; }
 }
 #genericModalBox.uxm-dialog--preview.uxm-dialog--preview-split.uxm-dialog--preview-wide {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 270px);
-    grid-template-areas: "header header" "document controls";
-    grid-template-rows: auto minmax(0, 1fr);
-    column-gap: 18px;
-    row-gap: 14px;
-    align-items: stretch;
-  }
-#genericModalBox.uxm-dialog--preview-split.uxm-dialog--preview-wide .uxm-dialog__header { grid-area: header; }
-#genericModalBox.uxm-dialog--preview-split.uxm-dialog--preview-wide .uxm-dialog__content { grid-area: document; }
-#genericModalBox.uxm-dialog--preview-split.uxm-dialog--preview-wide .uxm-dialog__footer {
-    grid-area: controls;
-    align-self: start;
-    position: sticky;
-    top: 0;
-    max-height: 100%;
-    overflow-y: auto;
-    padding: 10px 0 0 14px;
-    border-top: 0;
-    border-left: 1px solid var(--line, #e0e8ed);
+  grid-template: "header header" auto "document controls" minmax(0, 1fr) / minmax(0, 1fr) clamp(210px, 30%, 270px);
+  column-gap: 18px;
+}
+#genericModalBox.uxm-dialog--preview-split.uxm-dialog--preview-wide > .uxm-dialog__footer {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 5px 5px 14px;
+  border-top: 0;
+  border-left: 1px solid var(--line, #e0e8ed);
 }
 @media (max-width: 360px) {
   .uxm-dialog__footer .actions { flex-wrap: wrap; }
