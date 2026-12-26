@@ -676,3 +676,17 @@ G04-A through G04-D are implemented and checkpointed separately. The `.31` worki
 ### DEV `.32` review-page cache-key correction — 2026-12-27
 
 DEV `.31` Pages deployment succeeded. Post-publication inspection found `.29` query keys on the G01 review page, so `.32` updates those keys and release/service-worker identity. Full one-worker cumulative regression passed on `.32`: auth-disabled **227 passed, 20 expected auth-only skips**; auth-enabled **246 passed, 1 expected configuration skip**; Node/core **47/47** in both modes. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T220740Z-80867-full/` and `20261226T221200Z-82193-full/`. `.32` publication is pending. The consolidated physical acceptance remains deferred, **NOT TESTED**; G05 remains gated. Actual printer output needs a shop-equivalent Android tablet and physical printer. Stable `.3` is unchanged.
+
+
+## LND-INT-GATE-01 initial cumulative register — 2026-12-27
+
+Permanent register/procedure: `FEATURE_PRESERVATION_REGISTER.md`. Initial reconciliation covers current Stable `.3`, DEV `.32`, inventory/pricing/payment, backup and rollback, PWA/offline, printing, deferred authentication, UX-MODAL-01 G01–G05 and INT-01/INT-02. G01 and original G02 acceptance remain accepted; the G02 refinements and G03/G04 physical acceptance are NOT TESTED by owner-authorized deferral; G05 remains gated.
+
+INT-02 is blocked at exact-checkpoint recovery. The historical `/private/tmp/lnd-backup-recovery` worktree and `84d3bc24` object were not present in inspected object databases; no matching INT-02 branch/ref was found. The available persistent backup-recovery preservation checkout is an older pre-INT-02 checkpoint. Historical 265/265 and Worker/OAuth session claims are retained but not counted as current verification. Do not reconstruct, rotate credentials, or deploy anything on the basis of those claims.
+
+
+### DEV `.32` verified publication and LND-INT-GATE-01 — 2026-12-27
+
+The exact published DEV candidate is `v16.5.13-dev.2.2.32`, source commit `7eaf5932af6ff7d8ec28c05a694eb68b0d2f7386`. The public review page, release config, service worker, modal CSS/JS, consumable modal, and manifest returned HTTP 200 and matched commit bytes after cache-busted requests. Release config has enhanced authentication disabled; service worker uses the `.32` cache identity. The `.32` cumulative suite passed: auth disabled 227 passed/20 expected auth-only skips; auth enabled 246 passed/1 expected configuration skip; Node/core 47/47 both. Evidence paths: `artifacts/tablet-ux/host-side-runs/20261226T220740Z-80867-full/` and `20261226T221200Z-82193-full/`.
+
+G04-A/B/C/D implementation is checkpointed. Combined G02-refinement/G03/G04 physical acceptance is deferred and **NOT TESTED**; G05 remains gated. Stable `.3` is unchanged. Permanent gate/register: `FEATURE_PRESERVATION_REGISTER.md`. INT-02 remains blocked until its exact latest source checkpoint and evidence are recovered; no reconstruction or infrastructure change has occurred.

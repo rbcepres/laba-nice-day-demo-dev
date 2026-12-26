@@ -687,3 +687,10 @@ Full one-worker synthetic regression on the `.31` candidate working tree passed 
 ### DEV `.32` review cache-key correction and cumulative regression — 2026-12-27
 
 After `.31` Pages deployment succeeded, inspection found `.29` query keys in the hosted G01 review page. Those asset keys and the release/service-worker identifiers were corrected under `.32` so existing browser cache entries cannot show the earlier version. Full one-worker synthetic regression passed: disabled **227 passed, 20 expected auth-only skips**, enabled **246 passed, 1 expected configuration skip**, with Node/core **47/47** in both modes. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T220740Z-80867-full/` and `20261226T221200Z-82193-full/`. `.32` publication is pending verification. Physical acceptance remains deferred, **NOT TESTED**.
+
+
+## DEV `.32` cumulative automated status and physical gate — 2026-12-27
+
+On exact candidate `7eaf5932af6ff7d8ec28c05a694eb68b0d2f7386`, fresh one-worker managed regression passed in both auth configurations: disabled 227 passed, 20 expected auth-only skips, 0 failed; enabled 246 passed, 1 expected configuration skip, 0 failed; Node/core 47/47 each. Evidence is under `artifacts/tablet-ux/host-side-runs/20261226T220740Z-80867-full/` and `20261226T221200Z-82193-full/`. Cache-busted public checks returned HTTP 200 and matched exact source bytes for the candidate/review assets; auth remains disabled and service-worker cache is `.32`.
+
+The original G01 7/7 and G02 `.29` 12/12 owner results remain accepted. G02's three later refinements and G03/G04 physical checks remain **NOT TESTED — owner-authorized deferral**, not passed. G05 is still gated. See `UXM_G02_G03_G04_DEV32_PHYSICAL_ACCEPTANCE.txt` and `FEATURE_PRESERVATION_REGISTER.md`.

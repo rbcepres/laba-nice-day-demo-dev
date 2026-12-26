@@ -515,3 +515,17 @@ Correct continuation is `/Users/rcepres/LND/worktrees/lnd-ux-modal-g01-dev24`, b
 Fresh cumulative synthetic results: enabled 241 passed, 1 configuration-specific skip, zero failed (47/47 Node core); disabled 71/71 passed. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T172828Z-53430-auth-enabled/` and `artifacts/tablet-ux/host-side-runs/20261226T173344Z-54760-auth-disabled/`. G02 `.29` original 12/12 and G01 7/7 physical acceptance carry forward. The G02 three refinements and all G03 groups remain physical **NOT TESTED — owner-authorized deferral**. Use `UXM_G02_G03_DEV30_PHYSICAL_ACCEPTANCE.txt`. G04 remains gated. Production v16.5.13-auth-deferred.3 was not changed; INT-02 remains paused.
 
 Review page: `https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html`. Release config reports `v16.5.13-dev.2.2.30` and `authenticationEnabled: false`; worker cache is `lnd-demo-dev-v16.5.13-dev.2.2.30`. The public Pages run ID was not available through the API; cache-busted HTTP 200 and byte-for-byte asset matches are recorded in `UXM_G03_CHECKPOINT_20261227.md`.
+
+
+## LND-INT-GATE-01 permanent integration safeguard — 2026-12-27
+
+`FEATURE_PRESERVATION_REGISTER.md` is the canonical cumulative register and mandatory pre-release reconciliation procedure for all current/future LND workstreams. It distinguishes IMPLEMENTED, INTEGRATED, DEPLOYED and ACCEPTED and records evidence and merge-back obligations. No unexplained loss of accepted behavior may pass a release gate.
+
+Current basis: DEV `.32` commit `7eaf5932af6ff7d8ec28c05a694eb68b0d2f7386` (G01 accepted; G02/G03/G04 implementation and automation complete, consolidated physical checks deferred/NOT TESTED; G05 gated); Stable `.3` remains live with Production tablet checks deferred. INT-02 recovery is blocked: historical `/private/tmp/lnd-backup-recovery` and object `84d3bc24` are missing, no current INT-02 ref was found, and the persistent backup-recovery preservation checkout is an older pre-INT-02 checkpoint. Do not reconstruct from the historical 265/265 count. See the register for credential and hosted-service evidence limits and the exact recovery request.
+
+
+### Current DEV `.32` and permanent feature gate — 2026-12-27
+
+DEV `.32` is published from exact source commit `7eaf5932af6ff7d8ec28c05a694eb68b0d2f7386`; public cache-busted review/config/service-worker/modal assets/manifest returned 200 and matched source bytes. Release auth is disabled. Full synthetic one-worker results: disabled 227 passed/20 expected skips; enabled 246 passed/1 expected skip; Node/core 47/47 in each mode. G04 implementation is complete; consolidated G02-refinement/G03/G04 physical acceptance remains deferred, **NOT TESTED**, and G05 is gated. Stable `.3` is unchanged.
+
+LND-INT-GATE-01 is now the permanent project-wide release/integration control. Its canonical register, status rules and reconciliation procedure are in `FEATURE_PRESERVATION_REGISTER.md`. INT-02 is not yet resumable: historical path `/private/tmp/lnd-backup-recovery` and object `84d3bc24` were not found; the available backup-recovery preservation checkout is older and pre-INT-02. The reported 265/265 and hosted credential claims are retained as historical claims only. No Cloudflare/Google credential changes or Worker operations were made.
