@@ -92,7 +92,7 @@ set +e
   elif [[ "$MODE" == "auth-disabled" ]]; then
     export LND_AUTH_TEST_ENABLED=0
     echo "Authentication configuration: disabled; legacy Stable .12 authentication compatibility path"
-    LND_TEST_ARTIFACTS="$RUN_DIR/auth-disabled" ./node_modules/.bin/playwright test --config=playwright.config.mjs tests/auth-config-modes.spec.mjs tests/auth-credential-offline.spec.mjs tests/consumable-pricing.spec.mjs tests/inventory-redesign.spec.mjs tests/payment-transactions.spec.mjs
+    LND_TEST_ARTIFACTS="$RUN_DIR/auth-disabled" ./node_modules/.bin/playwright test --config=playwright.config.mjs tests/auth-config-modes.spec.mjs tests/auth-credential-offline.spec.mjs tests/modal-foundation.spec.mjs tests/consumable-pricing.spec.mjs tests/inventory-redesign.spec.mjs tests/payment-transactions.spec.mjs
     run_status=$?
   elif [[ "$MODE" == "auth-enabled" ]]; then
     export LND_AUTH_TEST_ENABLED=1
