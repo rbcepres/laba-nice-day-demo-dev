@@ -34,6 +34,8 @@ test('F22 customer create and edit use clear required fields and preserve saved 
   await page.locator('#nav [data-screen="customers"]').click();
   await page.locator('#addCustomerBtn').click();
   await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'form');
+  await expect(page.locator('#acSave')).toHaveText('Save customer');
+  await expect(page.locator('#acCancel')).toHaveText('Cancel');
   await expect(page.getByText('Name · required')).toBeVisible();
   await expect(page.getByText('Contact · required')).toBeVisible();
   await expect(page.getByText('Saved address · optional')).toBeVisible();
@@ -127,12 +129,16 @@ test('G04-C machine and service administration explain current effects and keep 
   await page.locator('[data-machine-edit="W1"]').click();
   await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'form');
   await expect(page.locator('#genericModalBox')).toContainText('Shop maximum capacity filters eligible loads');
+  await expect(page.locator('#meSave')).toHaveText('Save machine');
+  await expect(page.locator('#meCancel')).toHaveText('Cancel');
   await page.locator('#meCancel').click();
   await page.locator('[data-settings-tab="services"]').click();
   const serviceId = await page.evaluate(() => state.catalog.find(item => item.id === 'regular')?.id);
   await expect(page.locator(`[data-service-effect="${serviceId}"]`)).toContainText('Creates a physical load');
   await page.locator(`[data-edit="${serviceId}"]`).click();
   await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'operational');
+  await expect(page.locator('#seSave')).toHaveText('Save service');
+  await expect(page.locator('#seCancel')).toHaveText('Cancel');
   await expect(page.locator('#genericModalBox .uxm-dialog__description')).toContainText('Enabled');
   await expect(page.locator('#sePrice')).toHaveValue('190');
   await page.locator('#seCancel').click();

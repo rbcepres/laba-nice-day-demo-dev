@@ -58,23 +58,23 @@ Decision statuses below mean **design approved** only. They do not mean implemen
 | UXM-F10 | Accurately label JSON export and media exclusions; distinguish download from verified backup/restore | G03-D | Implemented; manual export and reset-backup tests passed in both cumulative configurations |
 | UXM-F11 | Separate zeroing balances from archiving configuration; retain exact typed phrases and destructive safeguards | G03-D | Implemented; fail-closed backup and destructive safeguards retained; both cumulative regressions passed |
 | UXM-F12 | Context-specific cash/GCash labels, visible pending and confirmed payments, no duplicate collection | G03-C | Implemented; synthetic pending GCash and amount-specific action regression passed in both modes |
-| UXM-F13 | Distinguish no configuration, ineligible progress, no eligible loads and generic unavailability | G04-A | Implemented; focused disabled/enabled auth regression passed; cumulative pending |
+| UXM-F13 | Distinguish no configuration, ineligible progress, no eligible loads and generic unavailability | G04-A | Implemented; focused and cumulative regression passed in both auth modes |
 | UXM-F14 | Identity-aware approval with exact operation context; preserve actor/approver distinction and boundary checks | G03-A | Implemented and cumulatively verified; parent action retry after nested approval cancellation is covered |
 | UXM-F15 | Target identity, accurate PIN reset consequences, existing constraints/reason/audit; no false session claims | G03-A | Implemented and cumulatively verified; cancellation preserves values and permits a second authorized approval attempt |
 | UXM-F16 | Saved historical total authoritative; never reconstruct from current prices or invent missing breakdowns | G03-C | Implemented and covered by cumulative historical pricing/payment regression in both modes |
 | UXM-F17 | Distinguish owner review from tracking off; explain actual deduction effect and role-specific next step | G03-B | Implemented; both cumulative auth regressions passed |
-| UXM-F18 | Consistent Add/Save/Apply/Confirm/Continue/Back/Cancel/Close/Done/Discard vocabulary | G04-D | Design approved; awaiting post-release kickoff |
-| UXM-F19 | Machine display name and task-specific availability impact; preserve assignments and restrictions | G04-C | Implemented; focused disabled/enabled auth regression passed; cumulative pending |
+| UXM-F18 | Consistent Add/Save/Apply/Confirm/Continue/Back/Cancel/Close/Done/Discard vocabulary | G04-D | Bounded consistency sweep implemented for G04 daily/admin/print dialogs; regression passed focused in both modes; cumulative pending |
+| UXM-F19 | Machine display name and task-specific availability impact; preserve assignments and restrictions | G04-C | Implemented; focused and cumulative regression passed in both auth modes |
 | UXM-F20 | Scope-aware amendment/cancel impact for work, stock, price and payment; no implicit refunds | G03-C | Implemented as presentation copy over existing lifecycle rules; cumulative regression passed both modes |
 | UXM-F21 | “Correct recorded steps · Load n”; show before/after; preserve lifecycle and audit rules | G03-C | Implemented; cumulative automation passed in both auth modes |
-| UXM-F22 | Distinct Add/Edit customer actions, actual required fields, prefill and preserve order context | G04-A | Implemented; focused disabled/enabled auth regression passed; cumulative pending |
-| UXM-F23 | Plain-language service effects from real configuration; owner-only advanced details | G04-C | Implemented; focused disabled/enabled auth regression passed; cumulative pending |
-| UXM-F24 | Separate saved-order and print status; name actual destination and truthful transmission/completion state | G04-B | In progress |
+| UXM-F22 | Distinct Add/Edit customer actions, actual required fields, prefill and preserve order context | G04-A | Implemented; focused and cumulative regression passed in both auth modes |
+| UXM-F23 | Plain-language service effects from real configuration; owner-only advanced details | G04-C | Implemented; focused and cumulative regression passed in both auth modes |
+| UXM-F24 | Separate saved-order and print status; name actual destination and truthful transmission/completion state | G04-B | Implemented; printing-focused and cumulative verification passed in both auth modes; physical output still needs a printer |
 | UXM-F25 | “Correct actual use · Load n”; absolute quantity, clear delta, price unchanged, existing stock/audit rules | G03-B | Implemented; configured/saved values, live stock effect, reason, price parity covered in both cumulative modes |
 | UXM-G01 | Incremental reusable dialog foundation for D01–D08, isolated worktree/checkpoint/rollback | G01 | Owner accepted on DEV .28; 7/7 physical PASS |
 | UXM-G02 | Consumables reference modal with strict business-logic parity; owner acceptance before later groups | G02 | .29 owner acceptance 12/12; three refinements implemented and cumulative automated regression passed both auth modes; retest deferred by owner |
 | UXM-G03 | Four separately checkpointed risk groups A–D, then combined acceptance | G03 | A–D implemented; cumulative automation passed in both auth modes; physical acceptance deferred |
-| UXM-G04 | Four workflow checkpoints A–D; controlled consistency sweep, no open-ended redesign | G04 | Approved group; not started |
+| UXM-G04 | Four workflow checkpoints A–D; controlled consistency sweep, no open-ended redesign | G04 | A–D implemented; cumulative regression passed in both auth modes; physical acceptance deferred |
 | UXM-G05 | Incremental and final cumulative regression, visual review, physical checks and traceability | G05 | Continuous regression active; G01 cumulative automated run passed; final acceptance pending |
 
 ## Project-wide constraints carried into implementation

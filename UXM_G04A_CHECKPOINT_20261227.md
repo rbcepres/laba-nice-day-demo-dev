@@ -23,7 +23,7 @@
 
 ## Remaining work and status
 
-- G04-A is implemented and focused automated verification passed; cumulative verification and physical acceptance remain pending.
+- G04-A is implemented; focused and cumulative regression passed in both auth modes. Consolidated physical acceptance is still deferred, **NOT TESTED**.
 - G04-B (F24 printing), G04-C (F19/F23 and remaining applicable administration), and G04-D (F18 and bounded consistency sweep) remain in progress/not started as recorded in the plan.
 - Owner-authorized consolidated physical acceptance for outstanding G02 refinements, G03 and G04 is deferred, **not passed**. G05 remains gated on that session.
 - No candidate version or publication marker has been changed. Consolidated DEV publication remains after all applicable automated safeguards.

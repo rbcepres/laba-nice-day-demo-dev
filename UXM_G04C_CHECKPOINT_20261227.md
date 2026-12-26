@@ -24,7 +24,7 @@
 
 ## Remaining work and status
 
-- G04-C implementation and focused automation are complete. Cumulative verification and consolidated physical acceptance remain pending.
+- G04-C implementation and focused/cumulative automation are complete in both auth modes. Consolidated physical acceptance is still deferred, **NOT TESTED**.
 - G04-A and G04-B are independently checkpointed. G04-D remains in progress.
 - Physical acceptance for the remaining G02 refinements, G03, and G04 is owner-authorized for one consolidated session, deferred and **not passed**. G05 remains gated on that session.
 - Candidate `.31` version/cache markers are being prepared for the consolidated candidate; no publication has occurred.

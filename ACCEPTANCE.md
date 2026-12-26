@@ -674,3 +674,11 @@ F13 add-on availability presentation and F22 customer create/edit forms passed f
 ## UX-MODAL-01 G04-C focused automation — 2026-12-27
 
 Synthetic machine/service administration regression passed 9/9 with authentication disabled and 9/9 enabled. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T213808Z-75064-daily-focused/` and `20261226T213824Z-75174-daily-focused/`. This verifies implemented dialog presentation and existing machine restrictions only; cumulative regression and owner physical acceptance remain pending. The G02/G03/G04 physical session is deferred, not passed. See `UXM_G04C_CHECKPOINT_20261227.md`.
+
+## UX-MODAL-01 G04-B focused automation — 2026-12-27
+
+Synthetic receipt/label preview regression passed 16/16 in both auth configurations, including position, scroll, visibility, unchanged receipt content and Bridge-mock completion feedback. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T213841Z-75287-printing-focused/` (enabled) and `20261226T214125Z-75641-printing-focused/` (disabled). Fresh mock timing: receipt preview 26 ms and acknowledged Bridge flow 94 ms; label preview 12 ms and acknowledged Bridge flow 77 ms. These are not physical-printer measurements. See the consolidated cumulative result below. G02 refinement/G03/G04 owner physical session is deferred, not passed. See `UXM_G04B_CHECKPOINT_20261227.md`.
+
+## UX-MODAL-01 G04 cumulative regression — 2026-12-27
+
+Full one-worker synthetic regression on the `.31` candidate working tree passed in both modes: authentication disabled **227 passed, 20 expected authentication-only skips, 0 failed**, plus Node/core **47/47**; authentication enabled **246 passed, 1 expected configuration skip, 0 failed**, plus Node/core **47/47**. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T215134Z-77597-full/` and `20261226T215556Z-78868-full/`. An initial disabled run caught stale F22 label expectations only; corrected expectations retain the original customer duplicate/open and create/edit assertions, and the full rerun passed. Physical acceptance of the three G02 refinements and G03/G04 remains owner-deferred, **NOT TESTED**. G05 remains gated on that session.

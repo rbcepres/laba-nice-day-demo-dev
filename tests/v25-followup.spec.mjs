@@ -20,7 +20,7 @@ test('Customers duplicate names are surfaced while typing and open directly from
   await page.locator('#nav [data-screen="customers"]').click();await page.locator('#addCustomerBtn').click();
   await page.locator('#acName').fill('maria santos');
   const match=page.locator('#acDuplicateMatches');await expect(match).toBeVisible();await expect(match).toContainText('09175550111');await expect(match).toContainText('Synthetic Unit 4');
-  await match.locator('[data-v24-ac-open]').click();await expect(page.locator('#genericModal')).toContainText('Edit Customer');
+  await match.locator('[data-v24-ac-open]').click();await expect(page.locator('#genericModal')).toContainText('Edit customer');
   await expect(page.locator('#ecName')).toHaveValue('María Santos');
 });
 
