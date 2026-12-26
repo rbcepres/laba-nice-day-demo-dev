@@ -11,7 +11,7 @@
 - G03-A checkpoint: `fb8f21f5a6c3859ccad8b242f0c889c5c9709e7b`
 - G03-B/C/D implementation checkpoint: `6ced64b`
 - G02 `.29` published candidate remains v16.5.13-dev.2.2.29, Pages run `51935348361`.
-- No G03 or consolidated G02/G03 DEV publication has occurred in this checkpoint.
+- Consolidated G02/G03 DEV `.30` publication is recorded below.
 - Production `.3`, accepted G01 source, service-worker correction, deferred-auth configuration, and all generated evidence/artifacts were preserved. No Stable changes.
 
 ## G02 status
@@ -77,4 +77,12 @@ Historical initial failed runs and diagnostics are retained in their run folders
 - Authentication disabled: **71 passed, 0 failed**. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T173344Z-54760-auth-disabled/`.
 - The enabled run includes 47/47 Node core checks, same-origin synthetic Stable `.12` upgrade and service-worker replacement, both auth configuration coverage, backup fail-closed safeguards, G02 and G03 coverage, modal geometry and offline behavior.
 - Consolidated physical checklist: `UXM_G02_G03_DEV30_PHYSICAL_ACCEPTANCE.txt`. G02 refinement retest and G03 physical acceptance remain **NOT TESTED — owner-authorized deferral**, not passed. G01 remains accepted at 7/7; G02 `.29` remains accepted at 12/12 for the original scope.
-- Candidate publication and its public verification are tracked separately from this automated result. G04 remains gated on consolidated owner physical acceptance. Production `.3` remains untouched; INT-02 remains paused.
+- Candidate publication and its public verification are recorded below. G04 remains gated on consolidated owner physical acceptance. Production `.3` remains untouched; INT-02 remains paused.
+
+## DEV `.30` publication and public verification
+
+- Published to DEV `main` as fast-forward commit `39e922ce7ff24f09f03da4a66e871734b01506ce`, parent `72f25ec778dbb3c2daa3e8fa8301b76d401d2eeb`. Remote `refs/heads/main` was verified at the published commit.
+- Public review page: `https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html`; application: `https://rbcepres.github.io/laba-nice-day-demo-dev/`.
+- Cache-busted public endpoints returned HTTP 200 and matched exact committed bytes for `release-config.js`, `sw.js`, `index.html`, `manifest.webmanifest`, `ux-modal-foundation.js`, `ux-modal-foundation.css`, `consumable-modal.js`, `inventory-redesign.js`, and `local-auth.js`. Review page shows `.30`; release config says candidate `.30` and `authenticationEnabled: false`; worker cache is `lnd-demo-dev-v16.5.13-dev.2.2.30`.
+- The first non-busted endpoint check returned cached `.29`; query-qualified follow-up checks returned `.30` and exact commit bytes. No application changes were made during cache verification. GitHub Pages run ID was unavailable from this environment’s Pages API; public availability and byte identity were directly verified.
+- Physical acceptance remains separate: G02 refinements and G03 are **NOT TESTED — owner-authorized deferral**, not passed. G04 remains gated on consolidated owner physical acceptance. Production `.3` remains untouched; INT-02 remains paused.
