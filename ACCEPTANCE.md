@@ -682,3 +682,8 @@ Synthetic receipt/label preview regression passed 16/16 in both auth configurati
 ## UX-MODAL-01 G04 cumulative regression — 2026-12-27
 
 Full one-worker synthetic regression on the `.31` candidate working tree passed in both modes: authentication disabled **227 passed, 20 expected authentication-only skips, 0 failed**, plus Node/core **47/47**; authentication enabled **246 passed, 1 expected configuration skip, 0 failed**, plus Node/core **47/47**. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T215134Z-77597-full/` and `20261226T215556Z-78868-full/`. An initial disabled run caught stale F22 label expectations only; corrected expectations retain the original customer duplicate/open and create/edit assertions, and the full rerun passed. Physical acceptance of the three G02 refinements and G03/G04 remains owner-deferred, **NOT TESTED**. G05 remains gated on that session.
+
+
+### DEV `.32` review cache-key correction and cumulative regression — 2026-12-27
+
+After `.31` Pages deployment succeeded, inspection found `.29` query keys in the hosted G01 review page. Those asset keys and the release/service-worker identifiers were corrected under `.32` so existing browser cache entries cannot show the earlier version. Full one-worker synthetic regression passed: disabled **227 passed, 20 expected auth-only skips**, enabled **246 passed, 1 expected configuration skip**, with Node/core **47/47** in both modes. Evidence: `artifacts/tablet-ux/host-side-runs/20261226T220740Z-80867-full/` and `20261226T221200Z-82193-full/`. `.32` publication is pending verification. Physical acceptance remains deferred, **NOT TESTED**.

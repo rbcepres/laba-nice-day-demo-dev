@@ -1,6 +1,6 @@
 UX-MODAL-01 — Consolidated G02/G03/G04 physical acceptance
 
-Candidate: v16.5.13-dev.2.2.31 (publication is pending final automated safeguards)
+Candidate: v16.5.13-dev.2.2.32 (publication is pending final automated safeguards)
 Review page: https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html
 Application: https://rbcepres.github.io/laba-nice-day-demo-dev/
 Use hosted DEV with synthetic accounts, products, customers, orders, payments and images only. Never enter shop data or use Stable.
