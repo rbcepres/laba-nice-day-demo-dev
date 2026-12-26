@@ -219,7 +219,7 @@ test('foundation content and actions remain reachable across landscape, portrait
 test('unlinked G01 physical review page exposes working variants, input focus, scroll and Back behavior', async ({ page }) => {
   await page.goto('/ux-modal-g01-review.html');
   await expect(page.getByRole('heading', { name: 'UX-MODAL-01 · G01 physical review' })).toBeVisible();
-  await expect(page.locator('#review-version')).toHaveText('v16.5.13-dev.2.2.26');
+  await expect(page.locator('#review-version')).toHaveText('v16.5.13-dev.2.2.27');
   await page.getByRole('button', { name: 'Open Compact example' }).click();
   await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'compact');
   await expect(page.locator('#review-done')).toHaveText('Done');
@@ -254,20 +254,13 @@ test('unlinked G01 physical review page exposes working variants, input focus, s
   const preview = await page.locator('#genericModalBox').evaluate(box => {
     const content = box.querySelector('.uxm-dialog__content');
     const footer = box.querySelector('.uxm-dialog__footer');
-    const contentRect = content.getBoundingClientRect();
-    const footerRect = footer.getBoundingClientRect();
     content.scrollTop = content.scrollHeight;
-      const actions = box.querySelector('.uxm-dialog__footer').getBoundingClientRect();
-      return {
-        split: box.classList.contains('uxm-dialog--preview-split'),
-        contentLeftOfActions: contentRect.left < actions.left,
-        hasContentScroll: content.scrollHeight > content.clientHeight,
-        actionsVisibleAfterContentScroll: actions.top >= 0 && actions.bottom <= innerHeight
-      };
+    const c = content.getBoundingClientRect(), f = footer.getBoundingClientRect(), b = box.getBoundingClientRect();
+    return { contentVisible: c.width > 0 && c.left >= b.left && c.right <= b.right, actionsVisible: f.width > 0 && f.top >= 0 && f.bottom <= innerHeight, hasContentScroll: content.scrollHeight > content.clientHeight };
   });
-  if (await page.evaluate(() => innerWidth > 700)) {
-    expect(preview).toEqual({ split: true, contentLeftOfActions: true, hasContentScroll: true, actionsVisibleAfterContentScroll: true });
-  }
+  expect(preview.contentVisible).toBe(true);
+  expect(preview.actionsVisible).toBe(true);
+  expect(preview.hasContentScroll).toBe(true);
   await page.getByRole('button', { name: 'Done' }).click();
 
   await page.getByRole('button', { name: 'Open nested-dialog example' }).click();
@@ -294,6 +287,57 @@ test('unlinked G01 physical review page exposes working variants, input focus, s
     await page.getByRole('button', { name: 'Back to parent' }).click();
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.locator('#genericModal')).not.toHaveClass(/show/);
+  }
+});
+
+test('preview columns follow measured modal width and keep actions accessible for either app column preference', async ({ page }) => {
+  await page.goto('/ux-modal-g01-review.html');
+  for (const preference of ['single', 'two']) {
+    for (const [viewportWidth, viewportHeight, modalWidth, shouldSplit] of [
+      [390, 844, 360, false],       // Fold cover / phone portrait
+      [844, 390, 720, false],       // Fold cover landscape, app may still prefer two columns
+      [834, 1194, 720, false],      // Unfolded portrait
+      [1194, 834, 900, true],       // Unfolded landscape
+      [1280, 800, 720, false],      // Wide viewport, constrained modal
+      [1280, 800, 900, true]
+    ]) {
+      await page.setViewportSize({ width: viewportWidth, height: viewportHeight });
+      await page.evaluate(({ preference, modalWidth }) => {
+        document.documentElement.dataset.columnPreference = preference;
+        window.openLndDialog({ variant: 'preview', title: 'Responsive preview positioning', contentHtml: '<div data-uxm-preview-document><p>' + 'Long synthetic preview content. '.repeat(80) + '</p></div>', actionsHtml: '<div class="actions"><button id="preview-cancel">Close</button><button id="preview-done" class="primary">Done</button></div>', previewLayout: 'split' });
+        document.querySelector('#genericModalBox').style.width = `${modalWidth}px`;
+      }, { preference, modalWidth });
+      await expect.poll(() => page.locator('#genericModalBox').evaluate(box => box.classList.contains('uxm-dialog--preview-wide'))).toBe(shouldSplit);
+      const geometry = await page.locator('#genericModalBox').evaluate(box => {
+        const content = box.querySelector('.uxm-dialog__content'), footer = box.querySelector('.uxm-dialog__footer');
+        const c = content.getBoundingClientRect(), f = footer.getBoundingClientRect(), b = box.getBoundingClientRect();
+        const controls = [...footer.querySelectorAll('button')];
+        content.scrollTop = content.scrollHeight;
+        return {
+          display: getComputedStyle(box).display,
+          contentOnLeft: c.left < f.left,
+          columnsOverlap: Math.min(c.right, f.right) - Math.max(c.left, f.left) > 1,
+          contentScrolls: content.scrollHeight > content.clientHeight,
+          footerVisibleAfterScroll: f.top >= 0 && f.bottom <= innerHeight,
+          controlsVisible: controls.every(button => { const r = button.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.left >= b.left && r.right <= b.right && r.top >= 0 && r.bottom <= innerHeight; }),
+          contentWithinModal: c.left >= b.left && c.right <= b.right,
+          documentHasNoHorizontalOverflow: document.documentElement.scrollWidth <= innerWidth
+        };
+      });
+      expect(geometry.contentScrolls, `${preference} preference at ${modalWidth}px`).toBe(true);
+      expect(geometry.footerVisibleAfterScroll).toBe(true);
+      expect(geometry.controlsVisible).toBe(true);
+      expect(geometry.contentWithinModal).toBe(true);
+      expect(geometry.documentHasNoHorizontalOverflow).toBe(true);
+      if (shouldSplit) {
+        expect(geometry.display).toBe('grid');
+        expect(geometry.contentOnLeft).toBe(true);
+        expect(geometry.columnsOverlap).toBe(false);
+      } else {
+        expect(geometry.display).toBe('flex');
+      }
+      await page.evaluate(() => window.closeModal(null));
+    }
   }
 });
 

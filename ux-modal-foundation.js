@@ -9,12 +9,15 @@
 
   const managed = [];
   let sequence = 0;
+  let previewSizer = null;
   const escapeText = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
   const box = () => document.getElementById('genericModalBox');
   function clearDecoration(modal = box()) {
-    modal?.classList.remove('uxm-dialog', 'uxm-dialog--compact', 'uxm-dialog--form', 'uxm-dialog--operational', 'uxm-dialog--preview', 'uxm-dialog--preview-split');
+    previewSizer?.disconnect();
+    previewSizer = null;
+    modal?.classList.remove('uxm-dialog', 'uxm-dialog--compact', 'uxm-dialog--form', 'uxm-dialog--operational', 'uxm-dialog--preview', 'uxm-dialog--preview-split', 'uxm-dialog--preview-wide');
     if (!modal) return;
     delete modal.dataset.uxmVariant;
     modal.removeAttribute('role');
@@ -54,6 +57,17 @@
       const markedDocument = !!content?.querySelector('[data-uxm-preview-document], .uxm-preview-document');
       const longContent = markedDocument || (content?.textContent?.trim().length || 0) >= 320;
       modal.classList.toggle('uxm-dialog--preview-split', layout === 'split' || (layout === 'auto' && longContent));
+      if (modal.classList.contains('uxm-dialog--preview-split')) {
+        const updatePreviewColumns = () => {
+          // Use this modal's measured width, not viewport width or the app column preference.
+          modal.classList.toggle('uxm-dialog--preview-wide', modal.clientWidth >= 760);
+        };
+        updatePreviewColumns();
+        if (typeof ResizeObserver === 'function') {
+          previewSizer = new ResizeObserver(updatePreviewColumns);
+          previewSizer.observe(modal);
+        }
+      }
     }
     const first = options.initialFocus ? modal.querySelector(options.initialFocus) : null;
     (first || modal).focus({ preventScroll: true });

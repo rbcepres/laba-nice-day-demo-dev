@@ -136,7 +136,7 @@ For G01–G05, preserve:
 - **G01-01:** show the actual release-controlled candidate version on the unlinked hosted G01 review page. Do not add version labels to production dialogs.
 - **G01-02:** on wide layouts, group the secondary action before the primary action and align the group to the right for all four variants. Adapt on narrow screens without clipping, horizontal overflow or undersized touch targets.
 - **G01-03:** keep the full input and visible focus indicator inside the modal across landscape, portrait, narrow and reduced-height/keyboard-open states.
-- **G01-04:** use a content-aware shared Preview layout. On wide long previews, put document content on the left and related controls/actions on the right; keep actions accessible while content scrolls. Stack the layout when width is insufficient. Do not modify the existing receipt workflow in G01.
+- **G01-04:** use a content-aware shared Preview layout. Decide two-column suitability from the measured modal width, not device or application-column preference. On wide long previews, put document content on the left and related controls/actions on the right; keep actions accessible while content scrolls. Stack the layout when width is insufficient and never reserve an empty column. Do not modify the existing receipt workflow in G01.
 - **G01-05:** test real action execution after nested restoration: preserve parent values and focus; Back; Close and Done; repeated child open/Back and outer open/close; no stuck overlay or duplicate handler execution.
 - **G04-B/F24:** carry the same wide receipt-preview column reversal (preview left, controls/actions right) into the printing/previews group. This is tracked and deferred; G01 must not change the receipt dialog or printing workflow.
 
@@ -149,6 +149,20 @@ Production `v16.5.13-auth-deferred.2` is deployed and remotely verified. Physica
 G01 resumes in `/Users/rcepres/LND/worktrees/lnd-ux-modal-g01-dev24`, branch `feature/ux-modal-g01-dev24`, common Git directory `/Users/rcepres/LND/laba-nice-day-demo-dev/.git`, at `5543493c15d8133ac53cb40ca3cdcf1c8b281fa3`. Existing WIP in the foundation, review page and generated artifact paths was inspected before edits. The next local candidate identity is `v16.5.13-dev.2.2.26`; `.25` remains the last published review candidate. No `.26` publication has occurred. G01’s exact changes, regression evidence and status are recorded in `UXM_G01_DEV26_CHECKPOINT_20261226.md` when the checkpoint is complete.
 
 Do not mark an ID complete because code exists. Explain accepted unchanged physical behavior rather than silently waiving it.
+
+## G01 `.26` physical result and `.27` correction — 2026-12-26
+
+Owner physical acceptance on `.26` (Fold 7 cover screen, two-column app preference) passed visible version, grouped actions, focused input visibility, nested dialog actions, repeated interaction stability and Operational dialog behavior. G01-04 failed: a two-column preview had an empty right column and its actions remained below the scrollable content. Those six PASS results are retained. Only the preview layout is changed in `.27`.
+
+Root cause: the `.26` split class forced a grid on the dialog itself, while a viewport-width media rule attempted to stack it. The fallback was based on viewport/device width rather than the actual modal width, so a narrow modal could keep a grid track that could not hold useful controls. `.27` measures the modal with `ResizeObserver`; the wide layout activates only at a measured 760 CSS px. Otherwise it stays one column with a separately scrollable content region and persistent footer. Application column preference does not select modal columns.
+
+Focused geometry/accessibility checks pass **11/11** in both authentication configurations. Auth-disabled cumulative: **215 passed / 19 configuration-specific skips / 0 failed** (234 discovered), evidence `artifacts/tablet-ux/host-side-runs/20261226T080004Z-91164-full/`. Auth-enabled cumulative: **233 passed / 1 configuration-specific skip / 0 failed** (234 discovered), evidence `artifacts/tablet-ux/host-side-runs/20261226T081943Z-93681-auth-enabled/`. A first auth-enabled attempt failed in a test setup hook waiting for synthetic state; the isolated focused suite passed and the complete retry passed. No business assertion was removed. Evidence for the interrupted attempt is retained at `artifacts/tablet-ux/host-side-runs/20261226T080414Z-92527-auth-enabled/`.
+
+`.26` includes the exact isolated Production `.3` backup correction from source commit `0a9a81307d6ec92b0dc63d4f8992804aac82f9e8`; this work only changes the G01 Preview layout and version/cache markers. `.26` physical acceptance did not exercise backup export or reset pre-backups, so its physical evidence is not reusable for those backup behaviors. The synthetic automated backup tests remain applicable. Backup exports contain no plaintext PIN field/value: legacy records retain `pinHash`; enhanced mode removes credential verifier material from backup. No credential is converted by the `.27` layout change.
+
+Candidate `.27` automated verification is complete; DEV publication and focused owner physical retest are next. Checklist: `UXM_G01_DEV27_PHYSICAL_ACCEPTANCE.md`. G01 remains open and G02 remains gated until G01-04 physical acceptance passes.
+
+The `.27` review page exposes only the candidate version; the main application dialogs receive no release-version label. The automated geometry matrix covers Fold cover-like and unfolded-like portrait/landscape widths, constrained modal widths inside a wide viewport, long content scroll, footer/button viewport visibility, no horizontal overflow, and both simulated host column-preference values. These browser results do not replace the requested Fold 7 physical G01-04 retest.
 
 ## Effort and dependencies
 
