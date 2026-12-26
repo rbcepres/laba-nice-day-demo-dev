@@ -2,6 +2,10 @@ import { mkdir } from 'node:fs/promises';
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 
 test.use({ authSeed: false, deviceScaleFactor: 1.75 });
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  test.skip(!(await page.evaluate(() => window.LND_RELEASE_CONFIG?.authenticationEnabled === true)), 'Authentication dialog visual acceptance applies only to authentication-enabled releases.');
+});
 const evidence = 'artifacts/auth-integration-visual';
 
 test('integrated authentication and scoped approval dialogs render at tablet landscape', async ({ page }) => {

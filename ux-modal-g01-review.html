@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d78b5">
   <title>UX-MODAL G01 physical review · DEV</title>
-  <link rel="stylesheet" href="./ux-modal-foundation.css">
+  <link rel="stylesheet" href="./ux-modal-foundation.css?v=v16.5.13-dev.2.2.26">
+  <script src="./release-config.js?v=v16.5.13-dev.2.2.26"></script>
   <style>
     :root { --line:#d9e4ea; --muted:#526a78; font-family: system-ui, -apple-system, sans-serif; color:#183442; background:#f1f5f7; }
     * { box-sizing:border-box; }
@@ -23,39 +24,48 @@
     .field { display:grid; gap:6px; margin:12px 0; }
     .field input { min-height:44px; width:100%; padding:10px; border:1px solid #aebfc8; border-radius:8px; font:inherit; }
     .actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
-    .actions > :first-child { margin-right:auto; }
     .review-note { margin-top:18px; padding:12px; border-radius:10px; background:#eaf3f7; font-size:14px; }
     @media(max-width:520px) { body{padding:10px} main{padding:15px} .review-grid{grid-template-columns:1fr} }
   </style>
   <script>
     (() => {
       const stack=[];
+      let modalResolve=null;
+      let closingFromPopstate=false;
       window.openModal=html=>{
         const modal=document.getElementById('genericModal'), box=document.getElementById('genericModalBox');
         modal.setAttribute('aria-hidden','false');
-        if(modal.classList.contains('show')) stack.push(box.innerHTML);
-        else { stack.length=0; history.pushState({uxmReview:true},'',location.href); }
+        if(modal.classList.contains('show')&&modalResolve){
+          const content=document.createDocumentFragment();
+          while(box.firstChild)content.appendChild(box.firstChild);
+          stack.push({content,resolve:modalResolve});
+          history.pushState({uxmReview:true,depth:stack.length},'',location.href);
+        }
+        else { stack.length=0; history.pushState({uxmReview:true,depth:0},'',location.href); }
         box.innerHTML=html; modal.classList.add('show');
+        return new Promise(resolve=>{modalResolve=resolve});
       };
       window.closeModal=value=>{
         const modal=document.getElementById('genericModal'), box=document.getElementById('genericModalBox');
-        if(stack.length){box.innerHTML=stack.pop(); return value;}
+        const resolve=modalResolve;modalResolve=null;resolve?.(value);
+        if(stack.length){const prior=stack.pop();box.replaceChildren(prior.content);modalResolve=prior.resolve;modal.classList.add('show');return value;}
         modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); box.innerHTML='';
-        if(history.state?.uxmReview) history.back();
+        if(!closingFromPopstate&&history.state?.uxmReview) history.back();
         return value;
       };
       window.addEventListener('popstate',()=>{
         const modal=document.getElementById('genericModal');
-        if(modal?.classList.contains('show')) window.closeModal(null);
+        if(modal?.classList.contains('show')) { closingFromPopstate=true; try { window.closeModal(null); } finally { closingFromPopstate=false; } }
         else modal?.setAttribute('aria-hidden','true');
       });
     })();
   </script>
-  <script defer src="./ux-modal-foundation.js"></script>
+  <script defer src="./ux-modal-foundation.js?v=v16.5.13-dev.2.2.26"></script>
 </head>
 <body>
   <main>
     <h1>UX-MODAL-01 · G01 physical review</h1>
+    <p class="review-version" aria-label="Candidate version">DEV candidate <strong id="review-version">Loading version…</strong></p>
     <p>This isolated review page uses synthetic examples to check the shared dialog foundation. It does not read or change LND business records.</p>
     <div class="review-grid">
       <button data-open="compact">Open Compact example</button>
@@ -68,20 +78,23 @@
   </main>
   <div id="genericModal" aria-hidden="true"><section id="genericModalBox" tabindex="-1"></section></div>
   <script>
+    document.getElementById('review-version').textContent=window.LND_RELEASE_CONFIG?.candidateId||'Version unavailable';
     const closeAction='<div class="actions"><button id="review-close" class="secondary" data-close aria-label="Close">Close</button><button id="review-done" class="primary" data-close aria-label="Done">Done</button></div>';
     function show(kind) {
       const title={compact:'Confirm this choice',form:'Enter a short note',operational:'Review the task details',preview:'Review the document'}[kind]||'Review';
       const long=kind==='operational'?'<p>Example details for scrolling. '.repeat(42)+'</p>':'';
-      const body=kind==='form'?'<div class="field"><label for="review-note">Optional note</label><input id="review-note" placeholder="Type a note"></div>':long||'<p>Check the title, content spacing and visible actions.</p>';
-      window.openLndDialog({variant:kind==='nested'?'compact':kind,context:'Synthetic G01 review',title,description:'This preview contains no shop records.',contentHtml:body,actionsHtml:closeAction,initialFocus:kind==='form'?'#review-note':null});
-      document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>window.closeModal('closed'),{once:true}));
+      const preview=kind==='preview'?'<div data-uxm-preview-document><p>Preview a long document without leaving the action controls behind. '.repeat(32)+'</p></div>':'';
+      const nestedParent=kind==='nested'?'<div class="field"><label for="nested-note">Parent note</label><input id="nested-note" value="Keep this parent entry"></div>':'';
+      const body=kind==='form'?'<div class="field"><label for="review-note">Optional note</label><input id="review-note" placeholder="Type a note"></div>':kind==='nested'?nestedParent:long||'<p>Check the title, content spacing and visible actions.</p>';
+      window.openLndDialog({variant:kind==='nested'?'compact':kind,context:'Synthetic G01 review',title,description:'This preview contains no shop records.',contentHtml:preview||body,actionsHtml:closeAction,initialFocus:kind==='form'?'#review-note':null});
+      document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>{window.__uxmReviewActionCount=(window.__uxmReviewActionCount||0)+1;window.closeModal('closed')},{once:true}));
       if(kind==='nested'){
         const opener=document.createElement('button');opener.textContent='Open a child dialog';opener.id='open-child';
         document.querySelector('.uxm-dialog__content').append(opener);
         opener.addEventListener('click',()=>{
           window.openLndDialog({variant:'preview',context:'Nested example',title:'Child dialog',description:'Close this to return to the parent.',contentHtml:'<p>The parent remains available underneath.</p>',actionsHtml:'<div class="actions"><button id="child-back">Back to parent</button></div>'});
-          document.getElementById('child-back').addEventListener('click',()=>window.closeModal('back'),{once:true});
-        },{once:true});
+          document.getElementById('child-back').addEventListener('click',()=>history.back(),{once:true});
+        });
       }
     }
     document.querySelectorAll('[data-open]').forEach(button=>button.addEventListener('click',()=>show(button.dataset.open)));

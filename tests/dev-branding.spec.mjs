@@ -27,7 +27,7 @@ test('DEV install metadata uses distinct name and icons without changing PWA ide
   for (const icon of [...manifest.icons.map(item => item.src), 'dev-favicon.png']) {
     expect(serviceWorker).toContain(`./${icon}`);
   }
-  expect(serviceWorker).toContain('lnd-demo-dev-v16.5.13-dev.2.2.25');
+  expect(serviceWorker).toContain('lnd-demo-dev-v16.5.13-dev.2.2.26');
 });
 
 test('DEV header and installation icons are shown only on the DEV URL', async ({ page }) => {
@@ -77,7 +77,7 @@ test('G01 DEV target keeps DEV install identity and excludes the Production cust
   expect(manifest.start_url).toBe('./');
   expect(manifest.scope).toBe('./');
   expect(manifest.icons.every(item => item.src.startsWith('dev-icon-'))).toBe(true);
-  expect(serviceWorker).toContain('lnd-demo-dev-v16.5.13-dev.2.2.25');
+  expect(serviceWorker).toContain('lnd-demo-dev-v16.5.13-dev.2.2.26');
   expect(await page.title()).toBe('Laba Nice Day');
   await expect(page.locator('#lndDevIndicator')).toBeHidden();
   const productionDomain = await page.request.get(new URL('/CNAME', page.url()).href);

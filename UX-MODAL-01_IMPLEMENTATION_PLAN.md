@@ -131,6 +131,23 @@ For G01–G05, preserve:
 - Physical tablet evidence where browser automation cannot establish Android touch, keyboard, rotation, Back/Escape or native printing. Synthetic screenshots are not physical acceptance.
 - Release identity, manifest/service-worker consistency, offline reload, same-origin storage preservation and rollback behavior.
 
+## Owner refinements — G01-01 through G01-05 and G04-B/F24 (2026-12-26)
+
+- **G01-01:** show the actual release-controlled candidate version on the unlinked hosted G01 review page. Do not add version labels to production dialogs.
+- **G01-02:** on wide layouts, group the secondary action before the primary action and align the group to the right for all four variants. Adapt on narrow screens without clipping, horizontal overflow or undersized touch targets.
+- **G01-03:** keep the full input and visible focus indicator inside the modal across landscape, portrait, narrow and reduced-height/keyboard-open states.
+- **G01-04:** use a content-aware shared Preview layout. On wide long previews, put document content on the left and related controls/actions on the right; keep actions accessible while content scrolls. Stack the layout when width is insufficient. Do not modify the existing receipt workflow in G01.
+- **G01-05:** test real action execution after nested restoration: preserve parent values and focus; Back; Close and Done; repeated child open/Back and outer open/close; no stuck overlay or duplicate handler execution.
+- **G04-B/F24:** carry the same wide receipt-preview column reversal (preview left, controls/actions right) into the printing/previews group. This is tracked and deferred; G01 must not change the receipt dialog or printing workflow.
+
+These refinements change presentation/interaction acceptance only. They do not modify any approved business rule. G02 remains blocked until the corrected G01 candidate passes owner physical acceptance.
+
+## Post-Production G01 resumption — 2026-12-26
+
+Production `v16.5.13-auth-deferred.2` is deployed and remotely verified. Physical Production checks remain deferred and owner-approved exceptions remain recorded as exceptions, not passed tests. The published application source is `d9a67fe6a8542704e9cee1dc02939603f9140876`; its independent release worktree/Git object database is separate from this preserved modal worktree. A cross-repository blob comparison found the shared auth, credential, inventory and consumable runtime files equal; remaining shared-path differences are environment/version/manifest/service-worker assets and test-runner metadata. G01 stays isolated from Stable and must reconcile any later accepted source change before final merge-back.
+
+G01 resumes in `/Users/rcepres/LND/worktrees/lnd-ux-modal-g01-dev24`, branch `feature/ux-modal-g01-dev24`, common Git directory `/Users/rcepres/LND/laba-nice-day-demo-dev/.git`, at `5543493c15d8133ac53cb40ca3cdcf1c8b281fa3`. Existing WIP in the foundation, review page and generated artifact paths was inspected before edits. The next local candidate identity is `v16.5.13-dev.2.2.26`; `.25` remains the last published review candidate. No `.26` publication has occurred. G01’s exact changes, regression evidence and status are recorded in `UXM_G01_DEV26_CHECKPOINT_20261226.md` when the checkpoint is complete.
+
 Do not mark an ID complete because code exists. Explain accepted unchanged physical behavior rather than silently waiving it.
 
 ## Effort and dependencies
@@ -169,3 +186,12 @@ Candidate `.25` physical acceptance is pending. Checklist: `UXM_G01_DEV25_PHYSIC
 The `.25` G01 candidate is published as a fast-forward to DEV `main`, commit `c042757532a6ba0ea806b910ff5bf38fac45794a` (parent `.24` checkpoint `7d8df89577bacf0efc4677e632f995f311a3bf11`). GitHub Pages run `51884160111` succeeded. Live `index.html`, `sw.js`, `release-config.js`, `manifest.webmanifest`, `ux-modal-foundation.css` and `ux-modal-foundation.js` match the committed files byte-for-byte. Live config says `.25` and `authenticationEnabled: false`; the review page returns 200. Evidence for source files, test runs and preserved screenshot changes remains in this worktree. A mode-0600 recovery bundle `/Users/rcepres/LND/recovery/lnd-ux-modal-g01-dev25-20261226.bundle` independently restored commit `c042757532a6ba0ea806b910ff5bf38fac45794a` and passed `git fsck`; SHA-256 `8a781430c1677366223bc7a4a4da7f638b2b0f8dc2ffa9ef6a200adf6507584c`.
 
 G01 physical acceptance is pending. Owner instructions are in `UXM_G01_DEV25_PHYSICAL_ACCEPTANCE.md`. G02 remains gated until that physical acceptance passes. The supported physical workflow is normal hosted DEV; no USB, ADB, Mac connection, storage clearing or PWA removal is requested.
+
+## G01 `.26` cumulative verification — 2026-12-26
+
+The isolated Production backup correction from hotfix source commit `0a9a81307d6ec92b0dc63d4f8992804aac82f9e8` is reconciled into G01 without modifying the Production candidate. Auth-disabled cumulative: **214 passed / 19 configuration-specific skips / 0 failed**; auth-enabled cumulative: **232 passed / 1 configuration-specific skip / 0 failed**. Both used one managed Chrome worker with synthetic fixtures. See `UXM_G01_DEV26_CHECKPOINT_20261226.md` for exact evidence and branch status. G01 publication and physical acceptance remain pending; G02 remains gated.
+# G01 `.26` — Production backup correction reconciled, regression pending (2026-12-26)
+
+The isolated `.3` backup correction was reconciled into the existing `.26` WIP at `/Users/rcepres/LND/worktrees/lnd-ux-modal-g01-dev24`. G01 implementation files and uncommitted acceptance evidence were preserved. The correction restores disabled-auth inventory reset/archive pre-backup while preserving `.12` credential-record compatibility; enhanced-auth pre-backups still use the credential-free snapshot. Manual JSON download feedback and reset audit ordering are aligned with the hotfix. No DEV or Stable publication occurred.
+
+The `.3` focused backup/browser tests passed 7/7 in both auth configurations, with Node inventory/pricing/helper checks 49/49; enabled cumulative passed 221/221. Disabled cumulative was 197 passed / 5 unrelated unchanged-test failures / 19 skipped. G01 cumulative verification in both configurations must now be run against the reconciled WIP. G01 physical acceptance remains open and G02 remains gated.

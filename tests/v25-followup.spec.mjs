@@ -1,4 +1,5 @@
 import { test, expect } from './chrome-cdp-fixtures.mjs';
+import { authorizeCurrentOwner } from './auth-test-support.mjs';
 
 const storageKey='lndPublicDemo';
 async function ready(page,width=1097,height=634,user='owner'){
@@ -88,7 +89,7 @@ test('Dashboard totals and both CSV exports share inclusive range boundaries',as
   const metric=selector=>page.locator(selector).evaluate(node=>Number(node.textContent.replace(/[^0-9.]/g,'')));
   await expect.poll(()=>metric('#salesMetric')).toBe(100);await expect.poll(()=>metric('#collectionsMetric')).toBe(70);
   async function csvFor(selector){
-    const pending=page.waitForEvent('download');await page.locator(selector).click();await expect(page.locator('#laApprover')).toBeVisible();await page.locator('#laApprover').selectOption('owner');await page.locator('#laPin').fill('567890');await page.locator('#laOK').click();const download=await pending,stream=await download.createReadStream(),chunks=[];
+    const pending=page.waitForEvent('download');await page.locator(selector).click();await authorizeCurrentOwner(page);const download=await pending,stream=await download.createReadStream(),chunks=[];
     for await(const chunk of stream)chunks.push(chunk);return Buffer.concat(chunks).toString('utf8');
   }
   const sales=await csvFor('#exportSalesCsv'),collections=await csvFor('#exportCollectionsCsv');

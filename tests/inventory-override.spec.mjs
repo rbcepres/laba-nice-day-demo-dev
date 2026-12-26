@@ -1,7 +1,7 @@
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 
 async function signInOwner(page) {
-  await page.evaluate(async()=>{const owner=state.users.find(user=>user.role==='owner');owner.credential=await window.lndLocalAuthCrypto.makeVerifier('7654321');delete owner.pinHash;delete owner.legacyPinHash;owner.pinSetupRequired=false;owner.mustChangePin=false;owner.authFailures=0;owner.authLockedUntil=0;state.authDefaultsVersion=6;state.authBootstrapRequired=false;state.session={userId:owner.id,shiftUserId:owner.id,shiftStart:Date.now(),locked:false};save();});
+  await page.evaluate(async()=>{const owner=state.users.find(user=>user.role==='owner');if(window.LND_RELEASE_CONFIG?.authenticationEnabled){owner.credential=await window.lndLocalAuthCrypto.makeVerifier('7654321');delete owner.pinHash;delete owner.legacyPinHash;owner.pinSetupRequired=false;owner.mustChangePin=false;owner.authFailures=0;owner.authLockedUntil=0;state.authDefaultsVersion=6;state.authBootstrapRequired=false;}state.session={userId:owner.id,shiftUserId:owner.id,shiftStart:Date.now(),locked:false};save();});
   await page.reload();
   await expect(page.locator('#authOverlay')).toBeHidden();
 }

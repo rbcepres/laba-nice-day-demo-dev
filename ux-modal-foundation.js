@@ -14,7 +14,7 @@
   })[char]);
   const box = () => document.getElementById('genericModalBox');
   function clearDecoration(modal = box()) {
-    modal?.classList.remove('uxm-dialog', 'uxm-dialog--compact', 'uxm-dialog--form', 'uxm-dialog--operational', 'uxm-dialog--preview');
+    modal?.classList.remove('uxm-dialog', 'uxm-dialog--compact', 'uxm-dialog--form', 'uxm-dialog--operational', 'uxm-dialog--preview', 'uxm-dialog--preview-split');
     if (!modal) return;
     delete modal.dataset.uxmVariant;
     modal.removeAttribute('role');
@@ -48,6 +48,13 @@
       if (!description.id) description.id = `uxm-dialog-description-${++sequence}`;
       modal.setAttribute('aria-describedby', description.id);
     }
+    if (variant === 'preview') {
+      const layout = options.previewLayout || 'auto';
+      const content = modal.querySelector('.uxm-dialog__content');
+      const markedDocument = !!content?.querySelector('[data-uxm-preview-document], .uxm-preview-document');
+      const longContent = markedDocument || (content?.textContent?.trim().length || 0) >= 320;
+      modal.classList.toggle('uxm-dialog--preview-split', layout === 'split' || (layout === 'auto' && longContent));
+    }
     const first = options.initialFocus ? modal.querySelector(options.initialFocus) : null;
     (first || modal).focus({ preventScroll: true });
   }
@@ -66,15 +73,16 @@
 
   window.openLndDialog = function ({
     variant = 'form', context = '', title = '', description = '', contentHtml = '', actionsHtml = '',
-    closeOnEscape = false, initialFocus = null, label = ''
+    closeOnEscape = false, initialFocus = null, label = '', previewLayout = 'auto'
   } = {}) {
     if (!variants.has(variant)) throw new TypeError(`Unknown LND dialog variant: ${variant}`);
+    if (!['auto', 'stacked', 'split'].includes(previewLayout)) throw new TypeError(`Unknown LND preview layout: ${previewLayout}`);
     const contextMarkup = context ? `<div class="uxm-dialog__context">${escapeText(context)}</div>` : '';
     const titleId = `uxm-dialog-title-${++sequence}`;
     const descriptionMarkup = description
       ? `<p class="uxm-dialog__description" data-uxm-description>${escapeText(description)}</p>` : '';
     const html = `<div class="uxm-dialog__header">${contextMarkup}<h2 id="${titleId}" data-uxm-title>${escapeText(title)}</h2>${descriptionMarkup}</div><div class="uxm-dialog__content">${contentHtml}</div><div class="uxm-dialog__footer">${actionsHtml}</div>`;
-    return window.openModal(html, { variant, closeOnEscape, initialFocus, label });
+    return window.openModal(html, { variant, closeOnEscape, initialFocus, label, previewLayout });
   };
 
   window.lndModalFeedback = {

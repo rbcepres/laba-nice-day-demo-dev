@@ -114,6 +114,51 @@ test('explicit Escape dismissal restores focus and nested dialogs restore the pa
   await expect(page.locator('#genericModal')).not.toHaveClass(/show/);
 });
 
+test('parent close and done actions execute after repeated nested restoration without duplicate handlers', async ({ page }) => {
+  await page.goto('/');
+  await ownerSession(page);
+  await page.evaluate(() => { window.__parentActionCalls = []; window.openLndDialog({
+    variant: 'form', title: 'Parent workflow',
+    contentHtml: '<label for="nested-parent-value">Note</label><input id="nested-parent-value" value="Keep this value"><button id="nested-parent-open">Open child</button>',
+    actionsHtml: '<div class="actions"><button class="secondary" id="nested-parent-close">Close</button><button class="primary" id="nested-parent-done">Done</button></div>'
+  });
+  document.getElementById('nested-parent-close').addEventListener('click', () => { window.__parentActionCalls.push('close'); window.closeModal('close'); });
+  document.getElementById('nested-parent-done').addEventListener('click', () => { window.__parentActionCalls.push('done'); window.closeModal('done'); });
+    document.getElementById('nested-parent-open').addEventListener('click', () => {
+      window.openLndDialog({
+        variant: 'compact', title: 'Child workflow', contentHtml: '<p>Child contents</p>',
+        actionsHtml: '<div class="actions"><button id="nested-child-back">Back</button></div>'
+      });
+      document.getElementById('nested-child-back').addEventListener('click', () => window.closeModal('back'));
+    }); });
+
+  for (const action of ['close', 'done']) {
+    await page.locator('#nested-parent-value').fill(`Value before ${action}`);
+    await page.locator('#nested-parent-open').click();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'form');
+    await expect(page.locator('#nested-parent-value')).toHaveValue(`Value before ${action}`);
+    await expect(page.locator('#nested-parent-open')).toBeFocused();
+    await page.getByRole('button', { name: action === 'close' ? 'Close' : 'Done' }).click();
+    await expect(page.locator('#genericModal')).not.toHaveClass(/show/);
+    expect(await page.evaluate(() => window.__parentActionCalls)).toEqual([action]);
+    if (action === 'close') await page.evaluate(() => { window.__parentActionCalls = []; window.openLndDialog({
+        variant: 'form', title: 'Parent workflow',
+        contentHtml: '<label for="nested-parent-value">Note</label><input id="nested-parent-value" value="Keep this value"><button id="nested-parent-open">Open child</button>',
+        actionsHtml: '<div class="actions"><button class="secondary" id="nested-parent-close">Close</button><button class="primary" id="nested-parent-done">Done</button></div>'
+      });
+      document.getElementById('nested-parent-close').addEventListener('click', () => { window.__parentActionCalls.push('close'); window.closeModal('close'); });
+      document.getElementById('nested-parent-done').addEventListener('click', () => { window.__parentActionCalls.push('done'); window.closeModal('done'); });
+      document.getElementById('nested-parent-open').addEventListener('click', () => {
+        window.openLndDialog({
+          variant: 'compact', title: 'Child workflow', contentHtml: '<p>Child contents</p>',
+          actionsHtml: '<div class="actions"><button id="nested-child-back">Back</button></div>'
+        });
+        document.getElementById('nested-child-back').addEventListener('click', () => window.closeModal('back'));
+      }); });
+  }
+});
+
 test('legacy dialogs retain their original layout and do not retain variant metadata', async ({ page }) => {
   await page.goto('/');
   await ownerSession(page);
@@ -174,6 +219,7 @@ test('foundation content and actions remain reachable across landscape, portrait
 test('unlinked G01 physical review page exposes working variants, input focus, scroll and Back behavior', async ({ page }) => {
   await page.goto('/ux-modal-g01-review.html');
   await expect(page.getByRole('heading', { name: 'UX-MODAL-01 · G01 physical review' })).toBeVisible();
+  await expect(page.locator('#review-version')).toHaveText('v16.5.13-dev.2.2.26');
   await page.getByRole('button', { name: 'Open Compact example' }).click();
   await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'compact');
   await expect(page.locator('#review-done')).toHaveText('Done');
@@ -182,6 +228,14 @@ test('unlinked G01 physical review page exposes working variants, input focus, s
 
   await page.getByRole('button', { name: 'Open Form and keyboard example' }).click();
   await expect(page.locator('#review-note')).toBeFocused();
+  const inputBox = await page.locator('#review-note').evaluate(input => {
+    const field = input.getBoundingClientRect();
+    const content = input.closest('.uxm-dialog__content').getBoundingClientRect();
+    return { leftGap: field.left - content.left, rightGap: content.right - field.right, scrollWidth: input.closest('.uxm-dialog__content').scrollWidth, clientWidth: input.closest('.uxm-dialog__content').clientWidth };
+  });
+  expect(inputBox.leftGap).toBeGreaterThanOrEqual(5);
+  expect(inputBox.rightGap).toBeGreaterThanOrEqual(5);
+  expect(inputBox.scrollWidth).toBeLessThanOrEqual(inputBox.clientWidth);
   await page.locator('#review-note').fill('Synthetic note');
   expect(await page.locator('#review-note').inputValue()).toBe('Synthetic note');
   await page.getByRole('button', { name: 'Close' }).click();
@@ -196,11 +250,101 @@ test('unlinked G01 physical review page exposes working variants, input focus, s
   expect(scroll.footerVisible).toBe(true);
   await page.locator('#review-done').click();
 
+  await page.getByRole('button', { name: 'Open Preview example' }).click();
+  const preview = await page.locator('#genericModalBox').evaluate(box => {
+    const content = box.querySelector('.uxm-dialog__content');
+    const footer = box.querySelector('.uxm-dialog__footer');
+    const contentRect = content.getBoundingClientRect();
+    const footerRect = footer.getBoundingClientRect();
+    content.scrollTop = content.scrollHeight;
+      const actions = box.querySelector('.uxm-dialog__footer').getBoundingClientRect();
+      return {
+        split: box.classList.contains('uxm-dialog--preview-split'),
+        contentLeftOfActions: contentRect.left < actions.left,
+        hasContentScroll: content.scrollHeight > content.clientHeight,
+        actionsVisibleAfterContentScroll: actions.top >= 0 && actions.bottom <= innerHeight
+      };
+  });
+  if (await page.evaluate(() => innerWidth > 700)) {
+    expect(preview).toEqual({ split: true, contentLeftOfActions: true, hasContentScroll: true, actionsVisibleAfterContentScroll: true });
+  }
+  await page.getByRole('button', { name: 'Done' }).click();
+
   await page.getByRole('button', { name: 'Open nested-dialog example' }).click();
+  const parentField = page.locator('#nested-note');
+  await expect(parentField).toHaveValue('Keep this parent entry');
+  await parentField.fill('Edited parent value');
   await page.locator('#open-child').click();
   await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'preview');
   await page.getByRole('button', { name: 'Back to parent' }).click();
   await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'compact');
-  await page.goBack();
+  await expect(parentField).toHaveValue('Edited parent value');
+  await expect(page.locator('#open-child')).toBeFocused();
+  await page.locator('#open-child').click();
+  await page.getByRole('button', { name: 'Back to parent' }).click();
+  await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'compact');
+  const beforeDone = await page.evaluate(() => window.__uxmReviewActionCount || 0);
+  await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.locator('#genericModal')).not.toHaveClass(/show/);
+  await expect.poll(() => page.evaluate(() => window.__uxmReviewActionCount || 0)).toBe(beforeDone + 1);
+
+  for (let cycle = 0; cycle < 3; cycle += 1) {
+    await page.getByRole('button', { name: 'Open nested-dialog example' }).click();
+    await page.locator('#open-child').click();
+    await page.getByRole('button', { name: 'Back to parent' }).click();
+    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(page.locator('#genericModal')).not.toHaveClass(/show/);
+  }
+});
+
+test('shared variants keep secondary then primary actions grouped at the right without narrow overflow', async ({ page }) => {
+  await page.goto('/');
+  await ownerSession(page);
+  for (const width of [1280, 800, 390, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const variant of ['compact', 'form', 'operational', 'preview']) {
+      await page.evaluate(kind => {
+        window.openLndDialog({ variant: kind, title: 'Action layout check', contentHtml: '<p>Review the synthetic details.</p>', actionsHtml: '<div class="actions"><button id="secondary-action" class="secondary">Cancel</button><button id="primary-action" class="primary">Save</button></div>', previewLayout: 'stacked' });
+      }, variant);
+      const layout = await page.locator('#genericModalBox').evaluate(box => {
+        const [secondary, primary] = [...box.querySelectorAll('.uxm-dialog__footer .actions > button')].map(button => button.getBoundingClientRect());
+        const actions = box.querySelector('.uxm-dialog__footer .actions').getBoundingClientRect();
+        return { order: secondary.left < primary.left || secondary.top < primary.top, groupAtRight: Math.abs(actions.right - box.querySelector('.uxm-dialog__footer').getBoundingClientRect().right) < 8, noOverflow: box.scrollWidth <= box.clientWidth && document.documentElement.scrollWidth <= innerWidth };
+      });
+      expect(layout, `${variant} at ${width}px`).toEqual({ order: true, groupAtRight: true, noOverflow: true });
+      await page.evaluate(() => window.closeModal(null));
+    }
+  }
+});
+
+test('focused form input and visible focus ring stay inside the dialog across responsive and reduced-height viewports', async ({ page }) => {
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 800, height: 1180 },
+    { width: 390, height: 844 },
+    { width: 390, height: 430 }
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await ownerSession(page);
+    await page.evaluate(() => { window.openLndDialog({ variant: 'form', title: 'Synthetic input check', contentHtml: '<div class="field"><label for="review-note">Optional note</label><input id="review-note" placeholder="Type a note"></div>', actionsHtml: '<div class="actions"><button class="secondary" id="review-close">Close</button></div>', initialFocus: '#review-note' }); });
+    const geometry = await page.locator('#review-note').evaluate(input => {
+      const rect = input.getBoundingClientRect();
+      const content = input.closest('.uxm-dialog__content');
+      const contentRect = content.getBoundingClientRect();
+      const outlineWidth = parseFloat(getComputedStyle(input).outlineWidth) || 0;
+      const outlineOffset = parseFloat(getComputedStyle(input).outlineOffset) || 0;
+      const ring = Math.max(0, outlineWidth + outlineOffset);
+      return {
+        ringInsideContent: rect.left - ring >= contentRect.left && rect.right + ring <= contentRect.right,
+        noHorizontalOverflow: content.scrollWidth <= content.clientWidth && document.documentElement.scrollWidth <= innerWidth,
+        focused: document.activeElement === input,
+        value: input.value
+      };
+    });
+    expect(geometry, `${viewport.width}x${viewport.height}`).toEqual({ ringInsideContent: true, noHorizontalOverflow: true, focused: true, value: '' });
+    await page.keyboard.type('still visible');
+    await expect(page.locator('#review-note')).toHaveValue('still visible');
+    await page.getByRole('button', { name: 'Close' }).click();
+  }
 });

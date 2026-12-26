@@ -26,6 +26,9 @@
 .uxm-dialog__content {
   flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
+  /* Leave room for the full keyboard focus ring on fields near either edge. */
+  padding: 8px;
   overflow: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -41,20 +44,63 @@
 }
 .uxm-dialog__footer .actions { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 0; }
 .uxm-dialog__footer .actions > * { flex: 0 1 auto; width: auto; min-width: 0; margin-top: 0; }
-.uxm-dialog__footer .actions > :first-child { margin-right: auto; }
+.uxm-dialog__footer .actions > :first-child { margin-right: 0; }
 #genericModalBox.uxm-dialog--compact { width: min(420px, 100%); gap: 12px; }
 #genericModalBox.uxm-dialog--form { width: min(520px, 100%); }
 #genericModalBox.uxm-dialog--operational { width: min(760px, 100%); }
-#genericModalBox.uxm-dialog--preview { width: min(860px, 100%); }
+#genericModalBox.uxm-dialog--preview { width: min(900px, 100%); }
+#genericModalBox.uxm-dialog--preview.uxm-dialog--preview-split {
+  display: grid !important;
+  height: min(760px, calc(var(--lnd-visual-height, 100dvh) - 18px));
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 28vw);
+  grid-template-areas: "header header" "document controls";
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 18px;
+  row-gap: 14px;
+  align-items: stretch;
+}
+#genericModalBox.uxm-dialog--preview-split .uxm-dialog__header { grid-area: header; }
+#genericModalBox.uxm-dialog--preview-split .uxm-dialog__content { grid-area: document; }
+#genericModalBox.uxm-dialog--preview-split .uxm-dialog__footer {
+  grid-area: controls;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 10px 0 0 14px;
+  border-top: 0;
+  border-left: 1px solid var(--line, #e0e8ed);
+}
 #genericModalBox.uxm-dialog button,
 #genericModalBox.uxm-dialog input,
 #genericModalBox.uxm-dialog select,
 #genericModalBox.uxm-dialog textarea { min-height: 44px; }
+#genericModalBox.uxm-dialog input,
+#genericModalBox.uxm-dialog select,
+#genericModalBox.uxm-dialog textarea { box-sizing: border-box; min-width: 0; max-width: 100%; }
 #genericModalBox.uxm-dialog :focus-visible { outline: 3px solid #247baa; outline-offset: 2px; }
 .uxm-field-error { margin-top: 4px; color: #a72626; font-size: 13px; font-weight: 700; line-height: 1.35; }
 #genericModalBox.uxm-dialog [aria-invalid="true"] { border-color: #b42318; }
 @media (max-width: 560px), (max-height: 560px) {
   #genericModalBox.uxm-dialog { width: 100%; gap: 10px; padding: 14px; border-radius: 16px; }
+}
+@media (max-width: 700px) {
+  #genericModalBox.uxm-dialog--preview.uxm-dialog--preview-split {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    width: min(900px, 100%);
+  }
+  #genericModalBox.uxm-dialog--preview-split .uxm-dialog__footer {
+    position: sticky;
+    top: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 10px 2px max(2px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line, #e0e8ed);
+    border-left: 0;
+  }
 }
 @media (max-width: 360px) {
   .uxm-dialog__footer .actions { flex-wrap: wrap; }

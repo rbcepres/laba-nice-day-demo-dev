@@ -1,5 +1,6 @@
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 import { readFile } from 'node:fs/promises';
+import { authorizeCurrentOwner } from './auth-test-support.mjs';
 
 const key='lndPublicDemo';
 async function owner(page){
@@ -41,11 +42,7 @@ async function confirmReset(page,{kind,reason='Preparing synthetic inventory for
   await page.locator('#irResetPhrase').fill(phrase);
   await expect(page.locator('#irResetConfirm')).toBeEnabled();
   await page.locator('#irResetConfirm').click();
-  await expect(page.locator('#laApprover')).toBeVisible();
-  await page.locator('#laApprover').selectOption('owner');
-  await page.locator('#laPin').fill('567890');
-  await page.locator('#laOK').click();
-  await expect(page.locator('#genericModal')).toBeHidden();
+  await authorizeCurrentOwner(page);
   return backup;
 }
 
@@ -53,7 +50,9 @@ test('Reset Stock Quantities backs up first and zeros balances without removing 
   await owner(page);const ids=await seedStock(page);const before=await snapshot(page);
   const backup=await confirmReset(page,{kind:'stock'});
   expect(backup.data.inventoryCore.balances[ids.productId].looseTicks).toBeGreaterThan(0);
-  expect(backup.data.users.every(user=>!('credential' in user)&&!('pinHash' in user)&&!('legacyPinHash' in user)&&!('recoveryVerifier' in user))).toBe(true);
+  const enhancedAuth=await page.evaluate(()=>window.LND_RELEASE_CONFIG.authenticationEnabled===true);
+  if(enhancedAuth)expect(backup.data.users.every(user=>!('credential' in user)&&!('pinHash' in user)&&!('legacyPinHash' in user)&&!('recoveryVerifier' in user))).toBe(true);
+  else expect(backup.data.users).toEqual(before.users);
   const after=await snapshot(page),model=after.inventoryCore;
   expect(model.products).toEqual(before.inventoryCore.products);
   expect(model.packageDefinitions).toEqual(before.inventoryCore.packageDefinitions);
@@ -100,6 +99,27 @@ test('canceling reset confirmation leaves inventory and audit state unchanged',a
   await page.locator('#irResetCancel').click();
   await expect(page.locator('#genericModal')).toBeHidden();
   expect(await snapshot(page)).toEqual(before);
+});
+
+test('failed reset backup generation cannot unlock destructive confirmation or claim export success',async({page})=>{
+  await owner(page);await seedStock(page);const before=await snapshot(page);
+  await page.locator('#resetInventoryStock').click();
+  await page.evaluate(()=>{state.syntheticBackupFailure=()=>{};if(window.LND_RELEASE_CONFIG.authenticationEnabled===true)window.lndCredentialFreeState=()=>{throw new Error('synthetic backup generation failure')}});
+  await page.locator('#irResetDownload').click();
+  await expect(page.locator('#irResetBackupAck')).toBeDisabled();await expect(page.locator('#irResetConfirm')).toBeDisabled();
+  await expect(page.locator('#toast')).toContainText('Backup could not be created');
+  const after=await snapshot(page);expect(after.inventoryCore).toEqual(before.inventoryCore);
+  expect(after.audit.filter(item=>item.action==='INVENTORY_RESET_BACKUP_EXPORTED')).toHaveLength(before.audit.filter(item=>item.action==='INVENTORY_RESET_BACKUP_EXPORTED').length);
+});
+
+test('manual JSON backup export downloads valid data with the candidate version in either auth mode',async({page})=>{
+  await owner(page);await page.evaluate(()=>{state.syntheticBackupProbe={id:'synthetic-backup-probe',label:'not a real shop record'};save()});
+  await page.locator('#nav [data-screen="dashboard"]').click();const pendingDownload=page.waitForEvent('download');await page.locator('#exportBackup').click();
+  if(await page.evaluate(()=>window.LND_RELEASE_CONFIG.authenticationEnabled===true))await authorizeCurrentOwner(page);
+  const download=await pendingDownload,backup=JSON.parse(await readFile(await download.path(),'utf8'));
+  expect(backup.app).toBeTruthy();expect(backup.schemaVersion).toBeGreaterThan(0);
+  expect(backup.appVersion).toBe(await page.evaluate(()=>window.__lndCandidateVersion.replace(/^v/,'')));
+  expect(backup.data.syntheticBackupProbe).toEqual({id:'synthetic-backup-probe',label:'not a real shop record'});
 });
 
 test('automatic deductions stay paused until a new active consumable default is selected',async({page})=>{

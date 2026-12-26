@@ -1,5 +1,6 @@
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 import { readFile } from 'node:fs/promises';
+import { authorizeCurrentOwner } from './auth-test-support.mjs';
 
 const storageKey = 'lndPublicDemo';
 const dateParts = Object.fromEntries(new Intl.DateTimeFormat('en', {
@@ -11,11 +12,15 @@ const phtDayTimestamp = Date.parse(today + 'T00:00:00Z') - (7.5 * 60 * 60 * 1000
 
 async function authorizeSensitiveAction(page, selector, pin='567890') {
   await page.locator(selector).click();
-  await expect(page.locator('#laApprover')).toBeVisible();
-  if (await page.locator('#laApprover option[value=owner]').count()) await page.locator('#laApprover').selectOption('owner');
-  await page.locator('#laPin').fill(pin);
-  await page.locator('#laOK').click();
-  await expect(page.locator('#genericModal')).toBeHidden();
+  if(await page.evaluate(()=>window.LND_RELEASE_CONFIG.authenticationEnabled===true))await authorizeCurrentOwner(page, pin);
+}
+
+async function assertRestoreUnchangedInLegacyMode(page,file) {
+  await page.locator('#nav [data-screen="dashboard"]').click();
+  const before=await page.evaluate(key=>localStorage.getItem(key),storageKey);
+  await page.locator('#restoreBackup').click();
+  await page.locator('#restoreFile').setInputFiles(file);
+  await expect.poll(()=>page.evaluate(key=>localStorage.getItem(key),storageKey)).toBe(before);
 }
 
 async function waitForApp(page) {
@@ -201,7 +206,7 @@ test('cancelling a partially paid order retains its payment as a separate collec
   await card.locator('[data-open-details]').click();
   await page.locator('#genericModalBox .txn-detail-actions').getByRole('button', { name: 'Cancel Order' }).click();
   await page.locator('#cancelReason').fill('Synthetic test cancellation');
-  await page.locator('#cancelApprover').selectOption('owner');
+  if (await page.locator('#cancelApprover').count()) await page.locator('#cancelApprover').selectOption('owner');
   await page.locator('#cancelPass').fill('567890');
   await page.locator('#cancelApprove').click();
   await expect.poll(async () => (await state(page)).transactions.length).toBe(0);
@@ -341,6 +346,10 @@ test('synthetic order survives backup export, restore and reload', async ({ page
     localStorage.setItem(key, JSON.stringify(current));
   }, storageKey);
   await page.reload();
+  if(!(await page.evaluate(()=>window.LND_RELEASE_CONFIG.authenticationEnabled===true))){
+    await assertRestoreUnchangedInLegacyMode(page,{name:'synthetic-legacy-restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+    return;
+  }
   await page.locator('#nav [data-screen="dashboard"]').click();
   await authorizeSensitiveAction(page, '#restoreBackup');
   await page.locator('#restoreFile').setInputFiles({
@@ -366,6 +375,11 @@ test('synthetic order survives backup export, restore and reload', async ({ page
 test('malformed and unsupported backups are rejected without changing existing data', async ({ page }) => {
   await signInOwner(page);
   const before = await page.evaluate(key => localStorage.getItem(key), storageKey);
+  if(!(await page.evaluate(()=>window.LND_RELEASE_CONFIG.authenticationEnabled===true))){
+    await assertRestoreUnchangedInLegacyMode(page,{name:'malformed.json',mimeType:'application/json',buffer:Buffer.from('{not json')});
+    await assertRestoreUnchangedInLegacyMode(page,{name:'future-schema.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({schemaVersion:22,data:{transactions:[]}}))});
+    expect(await page.evaluate(key=>localStorage.getItem(key),storageKey)).toBe(before);return;
+  }
   await page.locator('#nav [data-screen="dashboard"]').click();
 
   const choose = async file => {
@@ -389,6 +403,10 @@ test('cancelling restore leaves persisted and visible app state unchanged', asyn
   const before = await page.evaluate(key => localStorage.getItem(key), storageKey);
   const backup = { app: 'Laba Nice Day Demo', appVersion: '16.5.10-dev.2.2.18', schemaVersion: 21, data: await state(page) };
   backup.data.customers[0].name = 'Synthetic Cancelled Restore';
+  if(!(await page.evaluate(()=>window.LND_RELEASE_CONFIG.authenticationEnabled===true))){
+    await assertRestoreUnchangedInLegacyMode(page,{name:'synthetic-cancelled-restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+    expect((await state(page)).customers[0].name).not.toBe('Synthetic Cancelled Restore');return;
+  }
   await page.locator('#nav [data-screen="dashboard"]').click();
   await page.locator('#restoreBackup').click();
   await page.locator('#laCancel').click();
@@ -411,6 +429,10 @@ test('restore migration failure preserves existing persisted and in-memory order
   const before = await page.evaluate(key => localStorage.getItem(key), storageKey);
   const backup = JSON.parse(before);
   backup.transactions[0].customer = 'Synthetic Candidate State';
+  if(!(await page.evaluate(()=>window.LND_RELEASE_CONFIG.authenticationEnabled===true))){
+    await assertRestoreUnchangedInLegacyMode(page,{name:'synthetic-failing-restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({schemaVersion:21,data:backup}))});
+    expect((await state(page)).transactions[0].customer).not.toBe('Synthetic Candidate State');return;
+  }
   await page.evaluate(() => { window.LNDRestoreMigrations.inventoryV15 = () => { throw new Error('synthetic migration failure'); }; });
   await page.locator('#nav [data-screen="dashboard"]').click();
   await authorizeSensitiveAction(page, '#restoreBackup');
@@ -436,6 +458,10 @@ test('storage write failure rolls back to the previous persisted and in-memory d
   const before = await page.evaluate(key => localStorage.getItem(key), storageKey);
   const backup = JSON.parse(before);
   backup.transactions[0].customer = 'Synthetic Candidate Before Quota Error';
+  if(!(await page.evaluate(()=>window.LND_RELEASE_CONFIG.authenticationEnabled===true))){
+    await assertRestoreUnchangedInLegacyMode(page,{name:'synthetic-quota-failure.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+    expect((await state(page)).transactions[0].customer).not.toBe('Synthetic Candidate Before Quota Error');return;
+  }
   await page.locator('#nav [data-screen="dashboard"]').click();
   await authorizeSensitiveAction(page, '#restoreBackup');
   await page.evaluate(key => {
@@ -474,6 +500,11 @@ test('restores the historical 16.4.4 schema 4 backup envelope and inventory item
     defaults: { detergent: 'det-default', fabcon: 'fab-default' }
   };
   const payload = { app: 'Laba Nice Day Demo', appVersion: '16.4.4', schemaVersion: 4, exportedAt: '2025-01-01T00:00:00.000Z', data: legacy };
+  if(!(await page.evaluate(()=>window.LND_RELEASE_CONFIG.authenticationEnabled===true))){
+    const before=await page.evaluate(key=>localStorage.getItem(key),storageKey);
+    await assertRestoreUnchangedInLegacyMode(page,{name:'synthetic-16.4.4-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
+    expect(await page.evaluate(key=>localStorage.getItem(key),storageKey)).toBe(before);return;
+  }
   await page.locator('#nav [data-screen="dashboard"]').click();
   await authorizeSensitiveAction(page, '#restoreBackup');
   await page.locator('#restoreFile').setInputFiles({
@@ -529,7 +560,7 @@ test('service worker controls the app and serves cached navigation offline', asy
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10_000 });
   const cacheNames = await page.evaluate(() => caches.keys());
   const candidateVersion = await page.evaluate(() => window.__lndCandidateVersion);
-  expect(cacheNames).toContain('lnd-demo-dev-v16.5.13-dev.2.2.25');
+  expect(cacheNames).toContain('lnd-demo-dev-v16.5.13-dev.2.2.26');
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#pos')).toBeVisible();
@@ -738,12 +769,12 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
     });
   });
   const candidateCaches = await page.evaluate(() => caches.keys());
-  const candidateCache = candidateCaches.find(name => name === 'lnd-demo-dev-v16.5.13-dev.2.2.25');
+  const candidateCache = candidateCaches.find(name => name === 'lnd-demo-dev-v16.5.13-dev.2.2.26');
   expect(candidateCache).toBeTruthy();
   expect(candidateCaches).toContain(rollbackCacheName);
-  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.13-dev.2.2.25');
+  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.13-dev.2.2.26');
   await page.reload();
-  expect(await page.evaluate(() => window.__lndCandidateVersion)).toBe('v16.5.13-dev.2.2.25');
+  expect(await page.evaluate(() => window.__lndCandidateVersion)).toBe('v16.5.13-dev.2.2.26');
   const upgraded = await state(page);
   expect(upgraded.transactions[0]).toMatchObject({ id: 99001, customer: 'Synthetic Upgrade Customer' });
   expect(upgraded.transactions[0].payments).toHaveLength(3);

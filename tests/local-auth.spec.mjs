@@ -1,5 +1,9 @@
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 test.use({ authSeed: false });
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  test.skip(!(await page.evaluate(() => window.LND_RELEASE_CONFIG?.authenticationEnabled === true)), 'Enhanced authentication feature tests apply only to authentication-enabled releases.');
+});
 
 async function establishSyntheticOwner(page) {
   await page.goto('/');

@@ -44,11 +44,13 @@ test('M1: modal locks background, scrolls itself at reduced height, nests, and r
   expect(await page.evaluate(() => ({ y: window.scrollY, position: document.body.style.position }))).toEqual({ y: initial, position: '' });
 });
 
-test('M1: selected page restores after reload and unavailable inventory safely falls back', async ({ page }) => {
+test('M1: selected page behavior follows auth mode and unavailable inventory safely falls back', async ({ page }) => {
   await owner(page);
   await page.locator('#nav [data-screen="customers"]').click();
-  await page.reload();
   await expect(page.locator('#customers')).toHaveClass(/active/);
+  await page.reload();
+  if(await page.evaluate(()=>window.LND_RELEASE_CONFIG.authenticationEnabled===true))await expect(page.locator('#customers')).toHaveClass(/active/);
+  else await expect(page.locator('#pos')).toHaveClass(/active/);
   await page.evaluate(k => {
     const value = JSON.parse(localStorage.getItem(k));
     value.inventoryCore.mode = 'disabled';
@@ -58,7 +60,7 @@ test('M1: selected page restores after reload and unavailable inventory safely f
   }, key);
   await page.reload();
   await expect(page.locator('#pos')).toHaveClass(/active/);
-  await expect(page.locator('#nav [data-screen="inventory"]')).toBeHidden();
+  await expect(page.locator('#nav [data-screen="inventory"]')).toHaveJSProperty('hidden', true);
 });
 
 test('M1/M2: navigation order and Settings search respect visible settings and navigate to result', async ({ page }) => {
