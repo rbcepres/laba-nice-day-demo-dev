@@ -165,6 +165,30 @@ test('manager can administer attendant credentials but cannot reset owner creden
   expect(result).toMatchObject({u:{mustChangePin:true,credential:{iterations:expect.any(Number)}},a:{actorId:'manager-1',approverId:'manager-1',reason:'Synthetic reset test'},hasManagerAccess:true});expect(result.u.credential.iterations).toBeGreaterThanOrEqual(600000);
 });
 
+test('PIN reset keeps the parent form through approver cancellation and binds approval to target consequences', async ({ page }) => {
+  await establishSyntheticOwner(page);
+  await page.evaluate(async()=>{const data=JSON.parse(localStorage.getItem('lndPublicDemo'));data.users.push({id:'pin-reset-target',name:'Synthetic Attendant',role:'attendant',active:true,credential:await window.lndLocalAuthCrypto.makeVerifier('135790'),pinSetupRequired:false,mustChangePin:false,authFailures:0,authLockLevel:0,authLockedUntil:0});localStorage.setItem('lndPublicDemo',JSON.stringify(data));});
+  await page.reload();
+  await page.locator('#nav [data-screen="servicesAdmin"]').click();
+  await page.locator('[data-settings-tab="access"]').click();
+  await page.locator('[data-user-row="pin-reset-target"] [data-user-reset]').click();
+  await page.waitForFunction(()=>typeof document.querySelector('#laResetSave')?.onclick==='function');
+  await page.locator('#laResetPin').fill('246810');await page.locator('#laResetReason').fill('Synthetic scoped reset');await page.locator('#laResetSave').click();
+  await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant','form');
+  await expect(page.locator('#laApprover')).toBeVisible();
+  await expect(page.locator('#genericModal')).toContainText('Target: Synthetic Attendant');
+  await expect(page.locator('#genericModal')).toContainText('old PIN stops working after this reset');await expect(page.locator('#genericModal')).toContainText('must change the new PIN at next sign-in');
+  await page.locator('#laCancel').click();
+  await expect(page.locator('#laResetPin')).toHaveValue('246810');
+  await expect(page.locator('#laResetReason')).toHaveValue('Synthetic scoped reset');
+  await expect(page.locator('#laResetSave')).toBeEnabled();
+  await page.locator('#laResetSave').click();await expect(page.locator('#laApprover')).toBeVisible();
+  await page.locator('#laApprover').selectOption('owner');await page.locator('#laPin').fill('7654321');await page.locator('#laOK').click();
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('lndPublicDemo')).users.find(u=>u.id==='pin-reset-target').mustChangePin)).toBe(true);
+  const result=await page.evaluate(()=>{const data=JSON.parse(localStorage.getItem('lndPublicDemo')),target=data.users.find(u=>u.id==='pin-reset-target'),audit=data.audit.filter(e=>e.action==='USER_PIN_RESET').at(-1);return{target,audit}});
+  expect(result.target.credential).toBeTruthy();expect(result.audit).toMatchObject({actorId:'owner',approverId:'owner',reason:'Synthetic scoped reset'});
+});
+
 test('restricted approval is scoped to one audit event and records actor and approver IDs', async ({ page }) => {
   await establishSyntheticOwner(page);
   await page.evaluate(async()=>{
