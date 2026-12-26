@@ -11,7 +11,7 @@ DEPENDENCY_SOURCE="${LND_PLAYWRIGHT_DEPENDENCIES:-$HOME/LND/laba-nice-day-demo-d
 
 cd "$ROOT"
 if [[ "$PWD" != "$ROOT" ]]; then echo "Unexpected worktree: $PWD" >&2; exit 2; fi
-if [[ "$MODE" != "focused" && "$MODE" != "full" && "$MODE" != "gated" && "$MODE" != "auth-disabled" && "$MODE" != "auth-enabled" && "$MODE" != "auth-smoke" ]]; then echo "Usage: bash scripts/run-host-playwright.sh [focused|full|gated|auth-smoke|auth-disabled|auth-enabled] [external|managed]" >&2; exit 2; fi
+if [[ "$MODE" != "focused" && "$MODE" != "full" && "$MODE" != "gated" && "$MODE" != "auth-disabled" && "$MODE" != "auth-enabled" && "$MODE" != "auth-smoke" && "$MODE" != "rollback-compat" ]]; then echo "Usage: bash scripts/run-host-playwright.sh [focused|full|gated|auth-smoke|auth-disabled|auth-enabled|rollback-compat] [external|managed]" >&2; exit 2; fi
 if [[ "$BROWSER_MODE" != "external" && "$BROWSER_MODE" != "managed" ]]; then echo "Browser mode must be external or managed" >&2; exit 2; fi
 if [[ ! -d "$STABLE_FIXTURE" ]] || ! rg -q 'v16\.5\.12' "$STABLE_FIXTURE/sw.js"; then
   echo "Expected synthetic Stable v16.5.12 fixture missing or mismatched: $STABLE_FIXTURE" >&2; exit 2
@@ -106,6 +106,15 @@ set +e
       LND_TEST_ARTIFACTS="$RUN_DIR/auth-enabled" ./node_modules/.bin/playwright test --config=playwright.config.mjs
       run_status=$?
     fi
+  elif [[ "$MODE" == "rollback-compat" ]]; then
+    export LND_AUTH_TEST_ENABLED=0
+    export LND_STABLE_CACHE_NAME="${LND_STABLE_CACHE_NAME:-lnd-demo-v16.5.12-authcompat-1}"
+    if [[ ! -f "$LND_STABLE_ROOT/local-auth.js" ]] || ! rg -q 'lnd-demo-v16\.5\.12-authcompat-1' "$LND_STABLE_ROOT/sw.js"; then
+      echo "rollback-compat mode requires LND_STABLE_ROOT to be the v16.5.12-authcompat.1 recovery worktree." >&2
+      exit 2
+    fi
+    LND_TEST_ARTIFACTS="$RUN_DIR/rollback-compat" ./node_modules/.bin/playwright test --config=playwright.config.mjs tests/acceptance.spec.mjs --grep 'data survives candidate upgrade'
+    run_status=$?
   elif [[ "$MODE" == "full" ]]; then
     node --test tests/consumable-pricing-core.test.mjs tests/inventory-engine.test.mjs
     node_status=$?

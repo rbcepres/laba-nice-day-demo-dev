@@ -601,3 +601,12 @@ G01 candidate `v16.5.13-dev.2.2.24` is based on `.23` and includes the shared mo
 
 Production remains NO-GO. No Stable deployment is authorized. The physical rollback/forward-recovery rehearsal is **NOT TESTED — owner-approved exception**, not a passed test.
 
+
+
+## DEV .25 G01 reconciliation — 2026-12-26
+
+G01 uses the owner-accepted `.23` source commit `9edaa4e01af4f75f4c311d742e6ad0592a2b681e` and retains its authentication deferral/credential compatibility, Edit User/PIN reset, and consumable selection/pricing corrections. The verified release cache-isolation correction is included: version-qualified app URLs are precached by the `.25` service worker, including the G01 foundation. `.24` remains the previous published checkpoint; no `.24` physical acceptance was claimed.
+
+Fresh managed Chrome, one worker, synthetic records: authentication-disabled cumulative **61/61 PASS**, evidence `artifacts/tablet-ux/host-side-runs/20261226T021412Z-48096-auth-disabled`; authentication-enabled engine **47/47 PASS** and browser **227 PASS, 1 expected skip**, evidence `artifacts/tablet-ux/host-side-runs/20261226T022318Z-50632-auth-enabled`; focused same-origin `.12-authcompat.1` upgrade/rollback **1/1 PASS**, evidence `artifacts/tablet-ux/host-side-runs/20261226T022211Z-50478-rollback-compat`. The cumulative enabled run covered the same-origin fixture after its selected-cache assertion was made fixture-aware.
+
+Candidate `.25` physical acceptance is pending. Checklist: `UXM_G01_DEV25_PHYSICAL_ACCEPTANCE.md`. G02 remains gated on owner acceptance. No modal UI is in the Production candidate. Production remains NO-GO; Stable unchanged; physical rollback rehearsal remains NOT TESTED — owner-approved exception; INT-02 remains paused.

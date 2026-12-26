@@ -529,7 +529,7 @@ test('service worker controls the app and serves cached navigation offline', asy
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10_000 });
   const cacheNames = await page.evaluate(() => caches.keys());
   const candidateVersion = await page.evaluate(() => window.__lndCandidateVersion);
-  expect(cacheNames).toContain('lnd-demo-dev-v16.5.13-dev.2.2.24');
+  expect(cacheNames).toContain('lnd-demo-dev-v16.5.13-dev.2.2.25');
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#pos')).toBeVisible();
@@ -717,7 +717,8 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
   expect(merchantBefore).toMatchObject({ id: 'merchant-gcash-qr', type: 'image/png' });
   expect(merchantBefore.size).toBeGreaterThan(0);
   const stableCaches = await page.evaluate(() => caches.keys());
-  expect(stableCaches).toContain('lnd-demo-v16.5.12');
+  const rollbackCacheName = process.env.LND_STABLE_CACHE_NAME || 'lnd-demo-v16.5.12';
+  expect(stableCaches).toContain(rollbackCacheName);
 
   await page.request.post('/__test__/upgrade-candidate');
   await page.evaluate(async () => {
@@ -737,12 +738,12 @@ test('synthetic Stable v16.5.12 data survives candidate upgrade, reload, browser
     });
   });
   const candidateCaches = await page.evaluate(() => caches.keys());
-  const candidateCache = candidateCaches.find(name => name === 'lnd-demo-dev-v16.5.13-dev.2.2.24');
+  const candidateCache = candidateCaches.find(name => name === 'lnd-demo-dev-v16.5.13-dev.2.2.25');
   expect(candidateCache).toBeTruthy();
-  expect(candidateCaches).toContain('lnd-demo-v16.5.12');
-  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.13-dev.2.2.24');
+  expect(candidateCaches).toContain(rollbackCacheName);
+  expect(candidateCaches).toContain('lnd-demo-dev-v16.5.13-dev.2.2.25');
   await page.reload();
-  expect(await page.evaluate(() => window.__lndCandidateVersion)).toBe('v16.5.13-dev.2.2.24');
+  expect(await page.evaluate(() => window.__lndCandidateVersion)).toBe('v16.5.13-dev.2.2.25');
   const upgraded = await state(page);
   expect(upgraded.transactions[0]).toMatchObject({ id: 99001, customer: 'Synthetic Upgrade Customer' });
   expect(upgraded.transactions[0].payments).toHaveLength(3);

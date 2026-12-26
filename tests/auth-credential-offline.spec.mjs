@@ -2,7 +2,7 @@ import { test, expect } from './chrome-cdp-fixtures.mjs';
 
 test('auth-disabled PWA verifies a persisted enhanced PIN offline without changing credential or business data', async ({ page }) => {
   test.skip(await page.evaluate(() => window.LND_RELEASE_CONFIG?.authenticationEnabled === true), 'This offline compatibility case runs in the authentication-disabled release configuration.');
-  await page.route('**/release-config.js', route => route.fulfill({
+  await page.route('**/release-config.js*', route => route.fulfill({
     status: 200,
     contentType: 'text/javascript',
     body: `window.LND_RELEASE_CONFIG = Object.freeze({ candidateId: 'test-auth-disabled', authenticationEnabled: false });`
