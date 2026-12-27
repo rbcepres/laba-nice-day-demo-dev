@@ -7,7 +7,8 @@
     "test:tablet-ux": "playwright test --config=playwright.config.mjs",
     "test:inventory-engine": "node --test tests/inventory-engine.test.mjs",
     "test:consumable-pricing": "node --test tests/consumable-pricing-core.test.mjs",
-    "test:all": "npm run test:inventory-engine && npm run test:consumable-pricing && npm test"
+    "test:backup-engine": "node --test tests/backup-engine.test.mjs tests/backup-key-manager.test.mjs tests/backup-worker.test.mjs",
+    "test:all": "npm run test:inventory-engine && npm run test:consumable-pricing && npm run test:backup-engine && npm test"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"

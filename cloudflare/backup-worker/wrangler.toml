@@ -1,0 +1,14 @@
+name = "lnd-backup-auth-dev"
+main = "src/index.mjs"
+compatibility_date = "2026-12-19"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lnd-backup-auth-dev"
+database_id = "dac1039c-b4d3-4a8e-91f5-99ee2ce9574f"
+migrations_dir = "migrations"
+
+[secrets]
+required = ["ADMIN_SESSION_KEY", "CHALLENGE_SIGNING_KEY", "GOOGLE_CLIENT_SECRET", "TOKEN_WRAP_KEY"]
