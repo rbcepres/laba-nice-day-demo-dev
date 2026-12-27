@@ -2,7 +2,7 @@
 
 **Permanent integration/release control.** This register is the project-wide index for behavior that must survive parallel work, integration, DEV publication, and Stable promotion. The register is evidence-indexed; a row is not accepted merely because code or a test exists.
 
-**Current reconciliation basis (2026-12-27):** published DEV `.32`, application commit `7eaf5932af6ff7d8ec28c05a694eb68b0d2f7386`, branch `feature/ux-modal-g01-dev24`, source worktree `/Users/rcepres/LND/worktrees/lnd-ux-modal-g01-dev24`; Stable `v16.5.13-auth-deferred.3` per owner release record. Stable physical tablet verification is deferred. The isolated documentation checkpoint is based on the exact DEV `.32` commit. INT-02's latest implementation checkpoint has not been recovered; see row `LND-FP-027` and the recovery finding below.
+**Current reconciliation basis (2026-12-27):** published DEV `.32`, application commit `7eaf5932af6ff7d8ec28c05a694eb68b0d2f7386`, branch `feature/ux-modal-g01-dev24`, source worktree `/Users/rcepres/LND/worktrees/lnd-ux-modal-g01-dev24`; Stable `v16.5.13-auth-deferred.3` per owner release record. Stable physical tablet verification is deferred. The isolated documentation checkpoint is based on the exact DEV `.32` commit. INT-02 has a partial Route B replay checkpoint; it remains unaudited and is not integrated. See `LND-FP-012` and the recovery finding below.
 
 ## Status vocabulary
 
