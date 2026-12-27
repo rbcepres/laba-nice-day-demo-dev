@@ -176,6 +176,11 @@ async function digestBlob(blob, chunkBytes, crypto) {
 export async function backupContentDigest(blob, { chunkBytes = 1024 * 1024, crypto: cryptoProvider } = {}) {
   return (await digestBlob(blob, chunkBytes, cryptoApi(cryptoProvider))).digest;
 }
+export async function backupRawSha256(blob, { crypto: cryptoProvider } = {}) {
+  if (!(blob instanceof Blob)) throw new Error('Backup content must be a Blob');
+  if (blob.size > 200 * 1024 * 1024) throw new Error('Backup content exceeds the 200 MiB cloud upload limit');
+  return sha256(await blob.arrayBuffer(), cryptoApi(cryptoProvider));
+}
 function randomBytes(crypto, count) { return crypto.getRandomValues(new Uint8Array(count)); }
 function concatBytes(...arrays) {
   const size = arrays.reduce((n, a) => n + a.byteLength, 0), out = new Uint8Array(size);
@@ -431,6 +436,7 @@ export class GoogleDriveAdapter extends BackupStorageAdapter {
     if (!archiveHeader.encrypted) throw new Error('Google Drive backups must be encrypted before upload');
     const safeName = String(metadata.name || `lnd-backup-${new Date().toISOString().replace(/[:.]/g, '-')}.lndbackup`).replace(/[\\/\0]/g, '-').slice(0, 150);
     let session = this.brokered?'':metadata.resumeSession||'',uploadId=null;
+    const driveSha256=this.brokered?await backupRawSha256(file):'';
     const validateSession = value => {
       let parsed; try { parsed = new URL(value); } catch { throw new Error('Invalid resumable upload session'); }
       if (parsed.protocol !== 'https:' || !(parsed.hostname === 'googleapis.com' || parsed.hostname.endsWith('.googleapis.com'))) throw new Error('Refusing an upload session outside Google APIs');
@@ -438,7 +444,7 @@ export class GoogleDriveAdapter extends BackupStorageAdapter {
     };
     if (session) session = validateSession(session);
     let resumedResult = null, resumeOffset = 0;
-    if(this.brokered){let serverSession;if(metadata.resumeSession?.uploadId){serverSession=await this.tokenProvider.cloudOperation('resume',{uploadId:metadata.resumeSession.uploadId});if(serverSession.completed)return serverSession.backup;uploadId=serverSession.uploadId;}else{const status=await this.tokenProvider.status(),datasetId=metadata.datasetId||status.datasetId;if(!datasetId)throw new Error('This tablet has no assigned cloud dataset.');serverSession=await this.tokenProvider.cloudOperation('upload-session',{datasetId,size:file.size,sha256:String(metadata.digest||''),name:safeName,kind:metadata.kind||'full'});uploadId=serverSession.uploadId;}session=validateSession(serverSession.uploadUrl);await metadata.onSession?.({uploadId,url:session});}
+    if(this.brokered){let serverSession;if(metadata.resumeSession?.uploadId){serverSession=await this.tokenProvider.cloudOperation('resume',{uploadId:metadata.resumeSession.uploadId});if(serverSession.completed)return serverSession.backup;uploadId=serverSession.uploadId;}else{const status=await this.tokenProvider.status(),datasetId=metadata.datasetId||status.datasetId;if(!datasetId)throw new Error('This tablet has no assigned cloud dataset.');serverSession=await this.tokenProvider.cloudOperation('upload-session',{datasetId,size:file.size,sha256:driveSha256,clientDigest:String(metadata.digest||''),name:safeName,kind:metadata.kind||'full'});uploadId=serverSession.uploadId;}session=validateSession(serverSession.uploadUrl);await metadata.onSession?.({uploadId,url:session});}
     if (!this.brokered&&session) {
       const probe = await this.fetch(session, { method: 'PUT', headers: { 'Content-Range': `bytes */${file.size}` }, body: new Blob([]) });
       if (probe.status === 308) {

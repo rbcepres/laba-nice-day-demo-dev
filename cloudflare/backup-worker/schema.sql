@@ -44,10 +44,13 @@ CREATE TABLE IF NOT EXISTS cloud_backup (
   name TEXT NOT NULL,
   kind TEXT NOT NULL,
   sha256 TEXT NOT NULL,
+  drive_sha256 TEXT,
   size INTEGER NOT NULL,
   created_at INTEGER NOT NULL,
   verified INTEGER NOT NULL DEFAULT 0,
   pinned INTEGER NOT NULL DEFAULT 0,
+  drive_revision_id TEXT,
+  operation_claimed_at INTEGER,
   deleted_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS cloud_backup_dataset_created ON cloud_backup(dataset_id, created_at DESC);
@@ -63,7 +66,13 @@ CREATE TABLE IF NOT EXISTS upload_session (
   created_at INTEGER NOT NULL,
   expires_at INTEGER NOT NULL,
   completed_at INTEGER,
-  completed_file_id TEXT
+  completed_file_id TEXT,
+  completion_claimed_at INTEGER,
+  verified_file_id TEXT,
+  verified_revision_id TEXT,
+  verified_sha256 TEXT,
+  client_digest TEXT,
+  verified_at INTEGER
 );
 CREATE TABLE IF NOT EXISTS used_challenge (
   nonce TEXT PRIMARY KEY,
