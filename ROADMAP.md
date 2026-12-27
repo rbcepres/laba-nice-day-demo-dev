@@ -1,5 +1,13 @@
 # LND Roadmap
 
+## INT-02 — v16.5.14 Complete Backup & Recovery (approved; isolated development)
+
+Owner approved parallel backup work, a reusable provider adapter and Google Drive as first provider. Branch `feature/v16.5.14-backup-recovery`, worktree `/private/tmp/lnd-backup-recovery`, provisional baseline application `f95343538d5139d4494fe6a8c8b73d265bec96d9`, release `f4aecc4d56ea480fce66ada6946f1a30fc0e709c`, docs `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`. This baseline includes integrated authentication but its physical acceptance is pending and it is not the final auth baseline. Keep INT-02 open: after INT-01 is finalized, reconcile this branch to the accepted auth baseline, run integrated engine/browser regressions, complete physical acceptance, merge into canonical DEV, and verify canonical build/ref before closing. Do not publish .14 to shared DEV while auth acceptance is active; do not change Stable.
+
+Current milestone: M1 storage and Google Drive feasibility assessed; portable engine architecture is being implemented independently of cloud provisioning. Confirmed storage is LocalStorage `lndPublicDemo` plus IndexedDB payment proofs and merchant QR; legacy JSON omits both media stores. Browser GIS access tokens expire and require user interaction to renew, so browser-only PWA backups are best-effort and cannot guarantee unattended hourly uploads. `drive.file` is the recommended narrow scope. No Google Cloud project, OAuth client, backend or infrastructure has been provisioned. Detailed facts, design, official Google references and open decisions are in `BACKUP_RECOVERY_ARCHITECTURE.md`.
+
+Dependency/decision gate: owner must approve recovery-key custody approach and whether browser-only reauthorization is acceptable or a minimal backend should be assessed for unattended refresh before cloud automation is finalized. Independent portable format, sanitizer, media packaging, crypto primitives, restore staging and adapter contract work can continue. No secrets belong in public assets. INT-01 remains separately open.
+
 ## INT-01 — v16.5.13 Local Authentication (approved; integration active)
 
 AUTH-01–AUTH-07 are approved for interim Classic local operational security. Implementation checkpoint: `7ed8f4db18fab945058f0eec4dfb976cbd05ce15` on `feature/v16.5.13-local-auth`, originally based at `bd24465dcfadb892af08fcc527b185b224b458a5`. Integration is in isolated checkout `/private/tmp/lnd-auth-integration-v16.5.13`, branch `integration/v16.5.13-local-auth`, based on owner-accepted .36 documentation checkpoint `35bb9cb36046e8dafb7de226ef90e9cedc644a10`.
