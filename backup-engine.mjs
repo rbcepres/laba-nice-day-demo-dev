@@ -1,4 +1,5 @@
 /* Portable LND backup primitives. Browser-only module; no provider or UI side effects. */
+import { sha256 as incrementalSha256 } from './vendor/noble-hashes-2.5.1/sha2.js';
 export const BACKUP_FORMAT = 'LND-BACKUP';
 export const BACKUP_VERSION = 1;
 const MAGIC = new TextEncoder().encode('LNDBKP1\n');
@@ -176,10 +177,16 @@ async function digestBlob(blob, chunkBytes, crypto) {
 export async function backupContentDigest(blob, { chunkBytes = 1024 * 1024, crypto: cryptoProvider } = {}) {
   return (await digestBlob(blob, chunkBytes, cryptoApi(cryptoProvider))).digest;
 }
-export async function backupRawSha256(blob, { crypto: cryptoProvider } = {}) {
+export async function backupRawSha256(blob, { chunkBytes = 1024 * 1024 } = {}) {
   if (!(blob instanceof Blob)) throw new Error('Backup content must be a Blob');
   if (blob.size > 200 * 1024 * 1024) throw new Error('Backup content exceeds the 200 MiB cloud upload limit');
-  return sha256(await blob.arrayBuffer(), cryptoApi(cryptoProvider));
+  if (!Number.isSafeInteger(chunkBytes) || chunkBytes < 1 || chunkBytes > 8 * 1024 * 1024) throw new Error('Invalid raw SHA-256 chunk size');
+  const hash = incrementalSha256.create();
+  for (let offset = 0; offset < blob.size; offset += chunkBytes) {
+    const end = Math.min(offset + chunkBytes, blob.size);
+    hash.update(new Uint8Array(await blob.slice(offset, end).arrayBuffer()));
+  }
+  return Array.from(hash.digest(), value => value.toString(16).padStart(2, '0')).join('');
 }
 function randomBytes(crypto, count) { return crypto.getRandomValues(new Uint8Array(count)); }
 function concatBytes(...arrays) {

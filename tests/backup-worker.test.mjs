@@ -20,6 +20,18 @@ test('backup archive digest remains distinct from Drive raw ciphertext SHA-256',
   assert.equal(raw,await backupRawSha256(blob));
 });
 
+test('Drive raw SHA-256 is streamed in bounded chunks and matches standard SHA-256',async()=>{
+  assert.equal(await backupRawSha256(new Blob([])),'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+  assert.equal(await backupRawSha256(new Blob(['abc'])),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  const bytes=new Uint8Array(1024*1024+19).map((_,index)=>(index*7)%251);
+  const blob=new Blob([bytes]);
+  blob.arrayBuffer=async()=>{throw new Error('whole-blob arrayBuffer must not be used')};
+  const raw=await backupRawSha256(blob,{chunkBytes:4096});
+  const expected=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),value=>value.toString(16).padStart(2,'0')).join('');
+  assert.equal(raw,expected);
+  await assert.rejects(backupRawSha256(blob,{chunkBytes:0}),/invalid raw sha-256 chunk size/i);
+});
+
 test('Worker health explicitly identifies only the DEV service',async()=>{
   const response=await __test.route(new Request('https://test.workers.dev/health'),env(),{});
   assert.equal(response.status,200);assert.deepEqual(await response.json(),{ok:true,environment:'development',service:'lnd-backup-auth-dev'});

@@ -12,5 +12,8 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.1"
   }
 }
