@@ -46,6 +46,13 @@
 
 ## Initial reconciliation findings
 
+### Preservation checkpoint for this gate
+
+- Dedicated worktree: `/Users/rcepres/LND/worktrees/lnd-int-gate-docs`; branch `docs/lnd-int-gate-01`; common Git database `/Users/rcepres/LND/laba-nice-day-demo-dev/.git`.
+- Latest documentation checkpoint `91df39533109a7d1d9631f8a5ef395ea28eb710e` is present on `origin/docs/lnd-int-gate-01`. It is based on DEV `.32` and is not a Pages deployment branch. The earlier gate commit is `48b96bb932bf0f4f1b99d5979db5d4a07373a4ec`.
+- This is a remote source checkpoint; no off-device encrypted archive or independent repository restore has yet been performed for this docs branch. The branch itself remains preserved and should not be deleted until the independent recovery check is complete.
+
+
 1. The exact `.32` DEV commit is available in the persistent DEV repository; it is the base for this isolated documentation branch. It was not modified here.
 2. The latest INT-02 source cannot be established. `/private/tmp/lnd-backup-recovery` and the historical `84d3bc24` object are absent from the inspected local repositories; no INT-02 branch is registered, and GitHub branch search found no matching INT-02/backup branch in `rbcepres/laba-nice-day-demo-dev`. The persistent `lnd-backup-recovery-preservation` checkout is an older `recovery/backup-recovery-baseline` at `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`, whose content is pre-INT-02 and has an unrelated local `AGENTS.md` modification. It was not altered.
 3. The historical INT-02 report (265/265, Cloudflare authorization/renewal and Drive upload-session creation) is retained as a claim, not current evidence. Actual encrypted upload, download, decrypt, restore, media completeness, replacement-device recovery and isolation remain unverified.
@@ -53,6 +60,15 @@
 5. G01 is accepted 7/7; G02 `.29` original scope is accepted 12/12; G02 refinements and all G03/G04 physical checks remain explicitly NOT TESTED under the owner-authorized deferral. G05 is gated. `.32` automation is fresh and passing in both auth configurations; it does not close physical gates.
 6. Stable `.3` remains the live release. Production tablet verification is deferred; prior owner-approved exceptions remain exceptions. No real shop data was accessed.
 7. Some older project documents on prior recovery branches carry superseded release statuses. On every future handover, prefer the exact source commit and latest dated checkpoint, and append a supersession note rather than deleting historic evidence.
+
+## Source preservation requirements — permanent
+
+1. Keep ongoing development under persistent project-managed worktree and parent repository paths. A temporary checkout may be used only if a verified persistent source checkpoint already exists.
+2. Push approved implementation checkpoints to dedicated remote branches. Record unpushed commits and unique uncommitted work explicitly at every pause.
+3. Preserve unique uncommitted edits through reviewed patch files or secure, access-restricted recovery copies. Keep credentials and shop data out of Git and public artifacts.
+4. Verify source recovery from an independent repository or approved backup, including expected commit/tree and `git fsck`, before removing a worktree or parent repository. Two folders on the same device are not independent device recovery.
+5. Preserve acceptance evidence, test summaries, exact fixture identity and implementation documentation with the source checkpoint. Do not remove unique evidence with temporary browser profiles or worktrees.
+6. Apply this rule to all active branches, including `docs/lnd-int-gate-01`; its remote checkpoint exists, while independent restore verification remains open.
 
 ## Mandatory integration procedure
 
@@ -66,6 +82,16 @@ Before each merge, cherry-pick, consolidation, publication or Stable promotion:
 6. Before release, publish a candidate-specific preservation report mapping every accepted/required row to exact implementation and evidence. Any unexplained missing behavior is NO-GO. Intentional removal/change requires explicit owner approval.
 7. Maintain merge-back obligations. Do not delete unique branches, worktrees or bundles until accepted integration is verified and an independent recovery copy passes object integrity and expected-ref checks.
 
+## INT-02 source recovery classification and remaining gaps
+
+**Classification B — substantially complete source recovery from preserved file-change records.** Exact Git checkpoint A is unavailable. The original isolated profile session is `/Users/rcepres/.codex-isolated/sessions/2026/12/14/rollout-2026-12-14T09-54-06-01a27241-d2ff-7111-abff-b0ac3d16caa1.jsonl`. Two preservation copies are `/Users/rcepres/LND/worktrees/recovery-20261220/session-preservation/lnd-rollout.jsonl` and `/Users/rcepres/LND/recovery-vault-20261220/lnd-rollout.jsonl`; both match SHA-256 `1c5242de4f1bb6d66e46bf1f36c0b0f5ede4394a6e628e8464520f579dd74528` and the manifests. The companion indexes also match SHA-256 `d9b33622cc7716ddf58df56a0585dd8c5ac1fcd89f7cab0eae47405639097ccc`. The original profile session is a longer append-only superset (SHA-256 `f3d47e4fdfb7ef9ab9932fba5b78b5372eefc7518a15db6ce81024807cbdcb26`); its first 360,451,770 bytes match the preserved copy. All three are on the same Mac; no off-device copy was confirmed.
+
+The edit index covers app backup engine/key manager/restore/scheduler/UI, Worker provider/implementation, schema/migration, server, service worker, HTML, tests, and docs. It records complete file contents for additions and full unified diffs for updates. Source will be replayed only into a new persistent recovery branch from the verified `27bde5…` base. No original commit hash will be claimed for the reconstructed commit. Exact commit metadata, original Git ancestry/tree object, original untracked artifacts, original raw test JSON/traces/screenshots, and any direct shell writes not represented as `FileChange` remain potential gaps to resolve during replay/audit. Fresh tests and code review are required.
+
+The two matching archives and manifests are intact and readable; they are not independent device copies. The `dev-recovery.bundle` contains the `27bde5…` starting ref but not the missing INT-02 commits. The tar archives are test-run evidence, not a source bundle. The preserved `RECOVERY.md` says the missing clone was a separate `--no-hardlinks` clone and that GitHub/time-machine checks were previously negative; current exact-hash GitHub API lookups also report no commit. No credential was inspected or changed.
+
+After replay, compare every changed path against session records, inspect configuration for secrets, run cumulative tests in both auth modes, and review the historical 192/192 evidence only as comparison. Continue Worker/OAuth read-only validation only after source/config recovery and approved credentials are located. Do not perform actual Drive writes, destructive restores, deployment or physical acceptance until the exact candidate and test authorization boundaries are documented.
+
 ## Outstanding recovery action
 
-INT-02 remains paused at the recovery gate until the owner supplies or locates an exact persistent branch/worktree, Git bundle, repository/ref or full commit ID plus evidence archive for its latest implementation checkpoint. Once recovered, verify object integrity and ancestry, then continue only on an isolated branch. No code reconstruction from the 265/265 report is authorized by implication.
+Patch replay is authorized as route B and should proceed in the separate persistent `recovery/int02-patch-replay` worktree. If any implementation edit, required source file, configuration dependency or test intent cannot be recovered from the records, stop and report the precise gap before considering route C or D. Do not modify the preserved starting checkout, shared DEV `.32`, Stable, or credentials.
