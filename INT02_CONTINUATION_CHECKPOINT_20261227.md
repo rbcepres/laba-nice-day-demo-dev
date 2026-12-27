@@ -8,7 +8,7 @@
 - Git common directory: `/Users/rcepres/LND/laba-nice-day-demo-dev/.git`
 - Baseline: published authentication-disabled DEV `.32`; source worktree is isolated from the accepted UX Modal worktree and shared DEV deployment.
 - State: Route B backup and recovery source is substantially present as local WIP and has fresh synthetic regression. It is **not integrated, not owner-accepted, not deployed, and not live-Drive verified**. The historical original implementation and documentation commit objects remain unavailable. Do not claim byte-for-byte source equivalence.
-- Recovery checkpoint requested: preserve reviewed app, Worker, tests and this status documentation on a dedicated `recovery/int02-integrity-v2-20261227` remote branch. Do not include raw session transcripts, credential files, synthetic screenshot artifacts or unrelated changed screenshots.
+- Recovery checkpoint: commit `12621f8420523c884816916a5bd707643b5fade6` is pushed to `origin/recovery/int02-integrity-v2-20261227`. It was fetched into a separate bare Git database at `/private/tmp/lnd-int02-checkpoint-verify-20261227.git`; the fetched full hash matched and `git fsck --full --no-reflogs --connectivity-only` passed. The verification clone is task-owned temporary data and will be removed. The checkpoint excludes raw session transcripts, credential files, synthetic screenshot artifacts and unrelated changed screenshots.
 
 ## Decisions and safeguards in this checkpoint
 
