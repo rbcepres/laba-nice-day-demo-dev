@@ -1,17 +1,20 @@
 # INT-02 Route B recovery checkpoint — 2026-12-27
 
-**Status: PARTIALLY RECOVERED — UNAUDITED — UNTESTED.** This is a recoverable source-replay checkpoint only. It is not a release candidate and does not claim equivalence to the unavailable original implementation commit.
+**Status: PARTIALLY RECOVERED — UNAUDITED — NOT ACCEPTED.** Focused and cumulative automated checks have run as itemized below, but source audit and full verification remain incomplete. This is a recoverable source-replay checkpoint only. It is not a release candidate and does not claim equivalence to the unavailable original implementation commit.
 
 - Preserved source checkpoint: `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`.
 - Original reported implementation/documentation commits remain unavailable as Git objects.
-- Recovery branch: `recovery/int02-route-b-session-replay`.
+- Recovery branch: `recovery/int02-route-b-session-replay` (remote `origin/recovery/int02-route-b-session-replay-20261227`).
 - Persistent worktree: `/Users/rcepres/LND/worktrees/lnd-int02-routeb-session-replay`.
 - Git common directory: `/Users/rcepres/LND/worktrees/lnd-dev-recovery/.git`.
 - Source index: 31 unique paths, 18 add operations, 255 update operations, one delete operation, replayed from the preserved December 20 session and subsequent same-session updates.
 - Per-path operation and discrepancy ledger: `INT02_RECOVERY_LEDGER.md`.
+- The recovery branch and the separate `docs/lnd-int-gate-01` branch are mandatory future merge-back obligations. No merge into shared DEV `.32` or Stable has occurred.
 
 Recorded successful patch and direct file-edit operations have been replayed chronologically. Original failed operations remain logged as no-ops. A historical worker-entrypoint rename leaves `cloudflare/backup-worker/src/index.mjs` as the current path. One source text replacement at event 67042 was already present when that edit was replayed; its provenance remains under audit. Six unindexed changes from INT-01/Auth integration edits are preserved in this worktree but excluded from this INT-02 checkpoint.
 
-No fresh tests have run on this replay. Historical 265/265 and 192/192 reports are not current verification. Source/security review, test-intent reconciliation, fresh focused and cumulative regression, remote checkpoint verification, and merge-back remain outstanding. Actual encrypted Google Drive upload/download/decryption/restore and replacement-device recovery remain historically unverified. Physical acceptance is NOT TESTED.
+Fresh verification on the replay tree: backup/key-manager/Worker unit suite **33/33**, inventory engine **40/40**, and sandbox-enabled single-worker Playwright **191/192**. Total across these runs: **264 passed, one failed**. The remaining failure is the `.12` service-worker cache assertion in the Stable upgrade test: its default `LND_STABLE_ROOT` resolves to a nonexistent sibling, leaving the seeded DEV cache active. The current local canonical checkout is Stable `.3`, so it was not substituted for the required `.12` fixture and the assertion was not weakened. Historical 265/265 and 192/192 reports remain historical only. The exact test run evidence is retained under `artifacts/int02-routeb-verification-20261227/`.
 
-Shared DEV `.32`, Stable, the original preservation checkout, credentials, and deployed infrastructure were not modified during this recovery. The recovery branch must be independently merged back into the continuing INT-02 lineage after audit and baseline reconciliation; do not delete this worktree or branch before independent recovery and merge-back are verified.
+Audit remains open for event-67042 source-text provenance, Worker trust in a registered client’s `digestVerified` completion assertion, and behavior/test intent for failed historical edit operations. A suspected duplicate manifest-key issue was inspected and is not present. Actual encrypted Google Drive upload/download/decryption/restore, per-dataset isolation/retention and replacement-device recovery remain unverified. Physical acceptance is NOT TESTED. These checks do not represent either authentication configuration’s complete acceptance matrix.
+
+Shared DEV `.32`, Stable, the original preservation checkout, credentials, and deployed infrastructure were not modified during this recovery. Remote source checkpoint `5c64b31dc4cc42363b1ce5e9e5745a38b2aab3bb` was independently fetched into a separate Git database and passed `git fsck --full --no-reflogs`. Do not delete this worktree or branch before source audit, continuing-lineage merge-back, baseline reconciliation and independent recovery verification are complete. Six unrelated unindexed source changes and new synthetic test artifact directories remain preserved and unstaged in the worktree; see the ledger/status report.
