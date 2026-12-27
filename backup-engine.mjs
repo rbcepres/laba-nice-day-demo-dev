@@ -76,7 +76,7 @@ export function prepareIdentitySafeRestore(importedState, existingState = null) 
 function configurationOnlySnapshot(state) {
   const safe = credentialFreeSnapshot(state);
   const inventory = safe.inventory || {};
-  const stockKey = /^(?:stock(?:Pc|Ml|G|Ticks)?|quantity(?:Ticks)?|opened(?:Remaining|RemainingMl|Ticks|Lots)?|unopenedCounts?|openedLots|loose(?:Ticks|Quantity)?|balance(?:Ticks)?|balances|currentStock|movements|legacyMovements|exceptions|operations|consumptionMarkers)$/i;
+  const stockKey = /^(?:stock(?:Qty|Quantity|Pc|Ml|G|Ticks)?|quantity(?:Ticks)?|opened(?:Qty|Remaining|RemainingMl|Ticks|Lots)?|unopenedCounts?|openedLots|loose(?:Ticks|Quantity)?|balance(?:Ticks)?|balances|currentStock|qtyMl|movements|legacyMovements|exceptions|operations|consumptionMarkers)$/i;
   const stripBalances = value => {
     if (Array.isArray(value)) return value.map(stripBalances);
     if (!value || typeof value !== 'object') return value;
@@ -85,6 +85,13 @@ function configurationOnlySnapshot(state) {
     return out;
   };
   const products = stripBalances(inventory.products || []);
+  const core = safe.inventoryCore;
+  const inventoryCore = core && typeof core === 'object' ? {
+    modelVersion: core.modelVersion, mode: core.mode, automaticDeduction: core.automaticDeduction,
+    packageOpeningPolicy: core.packageOpeningPolicy,
+    products: (core.products || []).map(p => ({ id:p.id, name:p.name, category:p.category, baseUnit:p.baseUnit, lowStockTicks:p.lowStockTicks, approachingLowTicks:p.approachingLowTicks, active:p.active, consumption:sanitizeValue(p.consumption), preferredPackageId:p.preferredPackageId || null })),
+    packageDefinitions: (core.packageDefinitions || []).map(p => ({ id:p.id, productId:p.productId, label:p.label, sizeTicks:p.sizeTicks, active:p.active }))
+  } : null;
   return {
     schemaVersion: safe.schemaVersion,
     backupKind: 'configuration-only',
@@ -101,8 +108,60 @@ function configurationOnlySnapshot(state) {
       products,
       packageDefinitions: inventory.packageDefinitions || inventory.packages || [],
       basicCategories: inventory.basicCategories || []
-    }
+    },
+    inventoryCore
   };
+}
+
+/** Apply configuration without replacing business data or any recorded stock/history. */
+export function mergeConfigurationOnly(currentState, configuration) {
+  if (!currentState || typeof currentState !== 'object' || !configuration || configuration.backupKind !== 'configuration-only') throw new Error('Configuration backup is invalid');
+  for (const key of ['catalog','machines','uiSettings','paymentSettings','printSettings']) {
+    if (Array.isArray(currentState[key]) !== Array.isArray(configuration[key]) || !configuration[key] || typeof configuration[key] !== typeof currentState[key]) throw new Error(`Configuration field ${key} is invalid`);
+  }
+  const next = clone(currentState);
+  for (const key of ['catalog','machines','uiSettings','paymentSettings','printSettings']) next[key] = clone(configuration[key]);
+  const incoming = configuration.inventoryCore;
+  const existing = next.inventoryCore;
+  if (incoming && existing) {
+    if (incoming.modelVersion !== existing.modelVersion || incoming.mode !== existing.mode) throw new Error('Inventory mode or model differs. Change inventory mode separately before restoring configuration.');
+    const products = new Map((existing.products || []).map(p => [p.id, p]));
+    const definitions = new Map((existing.packageDefinitions || []).map(p => [p.id, p]));
+    for (const imported of incoming.products || []) {
+      const old = products.get(imported.id);
+      if (old && old.baseUnit !== imported.baseUnit) throw new Error(`Base unit differs for ${imported.name}; configuration was not applied.`);
+      if (!old) {
+        products.set(imported.id, clone(imported));
+        existing.balances[imported.id] = { looseTicks:0, openedLots:[], unopenedCounts:{} };
+      } else products.set(imported.id, { ...old, ...clone(imported) });
+    }
+    for (const definition of incoming.packageDefinitions || []) {
+      const old = definitions.get(definition.id);
+      if (old && (old.productId !== definition.productId || old.sizeTicks !== definition.sizeTicks)) throw new Error(`Package identity or size differs for ${definition.label}; configuration was not applied.`);
+      if (old) definitions.set(definition.id, { ...old, label:definition.label, active:definition.active });
+      else {
+        definitions.set(definition.id, clone(definition));
+        const balance = existing.balances[definition.productId];
+        if (!balance) throw new Error(`Package ${definition.label} refers to a missing product.`);
+        balance.unopenedCounts[definition.id] = 0;
+      }
+    }
+    for (const [id, product] of products) if (product.preferredPackageId && !definitions.has(product.preferredPackageId)) products.set(id, { ...product, preferredPackageId:null });
+    existing.products = [...products.values()]; existing.packageDefinitions = [...definitions.values()];
+    existing.automaticDeduction = incoming.automaticDeduction !== false;
+    if (incoming.automaticDeduction !== undefined && typeof incoming.automaticDeduction !== 'boolean') throw new Error('Inventory automatic deduction setting is invalid.');
+    if (incoming.packageOpeningPolicy !== undefined && !['always-confirm','remember-preferred','fully-automatic'].includes(incoming.packageOpeningPolicy)) throw new Error('Inventory package-opening policy is invalid.');
+    existing.packageOpeningPolicy = incoming.packageOpeningPolicy || existing.packageOpeningPolicy;
+    const defaults = configuration.inventory?.defaults || {};
+    next.inventory = { ...(next.inventory || {}), automaticDeduction:existing.automaticDeduction, defaults: { ...(next.inventory?.defaults || {}) } };
+    for (const key of ['detergent','fabcon']) if (Object.hasOwn(defaults,key)) {
+      if (defaults[key] && !products.has(defaults[key])) throw new Error(`Inventory ${key} default refers to a missing product.`);
+      next.inventory.defaults[key] = defaults[key] || '';
+    }
+  } else if (incoming || existing) {
+    throw new Error('Inventory configuration cannot be safely reconciled with this backup and current installation.');
+  }
+  return next;
 }
 
 async function sha256(bytes, crypto) {
@@ -129,6 +188,10 @@ async function deriveKey(password, salt, iterations, crypto) {
   const material = await crypto.subtle.importKey('raw', textEncoder.encode(password), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
+async function deriveLocalArchiveKey(masterKey,salt,keyId,crypto) {
+  if(masterKey?.algorithm?.name!=='HKDF'||!masterKey.usages?.includes('deriveKey'))throw new Error('A valid non-extractable backup root key is required.');
+  return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt,info:textEncoder.encode(`${BACKUP_FORMAT}|${BACKUP_VERSION}|${keyId}`)},masterKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
 function nonce(prefix, index) { return concatBytes(prefix, u32(index)); }
 function aad(index, total, encrypted) { return textEncoder.encode(`${BACKUP_FORMAT}|${BACKUP_VERSION}|${encrypted ? 1 : 0}|${index}|${total}`); }
 function normalizeMedia(media) {
@@ -145,9 +208,11 @@ function countRecords(state) {
  * Build a streamed-by-parts Blob. Each data/media part is processed in bounded chunks;
  * the returned Blob shares parts without assembling a duplicate whole archive buffer.
  */
-export async function createBackup({ state, media = [], appVersion, schemaVersion, exportedAt = new Date().toISOString(), password, configurationOnly = false, chunkBytes = DEFAULT_CHUNK_BYTES, kdfIterations = DEFAULT_KDF_ITERATIONS, crypto: cryptoProvider } = {}) {
+export async function createBackup({ state, media = [], appVersion, schemaVersion, exportedAt = new Date().toISOString(), password, cryptoKey, keyId, datasetId, configurationOnly = false, chunkBytes = DEFAULT_CHUNK_BYTES, kdfIterations = DEFAULT_KDF_ITERATIONS, crypto: cryptoProvider } = {}) {
   const crypto = cryptoApi(cryptoProvider);
   if (!Number.isSafeInteger(chunkBytes) || chunkBytes < 64 * 1024 || chunkBytes > 8 * 1024 * 1024) throw new Error('Chunk size must be between 64 KiB and 8 MiB');
+  if (password != null && cryptoKey) throw new Error('Choose either a backup password or the locally stored recovery key.');
+  if (cryptoKey && (cryptoKey.type !== 'secret' || cryptoKey.algorithm?.name !== 'HKDF' || !cryptoKey.usages?.includes('deriveKey') || typeof keyId !== 'string' || !keyId)) throw new Error('A valid non-extractable backup root key and key ID are required.');
   const snapshot = configurationOnly ? configurationOnlySnapshot(state) : credentialFreeSnapshot(state);
   const selectedMedia = configurationOnly ? [] : normalizeMedia(media);
   const mediaParts = [];
@@ -162,7 +227,7 @@ export async function createBackup({ state, media = [], appVersion, schemaVersio
   const snapshotBytes = textEncoder.encode(JSON.stringify(snapshot));
   const manifest = {
     format: BACKUP_FORMAT, version: BACKUP_VERSION, createdAt: exportedAt, appVersion: String(appVersion || 'unknown'),
-    schemaVersion: Number(schemaVersion ?? snapshot.schemaVersion ?? 1), kind: configurationOnly ? 'configuration-only' : 'full',
+    schemaVersion: Number(schemaVersion ?? snapshot.schemaVersion ?? 1), kind: configurationOnly ? 'configuration-only' : 'full', ...(typeof datasetId==='string'&&datasetId?{datasetId}:{}),
     recordCounts: countRecords(snapshot), snapshotBytes: snapshotBytes.byteLength,
     snapshotSha256: await sha256(snapshotBytes, crypto), media: mediaManifest
   };
@@ -174,13 +239,15 @@ export async function createBackup({ state, media = [], appVersion, schemaVersio
   const parts = [{ id: 'manifest', blobs: manifestChunks, bytes: manifestBlob.size }, { id: 'state', blobs: stateChunks, bytes: snapshotBytes.byteLength }, ...mediaParts.map((p, i) => ({ ...p, id: `media-part:${i}` }))];
   const frameCount = parts.reduce((n, part) => n + part.blobs.length, 0);
   if (frameCount > 0xffffffff) throw new Error('Backup has too many chunks');
-  const encrypted = password !== undefined && password !== null;
-  const salt = encrypted ? randomBytes(crypto, 16) : null;
+  const encrypted = (password !== undefined && password !== null) || !!cryptoKey;
+  const passwordEncrypted = password !== undefined && password !== null;
+  const salt = passwordEncrypted ? randomBytes(crypto, 16) : null;
+  const localKeySalt = cryptoKey ? randomBytes(crypto, 32) : null;
   const noncePrefix = encrypted ? randomBytes(crypto, 8) : null;
-  const key = encrypted ? await deriveKey(password, salt, kdfIterations, crypto) : null;
+  const key = passwordEncrypted ? await deriveKey(password, salt, kdfIterations, crypto) : cryptoKey ? await deriveLocalArchiveKey(cryptoKey,localKeySalt,keyId,crypto) : null;
   const header = {
     format: BACKUP_FORMAT, version: BACKUP_VERSION, encrypted, chunkBytes, frameCount,
-    kdf: encrypted ? { name: 'PBKDF2', hash: 'SHA-256', iterations: kdfIterations, salt: [...salt] } : null,
+    kdf: passwordEncrypted ? { name: 'PBKDF2', hash: 'SHA-256', iterations: kdfIterations, salt: [...salt] } : cryptoKey ? { name: 'LOCAL-HKDF-ROOT', hash:'SHA-256', version:1, keyId, salt:[...localKeySalt] } : null,
     cipher: encrypted ? { name: 'AES-GCM', bits: 256, noncePrefix: [...noncePrefix], tagBits: 128 } : null,
     parts: parts.map(p => ({ id: p.id, bytes: p.bytes, chunks: p.blobs.length }))
   };
@@ -216,17 +283,24 @@ async function parseHeader(blob) {
   return { header, offset: MAGIC.length + 4 + headerLength };
 }
 
-export async function validateBackup(blob, { password, crypto: cryptoProvider, maxBytes = 1024 * 1024 * 1024, validateState, validateMediaReferences } = {}) {
+export async function validateBackup(blob, { password, cryptoKey, keyId, crypto: cryptoProvider, maxBytes = 1024 * 1024 * 1024, validateState, validateMediaReferences } = {}) {
   const crypto = cryptoApi(cryptoProvider);
   if (blob.size > maxBytes) throw new Error('Backup is larger than the configured safe import limit');
   const { header, offset: dataOffset } = await parseHeader(blob);
   let key, noncePrefix;
   if (header.encrypted) {
-    if (!password) throw new Error('This backup is encrypted; enter its backup password');
     const kdf = header.kdf, cipher = header.cipher;
-    if (kdf?.name !== 'PBKDF2' || kdf?.hash !== 'SHA-256' || !Number.isSafeInteger(kdf.iterations) || kdf.iterations < 100000 || kdf.iterations > 5000000 || !Array.isArray(kdf.salt) || kdf.salt.length !== 16 || cipher?.name !== 'AES-GCM' || cipher?.bits !== 256 || !Array.isArray(cipher.noncePrefix) || cipher.noncePrefix.length !== 8) throw new Error('Unsupported or unsafe encryption parameters');
+    if (cipher?.name !== 'AES-GCM' || cipher?.bits !== 256 || !Array.isArray(cipher.noncePrefix) || cipher.noncePrefix.length !== 8) throw new Error('Unsupported or unsafe encryption parameters');
     noncePrefix = new Uint8Array(cipher.noncePrefix);
-    try { key = await deriveKey(password, new Uint8Array(kdf.salt), kdf.iterations, crypto); } catch (error) { throw error; }
+    if (kdf?.name === 'PBKDF2') {
+      if (!password) throw new Error('This backup is encrypted; enter its backup password');
+      if (kdf.hash !== 'SHA-256' || !Number.isSafeInteger(kdf.iterations) || kdf.iterations < 100000 || kdf.iterations > 5000000 || !Array.isArray(kdf.salt) || kdf.salt.length !== 16) throw new Error('Unsupported or unsafe encryption parameters');
+      key = await deriveKey(password, new Uint8Array(kdf.salt), kdf.iterations, crypto);
+    } else if (kdf?.name === 'LOCAL-HKDF-ROOT' && kdf.version === 1) {
+      if (!cryptoKey) throw new Error('This backup needs its locally stored key or the owner recovery envelope.');
+      if (typeof keyId !== 'string' || keyId !== kdf.keyId || cryptoKey.type !== 'secret' || cryptoKey.algorithm?.name !== 'HKDF' || !cryptoKey.usages?.includes('deriveKey') || !Array.isArray(kdf.salt) || kdf.salt.length!==32) throw new Error('The selected recovery key does not match this backup.');
+      key = await deriveLocalArchiveKey(cryptoKey,new Uint8Array(kdf.salt),keyId,crypto);
+    } else throw new Error('Unsupported or unsafe encryption parameters');
   }
   const segments = [];
   let offset = dataOffset, frameIndex = 0;
@@ -332,18 +406,19 @@ export class BackupStorageAdapter {
 }
 
 /**
- * First-party Drive REST adapter. Supply a user-gesture GIS token broker; no OAuth
- * client secret or token is stored by this adapter. It creates only tagged LND files.
+ * Provider-neutral app boundary for Drive. A token provider supplies short-lived
+ * access tokens; the confidential OAuth refresh token stays in the DEV Worker.
+ * It creates and manages only explicitly tagged LND files.
  */
 export class GoogleDriveAdapter extends BackupStorageAdapter {
   constructor({ tokenProvider, fetchImpl = globalThis.fetch, apiBase = 'https://www.googleapis.com/drive/v3', uploadBase = 'https://www.googleapis.com/upload/drive/v3' } = {}) {
     super(); if (!tokenProvider || typeof fetchImpl !== 'function') throw new TypeError('A token provider and fetch implementation are required');
-    this.tokenProvider = tokenProvider; this.fetch = fetchImpl; this.apiBase = apiBase; this.uploadBase = uploadBase; this.connected = false;
+    this.tokenProvider = tokenProvider; this.fetch = fetchImpl; this.apiBase = apiBase; this.uploadBase = uploadBase; this.connected = false;this.brokered=typeof tokenProvider.cloudOperation==='function';this.serverManagedRetention=this.brokered;
   }
-  async connect() { const token = await this.tokenProvider.requestAccessToken({ scope: 'https://www.googleapis.com/auth/drive.file' }); if (!token) throw new Error('Google Drive authorization was not granted'); this.connected = true; return { connected: true }; }
+  async connect() { if(this.brokered){const status=await this.tokenProvider.status();if(!status.authorized)throw new Error('Owner Google Drive authorization is required');this.connected=true;return {connected:true,datasetId:status.datasetId}}const token = await this.tokenProvider.requestAccessToken({ scope: 'https://www.googleapis.com/auth/drive.file' }); if (!token) throw new Error('Google Drive authorization was not granted'); this.connected = true; return { connected: true }; }
   async disconnect() { await this.tokenProvider.revoke?.(); this.connected = false; }
-  async authorizationStatus() { const available = await this.tokenProvider.hasUsableToken?.(); return { authorized: !!available, reconnectRequired: !available, provider: 'google-drive' }; }
-  async token() { const value = await this.tokenProvider.getAccessToken?.(); if (!value) { this.connected = false; throw new Error('Google Drive authorization required'); } return value; }
+  async authorizationStatus() { if(this.brokered){try{const state=await this.tokenProvider.status();return {authorized:!!state.authorized&&!!state.paired,reconnectRequired:!state.authorized,provider:'google-drive',datasetId:state.datasetId,ready:state.ready!==false,restoreRequired:state.ready===false}}catch{return {authorized:false,reconnectRequired:true,provider:'google-drive'}}}const available = await this.tokenProvider.hasUsableToken?.(); return { authorized: !!available, reconnectRequired: !available, provider: 'google-drive' }; }
+  async token() { if(this.brokered)throw new Error('Google Drive access is brokered by the DEV Worker; no bearer token is available to the tablet.');const value = await this.tokenProvider.getAccessToken?.(); if (!value) { this.connected = false; throw new Error('Google Drive authorization required'); } return value; }
   async request(url, options = {}) {
     const response = await this.fetch(url, { ...options, headers: { ...(options.headers || {}), Authorization: `Bearer ${await this.token()}` } });
     if (response.status === 401) { this.connected = false; throw new Error('Google Drive authorization expired; reconnect to continue'); }
@@ -355,7 +430,7 @@ export class GoogleDriveAdapter extends BackupStorageAdapter {
     const { header: archiveHeader } = await parseHeader(file);
     if (!archiveHeader.encrypted) throw new Error('Google Drive backups must be encrypted before upload');
     const safeName = String(metadata.name || `lnd-backup-${new Date().toISOString().replace(/[:.]/g, '-')}.lndbackup`).replace(/[\\/\0]/g, '-').slice(0, 150);
-    let session = metadata.resumeSession || '';
+    let session = this.brokered?'':metadata.resumeSession||'',uploadId=null;
     const validateSession = value => {
       let parsed; try { parsed = new URL(value); } catch { throw new Error('Invalid resumable upload session'); }
       if (parsed.protocol !== 'https:' || !(parsed.hostname === 'googleapis.com' || parsed.hostname.endsWith('.googleapis.com'))) throw new Error('Refusing an upload session outside Google APIs');
@@ -363,7 +438,8 @@ export class GoogleDriveAdapter extends BackupStorageAdapter {
     };
     if (session) session = validateSession(session);
     let resumedResult = null, resumeOffset = 0;
-    if (session) {
+    if(this.brokered){let serverSession;if(metadata.resumeSession?.uploadId){serverSession=await this.tokenProvider.cloudOperation('resume',{uploadId:metadata.resumeSession.uploadId});if(serverSession.completed)return serverSession.backup;uploadId=serverSession.uploadId;}else{const status=await this.tokenProvider.status(),datasetId=metadata.datasetId||status.datasetId;if(!datasetId)throw new Error('This tablet has no assigned cloud dataset.');serverSession=await this.tokenProvider.cloudOperation('upload-session',{datasetId,size:file.size,sha256:String(metadata.digest||''),name:safeName,kind:metadata.kind||'full'});uploadId=serverSession.uploadId;}session=validateSession(serverSession.uploadUrl);await metadata.onSession?.({uploadId,url:session});}
+    if (!this.brokered&&session) {
       const probe = await this.fetch(session, { method: 'PUT', headers: { 'Content-Range': `bytes */${file.size}` }, body: new Blob([]) });
       if (probe.status === 308) {
         const ack = probe.headers.get('Range')?.match(/bytes=0-(\d+)/)?.[1]; resumeOffset = ack ? Number(ack) + 1 : 0;
@@ -372,7 +448,7 @@ export class GoogleDriveAdapter extends BackupStorageAdapter {
       else if (probe.status === 404 || probe.status === 410) session = '';
       else throw new Error(`Google Drive could not resume the pending upload (${probe.status})`);
     }
-    if (!session) {
+    if (!this.brokered&&!session) {
       const init = await this.request(`${this.uploadBase}/files?uploadType=resumable&fields=id,name,size,md5Checksum,createdTime,appProperties`, {
         method: 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/vnd.lnd.backup', 'X-Upload-Content-Length': String(file.size) },
         body: JSON.stringify({ name: safeName, mimeType: 'application/vnd.lnd.backup', appProperties: { lndManaged: 'true', lndVerified: 'false', lndFormat: String(BACKUP_VERSION), lndKind: String(metadata.kind || 'full'), lndContentDigest: String(metadata.digest || '') } })
@@ -382,7 +458,7 @@ export class GoogleDriveAdapter extends BackupStorageAdapter {
       await metadata.onSession?.(session);
     }
     const chunkSize = 8 * 1024 * 1024;
-    let start = resumeOffset, response = null, attempts = 0;
+    let start = resumedResult ? file.size : resumeOffset, response = null, attempts = 0;
     while (start < file.size && attempts < 4) {
       const end = Math.min(start + chunkSize, file.size), chunk = file.slice(start, end);
       try {
@@ -410,16 +486,19 @@ export class GoogleDriveAdapter extends BackupStorageAdapter {
     if ((!response?.ok && !resumedResult) || start !== file.size) throw new Error('Google Drive upload did not complete');
     const uploaded = resumedResult || await response.json();
     if (!uploaded.id) throw new Error('Google Drive did not confirm the uploaded backup');
+    if(this.brokered){const bytes=await this.tokenProvider.cloudOperation('verify-upload',{uploadId,fileId:uploaded.id});if(bytes.size!==file.size||(await digestBlob(bytes,1024*1024,cryptoApi())).digest!==metadata.digest)throw new Error('Uploaded backup failed read-back integrity verification');return this.tokenProvider.cloudOperation('complete',{uploadId,fileId:uploaded.id,digestVerified:true});}
     const verified = await this.verify(uploaded.id, metadata.digest);
     if (!verified.ok) throw new Error('Uploaded backup could not be verified');
     const marked = await this.request(`${this.apiBase}/files/${encodeURIComponent(uploaded.id)}?fields=id,name,size,md5Checksum,createdTime,appProperties`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ appProperties: { ...verified.metadata.appProperties, lndVerified: 'true' } }) });
     return { ...(await marked.json()), verified: true };
   }
   async download(id) {
+    if(this.brokered)return this.tokenProvider.cloudDownload(id);
     const file = await this.request(`${this.apiBase}/files/${encodeURIComponent(id)}?alt=media`, { method: 'GET' });
     return file.blob();
   }
   async listBackups() {
+    if(this.brokered){const result=await this.tokenProvider.cloudOperation('list');return (result.backups||[]).map(item=>({...item,createdAt:new Date(Number(item.createdAt)).toISOString(),managedByLnd:true,verified:!!item.verified,pinned:!!item.pinned,datasetId:result.datasetId}));}
     const q = encodeURIComponent("trashed=false and appProperties has { key='lndManaged' and value='true' }");
     const response = await this.request(`${this.apiBase}/files?q=${q}&spaces=drive&orderBy=createdTime%20desc&pageSize=100&fields=files(id,name,size,createdTime,modifiedTime,md5Checksum,appProperties,webViewLink),nextPageToken`, { method: 'GET' });
     const page = await response.json();
@@ -439,11 +518,13 @@ export class GoogleDriveAdapter extends BackupStorageAdapter {
     return { ok: true, metadata, bytes: blob.size };
   }
   async deleteBackup(id) {
+    if(this.brokered)throw new Error('Cloud deletion is controlled by the owner-side DEV Worker retention policy.');
     const check = await this.request(`${this.apiBase}/files/${encodeURIComponent(id)}?fields=id,appProperties`, { method: 'GET' }).then(r => r.json());
     if (check.appProperties?.lndManaged !== 'true' || check.appProperties?.lndVerified !== 'true' || check.appProperties?.lndPinned === 'true') throw new Error('Refusing to delete an unverified, untagged or pinned file');
     await this.request(`${this.apiBase}/files/${encodeURIComponent(id)}`, { method: 'DELETE' }); return { deleted: true };
   }
   async setPinned(id, pinned) {
+    if(this.brokered)return this.tokenProvider.cloudOperation('pin',{fileId:id,pinned:!!pinned});
     const check = await this.request(`${this.apiBase}/files/${encodeURIComponent(id)}?fields=id,appProperties`, { method: 'GET' }).then(r => r.json());
     if (check.appProperties?.lndManaged !== 'true' || check.appProperties?.lndVerified !== 'true') throw new Error('Only verified LND backups can be pinned');
     const appProperties = { ...check.appProperties, lndPinned: pinned ? 'true' : 'false' };

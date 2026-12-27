@@ -1,5 +1,30 @@
 # LND Acceptance Record
 
+## INT-02 DEV Worker and single-device cloud checks — 2026-12-20
+
+- Wrangler deployed DEV Worker `lnd-backup-auth-dev` at `https://lnd-backup-auth-dev.jolly-sun-a308.workers.dev`; live `/health` passed. OAuth connection row reports the configured owner account; live authorization-code refresh against the configured Personal-mode OAuth client succeeded and a Google resumable upload session was initialized. No backup body was uploaded and no Drive file was created.
+- Synthetic live device flow passed: device A paired; signed request triggered server-side token renewal without exposing a reusable Google bearer token; device B replacement inherited the dataset, revoked A, canceled A's tracked upload session, and became ready only after restore confirmation. A was denied afterward. Backup history was preserved. Synthetic device/session/control/pair-code rows were cleaned; D1 is clear of test records.
+- Cloud storage list/history, retention and deletion/pinning stay Worker-controlled. Server checks require active device and DEV-managed metadata. A previously issued one-file upload session may survive device revocation until Google expires that session, but does not grant list/download/overwrite/delete capability.
+- Automated regression: backup/key/scheduler/Worker **33/33**; inventory engine **40/40**; focused backup UI **2/2**. Complete Playwright was **191/192** on first run because its fixture lacked the canonical Stable checkout path; exact upgrade test rerun passed **1/1** with the correct `LND_STABLE_ROOT`, without assertion changes. Do not label this as a single-run 192/192 result. No unrelated assertions were weakened.
+- Live checks prove OAuth renewal and upload-session initiation only; no real backup object, uploaded-byte verification, cloud download/decryption or replacement-device recovery from an actual Drive object has yet passed. Physical acceptance is pending. No shared DEV app publication or Stable change.
+- Final infrastructure confirmation: deployment `6e458d35-394b-4d3d-a80a-72370961d70c` is fully deployed; `/health`, `/`, `/privacy` and `/terms` returned 200; dry-run package was 58.16 KiB (15.31 KiB gzip). Remote D1 has zero devices, backups, upload sessions, pairing rows and controls after synthetic cleanup.
+
+## INT-02 clean consolidated regression and remaining live E2E — 2026-12-20
+
+- Ran from the start with `LND_STABLE_ROOT=/Users/rcepres/LND/laba-nice-day-demo`: `npm run test:all`, one worker. Results: inventory engine **40/40**, backup/key/scheduler/Worker **33/33**, Playwright **192/192** (4.2 minutes). This is one clean full pass; prior Stable-root fixture issue did not recur. Assertions retained.
+- The suite covers synthetic encrypted backup/restore, wrong passphrase and tamper rejection, recovery on a separate browser crypto context, interrupted upload resume through the provider fixture, retention/pinned protection, device replacement and old-device rejection. No real Google Drive backup object was created during these tests.
+- Blocked live checks: actual encrypted payload upload/readback and registration, Drive download/decrypt/full browser-dataset restore, live interrupted transfer recovery, and live retention/pin/delete behavior. The temporary Cloudflare token file was removed; env token is absent and no task-local Wrangler executable/profile remains. Await Wrangler-first permanent credential management; do not recreate plaintext credential. No cloud device is paired, and no pairing code was issued. INT-01 physical acceptance remains pending; do not reconcile the branches until its finalized baseline is established.
+
+## INT-02 backup/recovery verification update — 2026-12-19
+
+- Isolated branch/worktree: `feature/v16.5.14-backup-recovery`, `/private/tmp/lnd-backup-recovery`; base `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`.
+- Inventory engine **40/40 PASS**; backup/key/scheduler/Worker tests **29/29 PASS**; consolidated retained Playwright **191/191 PASS** with one worker; focused backup UI **7/7 PASS**, including offline precache verification. The consolidated run was repeated after the synchronous dirty-marker recovery and service-worker precache changes. `git diff --check` and `node --check` on backup, key, restore, scheduler, device-auth, provider, Worker and test modules passed.
+- First full run was 190/191 due to the test server defaulting `/upgrade/` to a nonexistent sibling path from this worktree. Setting `LND_STABLE_ROOT=/Users/rcepres/LND/laba-nice-day-demo` fixed the fixture; focused and full reruns passed without changing assertions.
+- Worker OAuth/device tests are mock-backed. DEV Cloudflare Worker/D1 deployment is live; read-only health returned HTTP 200 on 2026-12-19. Real OAuth exchange/renewal, Drive upload/download/retry, and physical replacement-device recovery have not passed. The earlier connector/token access blocker was resolved for DEV provisioning; no Production resources were created.
+- OAuth Branding pages, privacy disclosure and terms are implemented locally and tested (Worker page/unit coverage 8/8; focused DEV policy-link/browser isolation 1/1), but not yet hosted. Proposed Google Branding host: `https://backup-auth-dev.lnd.rbcepres.com/`; privacy `/privacy`; terms `/terms`; redirect `/oauth/callback`; authorized top-private domain `rbcepres.com`. No Google client or OAuth callback change was made remotely. See `cloudflare/backup-worker/GOOGLE_OAUTH_BRANDING.md` for exact disclosure and the automated deployment gate.
+- Physical tablet acceptance remains not run. The 1097×634 Settings screenshot was visually inspected; automated browser evidence is not physical acceptance. Shared DEV publication is blocked pending INT-01 physical acceptance and baseline reconciliation.
+- Scheduler recovery test simulates closure after the synchronous browser-local dirty marker but before IndexedDB state commits; startup reconciliation processes the marker exactly once. Service-worker cache tests verify every backup module is available offline. The final consolidated local suite passed against this source state.
+
 ## DEV .36 — automated, live and owner physical acceptance passed — 2026-12-19
 
 - Baseline: published DEV `.35`, accepted application tree `2b03a29c1e90e1016e4bf80b31f3209132c26915`; Stable v16.5.12 remains unchanged. Immutable .36 application/test commit: `29f02fd528ef115c60b4e0373c14ba2005963d08` on `feature/inventory-ux-v16.5.12-dev.2.2.36`. Release/documentation commit: `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`.
@@ -475,3 +500,21 @@ The `.34` root cause was confirmed from the published source path: insufficient 
 Isolated candidate: `feature/v16.5.13-local-auth`, `/private/tmp/lnd-local-auth`, based on `bd24465dcfadb892af08fcc527b185b224b458a5`; app/cache markers `.13`. Full one-worker Playwright: **176/176 PASS**. Independent inventory engine suite: **40/40 PASS**. Focused auth plus inventory-maintenance group: **17/17 PASS**. Syntax and `git diff --check` passed. The test run used synthetic fixtures, isolated installed Chrome/CDP profile, and port 4174.
 
 Historical note, superseded by the INT-01 record at the top of this file: those earlier results predate integration. The integrated `.14` candidate has since passed automated verification, been published to DEV `main`, and been live-verified. Owner physical authentication acceptance remains pending.
+## v16.5.14 backup & recovery — isolated provisional verification — 2026-12-19
+
+Worktree: `/private/tmp/lnd-backup-recovery`, branch `feature/v16.5.14-backup-recovery`; baseline remains provisional because INT-01 local-auth physical acceptance is pending. No shared DEV publication or Stable change occurred.
+
+- Independent inventory engine: **40/40 PASS**.
+- Backup engine: **15/15 PASS**.
+- Focused backup UI: **5/5 PASS**.
+- Complete retained Playwright suite: **189/189 PASS**, one worker, synthetic data, installed Chrome/CDP, port 4174. This suite result is from the isolated worktree and is not integrated-release or physical acceptance evidence.
+- Syntax checks and `git diff --check` passed. Visual captures were inspected at 1097×634 for Data Management and owner PIN approval: `artifacts/backup-recovery/v16.5.14-dev.2.2.1/`.
+- Coverage includes portable export/media, secret exclusion, optional password encryption and corruption rejection, config-only/full restore behavior, safe restore recovery, authorization, legacy JSON import, adapter mocks, scheduler/retention primitives, upgrade state, and offline persistence. Real Google OAuth/Drive, replacement-device recovery, target-tablet resource limits, and physical recovery remain unverified.
+- Existing tracked tablet screenshots rewritten by the test suite were restored to baseline; the temporary `node_modules` symlink to the auth worktree was removed. No credentials or real business records were used.
+
+The first run's test fixture used an incorrect Stable root and an obsolete Settings category count; both fixture assumptions were corrected, and the final complete run passed without reducing behavioral assertions. No full suite should be repeated without a code/test change or a specific verification need.
+
+INT-02 remains open. Cloud automatic backup cannot be considered release-ready until the owner chooses recovery-key custody and confirms whether best-effort browser reauthorization is acceptable. No Google OAuth client is configured. See `BACKUP_RECOVERY_ARCHITECTURE.md` for confirmed limits and outstanding owner actions. Physical acceptance is not claimed.
+# INT-02 pause snapshot — 2026-12-20
+
+Retain prior test reports as historical evidence: latest local consolidated run at pause is inventory engine 40/40, backup/key/scheduler/Worker 33/33, Playwright 192/192, one worker. These prove local component/application regressions only, not encrypted Google Drive object upload, registered backup retrieval, complete decrypt/restore, or physical replacement-device recovery. The hosted DEV Worker/D1 remains as configured. No additional tests or cloud operations were performed as part of the pause.

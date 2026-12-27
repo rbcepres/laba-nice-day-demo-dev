@@ -1,21 +1,17 @@
-# INT-02 route B recovery checkpoint — 2026-12-27
+# INT-02 Route B recovery checkpoint — 2026-12-27
 
-**Checkpoint type:** partial source recovery from preserved session records.
+**Status: PARTIALLY RECOVERED — UNAUDITED — UNTESTED.** This is a recoverable source-replay checkpoint only. It is not a release candidate and does not claim equivalence to the unavailable original implementation commit.
 
-**Status:** PARTIALLY RECOVERED — UNAUDITED — UNTESTED. This checkpoint is not a release candidate and is not the original INT-02 source commit.
+- Preserved source checkpoint: `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`.
+- Original reported implementation/documentation commits remain unavailable as Git objects.
+- Recovery branch: `recovery/int02-route-b-session-replay`.
+- Persistent worktree: `/Users/rcepres/LND/worktrees/lnd-int02-routeb-session-replay`.
+- Git common directory: `/Users/rcepres/LND/worktrees/lnd-dev-recovery/.git`.
+- Source index: 31 unique paths, 18 add operations, 255 update operations, one delete operation, replayed from the preserved December 20 session and subsequent same-session updates.
+- Per-path operation and discrepancy ledger: `INT02_RECOVERY_LEDGER.md`.
 
-- Starting commit: `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`
-- Recovery branch: `recovery/int02-route-b-partial-20261227`
-- Source replay worktree: `/Users/rcepres/LND/worktrees/lnd-int02-patch-replay`
-- Git common directory: `/Users/rcepres/LND/worktrees/lnd-dev-recovery/.git`
-- Recovered source edits are copied/replayed from the December 20 preserved Codex session records. They are not newly authored implementation.
+Recorded successful patch and direct file-edit operations have been replayed chronologically. Original failed operations remain logged as no-ops. A historical worker-entrypoint rename leaves `cloudflare/backup-worker/src/index.mjs` as the current path. One source text replacement at event 67042 was already present when that edit was replayed; its provenance remains under audit. Six unindexed changes from INT-01/Auth integration edits are preserved in this worktree but excluded from this INT-02 checkpoint.
 
-## Included at this checkpoint
+No fresh tests have run on this replay. Historical 265/265 and 192/192 reports are not current verification. Source/security review, test-intent reconciliation, fresh focused and cumulative regression, remote checkpoint verification, and merge-back remain outstanding. Actual encrypted Google Drive upload/download/decryption/restore and replacement-device recovery remain historically unverified. Physical acceptance is NOT TESTED.
 
-The partial replay currently has changes in `index.html`, `package.json`, `DECISIONS.md`, `DEVELOPMENT_STATUS.md`, `PROJECT_HANDOVER.md`, and `ROADMAP.md`; it adds `BACKUP_RECOVERY_ARCHITECTURE.md`, `backup-engine.mjs`, `backup-recovery-ui.mjs`, `backup-restore.mjs`, `backup-scheduler.mjs`, and `tests/backup-engine.test.mjs`.
-
-## Known limits
-
-The complete 31-path history (18 additions, 255 updates, one deletion) has not yet been reconciled. The session records direct shell edits as well as patch operations; patch-only replay failed to reproduce an earlier HTML context until a recorded direct edit was replayed. Other direct edits, generated files, test changes, configuration, later session state, and all affected paths remain under reconciliation. No tests have been run on this replay. Historical test results are not current verification.
-
-No source-equivalence, acceptance, integration, publication, or deployment claim is made. The checkpoint must remain isolated from shared DEV `.32` and Stable. The original commits `ad80ce01044891ff7bb7a0c2a3bba7bf30b8da3a` and `a26ee2009b1335c2ea9cb1f019c2ec8a01533469` are not recreated or claimed.
+Shared DEV `.32`, Stable, the original preservation checkout, credentials, and deployed infrastructure were not modified during this recovery. The recovery branch must be independently merged back into the continuing INT-02 lineage after audit and baseline reconciliation; do not delete this worktree or branch before independent recovery and merge-back are verified.

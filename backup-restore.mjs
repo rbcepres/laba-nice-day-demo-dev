@@ -16,17 +16,20 @@ export class RestoreCoordinator {
     if (typeof this.authorize !== 'function' || !(await this.authorize('backup.restore'))) throw new Error('Owner authorization is required to restore a backup');
     const parsed = options.legacyJson
       ? validateLegacyJsonBackup(JSON.parse(await file.text()), { maxSchemaVersion: options.maxLegacySchemaVersion || 21, validateData: options.validateLegacyData })
-      : await validateBackup(file, { password: options.password, validateState: this.validateBusinessData });
+      : await validateBackup(file, { password: options.password, cryptoKey: options.cryptoKey, keyId: options.keyId, validateState: this.validateBusinessData });
     return { parsed, prepareLegacyIdentity: options.prepareLegacyIdentity || null };
   }
   async stage(inspected) {
     if (typeof this.authorize !== 'function' || !(await this.authorize('backup.restore'))) throw new Error('Fresh owner authorization is required to stage a restore');
-    const current = await this.ports.readState();
+    let current = await this.ports.readState();
     const hasExistingData = !!current && Object.keys(current).length > 0;
     if (hasExistingData) {
       if (typeof this.createSafetyBackup !== 'function') throw new Error('A verified pre-restore backup is required before replacing existing data');
       const safety = await this.createSafetyBackup();
       if (safety?.verified !== true) throw new Error('Pre-restore backup was not verified; existing data was not changed');
+      // The safety-copy workflow may take time or open nested dialogs. Capture the
+      // rollback snapshot after it completes so any concurrent same-origin save is kept.
+      current = await this.ports.readState();
     }
     const { parsed } = inspected || {};
     if (!parsed) throw new Error('Validated restore preview is missing');

@@ -1,5 +1,48 @@
 # LND Project Handover
 
+## Credential and migration cleanup tracker — 2026-12-20
+
+- **CLN-01:** Temporary DEV Cloudflare token remains active at the owner's direction pending permanent Wrangler-auth validation; reported expiry **2026-12-26**. Its local plaintext file was deleted and must not be recreated. Revoke only after permanent authentication is verified.
+- **CLN-02:** `/tmp/lnd-cf-token.i8ETMWss` was confirmed absent after deletion. Preserve that state.
+- **CLN-03:** Previous External-mode Google OAuth project is not yet retired. Personal-mode project is configured and connected; verify callbacks, OAuth client references, data and other dependencies before recommending retirement. Do not delete it yet.
+- **CLN-04:** Current DEV Wrangler config matches the deployed Worker/D1 binding and required secret names; `--keep-vars` preserved hosted dashboard OAuth variables and secrets. Recheck during the Wrangler-first credential initiative before the next deployment.
+
+## INT-02 handover update — Option A live DEV Worker — 2026-12-20
+
+Continue only on branch `feature/v16.5.14-backup-recovery`, worktree `/private/tmp/lnd-backup-recovery`; current source checkpoint is recorded by Git HEAD. The owner approved one cloud-authorized device per environment. Multi-device/multi-dataset cloud history, cloud-copy branching, sync and merge are deferred for v17 reassessment. Manual portable and configuration-only backups remain usable on other devices.
+
+DEV Worker/D1: `lnd-backup-auth-dev`, `https://lnd-backup-auth-dev.jolly-sun-a308.workers.dev`, D1 `dac1039c-b4d3-4a8e-91f5-99ee2ce9574f`. Google Personal-mode client is connected for the configured owner account. Wrangler config uses existing D1, requires `--keep-vars`, and contains no secret values. Existing dashboard OAuth and Worker secrets were preserved. No Stable/shared application DEV modification or Production resource. No Google Drive file was created. The prior Wrangler checks used the temporary token, whose file has since been deleted. Per owner direction, the token remains active pending permanent auth validation; do not revoke yet.
+
+Live evidence: health passed; server-side Google token refresh and resumable-upload session initialization passed; replacement device authorization/dataset preservation/revocation/old-device denial passed using synthetic D1 rows, subsequently removed. The Worker does not return Google bearer tokens. An already issued file-specific resumable capability may remain valid until Google expires it; capability does not grant history access. No real cloud file upload/download/restore or physical tablet recovery evidence yet.
+
+Current tests: 33/33 backup/key/scheduler/Worker; 40/40 inventory engine; focused Backup & Recovery UI 2/2. Clean full Playwright run with `LND_STABLE_ROOT` configured at launch passed 192/192. Combined clean evidence is 265/265. INT-01 physical auth acceptance remains pending. INT-02 cannot publish to shared DEV until integration conditions are satisfied.
+
+Maintain INT-02 open for reconciliation to finalized INT-01, combined regression, physical acceptance, canonical DEV merge-back and verification. Stable v16.5.12 unchanged. No other project access.
+
+### Latest verification checkpoint
+
+The application source at commit `ad80ce01044891ff7bb7a0c2a3bba7bf30b8da3a` passed the corrected full command `LND_STABLE_ROOT=/Users/rcepres/LND/laba-nice-day-demo npm run test:all`: inventory engine 40/40, backup suite 33/33, Playwright 192/192, one worker. The tests cover local/synthetic encryption, restore, interrupted provider upload, retention, pinning and Worker device policy. They do not constitute a real Drive file transfer/restore. The live test sequence is in `cloudflare/backup-worker/LIVE_E2E_RUNBOOK.md`; latest documentation checkpoint is maintained separately from the tested app source.
+
+Cloud E2E is paused at the Wrangler credential boundary: the owner-supplied temporary token file was deleted and must stay deleted. Current command environment has no `CLOUDFLARE_API_TOKEN`, no task-local Wrangler binary and no active paired device. Coordinate next access with the Wrangler-first credential management initiative; do not recreate plaintext credentials. Once access is available, execute the runbook: actual encrypted upload completion/readback and registration, cloud download/decrypt/restore, wrong passphrase/corruption, replacement-profile restore, issued-session revocation, overwrite/delete denial, live retention/pinned protection and interrupted-session recovery using synthetic files only. Clean up test rows/files. Do not publish shared DEV.
+
+**Revocation risk to verify:** the current tablet receives a file-specific Google Drive resumable-session URI; replacement deletes the D1 record but may not revoke that already-issued URI. Google's Drive v3 guide documents PUT/resume using the URI and expiry after a week, without a cancellation endpoint. This does not permit listing/deleting history, but immediate session revocation is unproven. The runbook makes post-replacement completion a release-critical test. If the URL remains usable, assess per-chunk Worker-mediated ciphertext streaming; evaluate Cloudflare request size/free quota limits first. Do not silently claim the session was revoked.
+
+## Current handover — INT-02 backup/recovery in isolated development — 2026-12-19
+
+Worktree `/private/tmp/lnd-backup-recovery`, branch `feature/v16.5.14-backup-recovery`, provisional base `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`. Preserve this temporary branch until it is reconciled and accepted on the finalized INT-01 baseline. INT-01 physical authentication acceptance is still pending; shared DEV must not be replaced by this work. Stable v16.5.12 is unchanged.
+
+Current implementation checkpoint: `84d3bc24eb4800358299f6dc6914237a8dce9e63`. This is not a release candidate. The full test run below covered the same application source; only documentation and a trailing-whitespace cleanup followed.
+
+Owner decisions now approve the non-extractable IndexedDB root key and portable recovery envelope, plus a minimum DEV-only Worker/D1 OAuth broker. Latest local tests: inventory engine 40/40; backup/key/scheduler/Worker 29/29; focused backup UI 7/7; complete Playwright 191/191 on one worker, including the latest dirty-marker and offline-cache changes. Full Playwright required explicit `LND_STABLE_ROOT=/Users/rcepres/LND/laba-nice-day-demo`; the initial 190/191 was the isolated test server’s missing Stable fixture path, not an app defect. Documentation records details.
+
+Cloudflare DEV provisioning is complete. A read-only health check on 2026-12-19 returned HTTP 200 from `https://lnd-backup-auth-dev.jolly-sun-a308.workers.dev/health`. Worker `lnd-backup-auth-dev` is bound to D1 `lnd-backup-auth-dev` (`dac1039c-b4d3-4a8e-91f5-99ee2ce9574f`); no Production resource or shared DEV application publication was made. The current Worker endpoint is `workers.dev`; policy pages are drafted but not deployed. Proposed owner-domain pages and OAuth callback are recorded in `cloudflare/backup-worker/GOOGLE_OAUTH_BRANDING.md`.
+
+**Owner actions now required:** configure the Google Web OAuth client with that callback; publish External consent as In Production; set `GOOGLE_CLIENT_ID` and `OWNER_GOOGLE_EMAIL` as Worker variables and `GOOGLE_CLIENT_SECRET` as a Worker secret through Cloudflare Dashboard; then authorize the owner's Google account from a Mac at the Worker `/admin` page. No JavaScript origins are needed. Request `drive.file`, `openid`, and `email`. Do not send secrets in chat. After OAuth succeeds, pair the shop device with the one-time code and run token-renewal and Drive transfer verification.
+
+- Access history (2026-12-19): ordinary shell environment did not contain the token. The owner supplied a permission-restricted file; metadata/access were checked without displaying contents. Authenticated API calls ran with tracing disabled. The value was never printed, logged, copied into the repo or committed. Retain the file until live OAuth/Drive verification completes, then remove it and notify the owner to revoke the token.
+
+Still unverified: live Worker, real Google OAuth refresh, Drive upload/retrieval/resume, cloud restore, device recovery on replacement tablet, physical layout and large-device performance. No Stable promotion, production resource, shared DEV publication, or other-project modifications. Keep INT-02 open through final auth baseline reconciliation, complete integrated regression, physical acceptance, canonical DEV merge-back and verification.
+
 ## Current handover — DEV .14 published; focused physical acceptance next — 2026-12-19
 
 The owner accepted DEV .36 inventory physical acceptance Sections A–D without exceptions. Accepted inventory baseline: app candidate `29f02fd528ef115c60b4e0373c14ba2005963d08`, published release `94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6`, docs checkpoint `35bb9cb36046e8dafb7de226ef90e9cedc644a10`; 40/40 inventory-engine and 170/170 Playwright evidence retained. `.36` is the inventory rollback baseline. Stable v16.5.12 remains at `141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c` and is unchanged. Stable production physical smoke and non-inventory physical checks deferred from .27 remain open.
@@ -369,5 +412,8 @@ Storage assessment: business/application state is in LocalStorage `lndPublicDemo
 
 Google Drive: use GIS + narrow `drive.file`; no browser refresh token is available, so reconnect is user-driven and scheduled uploads are best-effort. Never embed client secrets/tokens in the static PWA. A backend for true unattended token renewal requires separate approval and has not been provisioned. Owner decision remains open on (a) key recovery envelope vs password-per-session, and (b) accept reauthorization/best-effort or separately assess a minimal backend. Do not block independent engine work on these choices.
 
-Current state: baseline/worktree paths verified clean. Continue engine and focused tests only in this worktree. No shared DEV publication until auth integration physical acceptance is finalized. Preserve .35 as accepted inventory rollback baseline and Stable v16.5.12; preserve pending Stable physical smoke record.
+Current state: implementation is present in the isolated worktree. Latest evidence: inventory engine 40/40, backup engine 15/15, focused UI 5/5, complete Playwright 189/189, one worker; no real Google OAuth/Drive or physical test. Temporary auth-worktree node_modules symlink and tracked test-generated tablet screenshot modifications have been cleaned. Await the owner’s key-custody and cloud-authorization decisions before wiring unattended encryption/cloud scheduling. No shared DEV publication until auth integration physical acceptance is finalized. Preserve .35 as accepted inventory rollback baseline and Stable v16.5.12; preserve pending Stable physical smoke record.
 
+# INT-02 handover — PAUSED — 2026-12-20
+
+Owner-directed pause at current safe checkpoint. Do not restart work, modify the Worker/D1, rotate credentials, merge or publish. Preserve branch/worktree and hosted DEV configuration. Current docs checkpoint `f87bd68118453c99bae5668573542868411c95e4`; implementation commit `36250fb`; last regression 40/40 inventory + 33/33 backup component + 192/192 browser tests. Live Drive object transfer/decrypt restore and replacement recovery remain incomplete. Reconcile this branch onto finalized INT-01 and the accepted `.17` INV-OVERRIDE-01 fix only after resumption; do not bring unfinished INT-02 into the v16.5.13 release. Cleanup items CLN-01 through CLN-04 remain open with their existing conditions in `ROADMAP.md`.

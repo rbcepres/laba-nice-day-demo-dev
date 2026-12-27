@@ -1,3 +1,13 @@
+# v16.5.14 Backup & Recovery — isolated readiness checkpoint (not a release candidate)
+
+- Local branch/worktree: `feature/v16.5.14-backup-recovery` / `/private/tmp/lnd-backup-recovery`, provisional baseline `27bde5aede5f3f6d1a3cd52d9270ade45e363de8`.
+- Current implementation checkpoint: `84d3bc24eb4800358299f6dc6914237a8dce9e63`, not a release candidate. Automated tests below ran against equivalent application source; only documentation and a trailing-whitespace cleanup followed.
+- Automated local verification: inventory 40/40, backup/key/scheduler/Worker 29/29, retained Playwright 191/191 (one worker) after final local changes, focused backup UI 7/7. Stable upgrade fixture passes with explicit `LND_STABLE_ROOT`; no assertion changes.
+- No immutable release candidate is claimed. The DEV Worker/D1 infrastructure is provisioned; a read-only Worker health request returned HTTP 200 on 2026-12-19. Real Google OAuth/Drive verification, replacement-device recovery, physical acceptance and integration onto finalized INT-01 remain release gates.
+- Only DEV resources exist: Worker `lnd-backup-auth-dev` and D1 `lnd-backup-auth-dev` (`dac1039c-b4d3-4a8e-91f5-99ee2ce9574f`). No Production resource or paid Worker plan was created. A pre-existing unrelated R2 Paid subscription was left unchanged.
+- Google Branding pages are not yet deployed. Proposed owner-domain callback is `https://backup-auth-dev.lnd.rbcepres.com/oauth/callback`; see `cloudflare/backup-worker/GOOGLE_OAUTH_BRANDING.md`. Awaiting the custom-host/key deployment gate, root-domain verification, OAuth client setup, Production consent and owner authorization from Mac. Health confirms Worker availability only, not OAuth readiness.
+- Shared DEV publication remains prohibited while INT-01 physical acceptance is active. Stable v16.5.12 remains unchanged.
+
 ## v16.5.13 integrated DEV candidate — published and live-verified; physical acceptance pending
 
 - Base: accepted DEV .36 app candidate 29f02fd528ef115c60b4e0373c14ba2005963d08, published .36 release 94356d6d0f5ebf99583f88e0202fc4ad8cf8faf6; owner physical acceptance Sections A–D passed. Immediate rollback target is published DEV .36. Stable remains v16.5.12 (141ff414aa28b8f094eb7c9832f4ed8a8b1edd7c).
@@ -88,3 +98,6 @@ DEV .24 is published (commit `33930a0aba165d612305d83265b8627b55e29a46`, Pages d
 - App, manifest and service-worker assets are byte-identical to candidate. Live version .33; worker cache `lnd-demo-dev-v16.5.12-dev.2.2.33`; manifest `Laba Nice Day DEV` / `LND DEV`, `./` start/scope and standalone display.
 - Candidate safeguards: no schema/storage migration or data reset; invalid inventory state is shown as a non-destructive diagnostic. Previous published DEV .32 (`027adb771aacfadcbb90bb25b4c72898228909a1`) is preserved as immediate rollback. Stable v16.5.11 unchanged.
 - Evidence: inventory engine 30/30; Playwright 154/154, one worker; live isolated Chrome smoke passed service-worker control, offline reload, and DEV/Stable origin storage separation. Physical acceptance remains pending.
+# INT-02 pause and release boundary — 2026-12-20
+
+INT-02 is paused and is not a release candidate. DEV Worker/D1 and local source are retained; no full Drive payload E2E, decrypt/restore, replacement-device recovery or physical acceptance is claimed. The outstanding automation and integration gates are listed at the top of `ROADMAP.md`. Do not merge or publish this work. The future forward integration of INV-OVERRIDE-01 is required only when INT-02 resumes and reconciles onto its final accepted baseline.

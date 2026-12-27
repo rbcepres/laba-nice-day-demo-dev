@@ -10,6 +10,7 @@ let upgradeCandidate = false;
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.png': 'image/png',
   '.css': 'text/css; charset=utf-8'
@@ -29,7 +30,8 @@ const server = createServer(async (req, res) => {
       return;
     }
     const upgradePath = url.pathname.startsWith('/upgrade/');
-    const relative = upgradePath ? (url.pathname.slice('/upgrade/'.length) || 'index.html') : (url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1)));
+    const devPath = url.pathname.startsWith('/laba-nice-day-demo-dev/');
+    const relative = upgradePath ? (url.pathname.slice('/upgrade/'.length) || 'index.html') : devPath ? (url.pathname.slice('/laba-nice-day-demo-dev/'.length) || 'index.html') : (url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1)));
     const base = upgradePath && !upgradeCandidate ? stableRoot : root;
     const path = resolve(base, relative);
     if (path !== base && !path.startsWith(base + sep)) {
