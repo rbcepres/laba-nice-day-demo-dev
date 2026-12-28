@@ -1,14 +1,15 @@
 UX-MODAL-01 — Consolidated G02/G03/G04 physical acceptance
 
-Candidate: v16.5.13-dev.2.2.32 (publication is pending final automated safeguards)
+Source checkpoint: DEV .32 commit 7eaf5932af6ff7d8ec28c05a694eb68b0d2f7386 (branch feature/ux-modal-g01-dev24)
+Hosted application: https://rbcepres.github.io/laba-nice-day-demo-dev/ (owner-reported shared DEV .32)
 Review page: https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-review.html
-Application: https://rbcepres.github.io/laba-nice-day-demo-dev/
+This isolated acceptance branch is not published and does not replace shared DEV.
 Use hosted DEV with synthetic accounts, products, customers, orders, payments and images only. Never enter shop data or use Stable.
 Physical acceptance is DEFERRED — NOT TESTED, not passed. Record each item PASS, FAIL, NOT TESTED or BLOCKED.
 
 Estimated session: 75–100 minutes. Fold-only flows: about 45–60 minutes. Printing portion: 20–30 minutes and needs a shop-equivalent Android tablet, Android Printer Bridge and physical printer. Reuse one synthetic owner, one attendant, one synthetic customer and the orders created below. No USB, Mac connection, storage clearing or PWA removal is needed. If the physical printer is unavailable, mark print transport/output checks NOT TESTED; do not infer hardware success from browser automation.
 
-1. Open the review page; confirm visible version .31. Rotate the Fold and check the hosted application still loads. Use DEV only.
+1. Open the review page; confirm visible version .32. Rotate the Fold and check the hosted application still loads. Use DEV only.
 2. Create/reuse a synthetic owner and attendant. Start one synthetic order with two loads and a second order for later payment/history checks. Use the configured DEV products and defaults.
 3. In Choose Supplies, verify rounded plus/minus touch targets and direct number entry. Open a free extra, enter a nonzero mL value, collapse it, confirm the value remains apparent, reopen it, save and reopen the order; confirm it persists.
 4. Select products with different configured serving volumes. Confirm the displayed serving volume, Stock to use, extra charge, saved order snapshot and actual-use snapshot all refer to the same selected products and configured quantities. Do not assume a fixed serving volume or price.
@@ -25,5 +26,8 @@ Estimated session: 75–100 minutes. Fold-only flows: about 45–60 minutes. Pri
 15. Across the session, check Back/Close/Done/Cancel return to the expected dialog, parent entries survive nested approval, actions still respond after return, and repeated opens do not create duplicate actions or overlays. Check folded/unfolded, portrait/landscape and keyboard-open states.
 16. Confirm offline reload from the already loaded/cached DEV app; inspect the synthetic records and images created in this session. Do not clear storage or uninstall the PWA. Report every result and any issue with a short note.
 
-Previously accepted behavior to carry forward: G01 7/7 physical PASS on .28; G02 .29 12/12 physical PASS; G02 .30 refinements and all G03 physical scenarios remain deferred and are covered above. No physical printer acceptance is implied by automated Bridge-mock tests. Stable remains v16.5.13-auth-deferred.3 and unchanged. G05 remains gated on this consolidated session.
+Previously accepted behavior to carry forward: G01 7/7 physical PASS on .28; G02 .29 initial scope 12/12 physical PASS. G02-01 rounded steppers, G02-02 collapsed free-extra sections with apparent saved values, and G02-03 selected-product serving-volume correction remain NOT physically tested and are covered above. G03 and G04 are implemented and automated, but their physical scenarios remain NOT TESTED and are covered above. No physical printer acceptance is implied by automated Bridge-mock tests. Stable remains v16.5.13-auth-deferred.3 and unchanged. G05 remains gated on this consolidated session.
 
+
+
+G05 status: the cumulative regression and traceability work is implemented in source and has prior automated evidence; final owner acceptance, consolidated physical evidence, and release reconciliation remain gated on this session. Do not mark deferred checks passed. Report only failures, unexpected behavior, and blocked/not-tested items; retain a short note for any behavior that changes an accepted transaction, inventory, payment, printer, offline, or auth boundary.
