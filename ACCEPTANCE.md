@@ -1,3 +1,14 @@
+## SHOP-01 focused physical retest — UX Modal DEV `.33`
+
+Use fresh synthetic storage or the approved synthetic backup. The checks below validate only the corrected catalog behavior; preserve earlier modal acceptance and repeat other scenarios only if this correction exposes a related regression.
+
+1. Open New Order → Consumables with a valid v2 inventory model. Confirm the chooser contains only active detergent/fabcon products from that canonical catalog.
+2. Restore the synthetic v2 backup with the legacy fallback IDs omitted. Confirm `Breeze Liquid Detergent` and `Del Fabric Conditioner` do not reappear unless present and active in the restored catalog. Existing legacy migration data and historical order snapshots remain preserved.
+3. Load a synthetic order containing a stale product ID. Confirm the stale choice is identified, cannot be saved as None, and blocks order confirmation. Choose an active shop product and verify its stock deduction and saved snapshots; separately choose explicit Customer provided and None and verify zero shop-stock deduction.
+4. Reload online, then use the already-cached app offline. Confirm the canonical list and saved order remain correct.
+
+Record only exceptions. This is not physical acceptance of unrelated G03/G04/G05 work.
+
 ## INT-01 AUTH-UX-01 — `.16` published; shake-only physical retest pending — 2026-12-20
 
 - Owner reports all inline validation checks passed except no visible shake on invalid submission. AUTH-UX-01 remains partially accepted; do not repeat accepted validation or inventory checks.

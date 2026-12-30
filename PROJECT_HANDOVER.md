@@ -1,3 +1,10 @@
+## SHOP-01 correction handover — 2026-12-30
+
+- Branch `acceptance/ux-modal-g01-g05-20261229`; application checkpoint `5353420361d2a2934fec2541ce6cc68307a2a7ba`; version-test checkpoint `f206202627cdc9ca736b0a0509eb99a39ca2ede3`; candidate DEV `.33`, cache `lnd-demo-dev-v16.5.13-dev.2.2.33`.
+- Fresh cumulative regression passed in both auth configurations: disabled 229 passed/20 intentional skips; enabled 248 passed/1 intentional skip; Node 47/47 in each. See `DEVELOPMENT_STATUS.md` for evidence paths.
+- SHOP-01 focused physical retest remains pending. Earlier modal acceptance evidence remains as recorded; this correction does not close G03/G04 or pending G05 acceptance.
+- Keep merge-back open to the LND integration baseline and feature register. Preserve pre-existing modified screenshots and untracked artifact folders; they were not staged.
+
 ## Current handover — AUTH-UX-01 shake-only correction published as DEV .16 — 2026-12-20
 
 Owner reports `.15` physical acceptance passed except the PIN-field shake. The `.36s`/5–6px correction is published as `.16` release `e3184a7e10076f3c72a735cbf3870236bff71e34` (Pages run `50571073670`, success), traced to tested candidate `c4b1e4a1eb76705f3e6dd01e31ef9f8c2e23e391`; focused auth/branding **20/20** passed. Live asset hashes, app/cache, worker control, offline reload, manifest, page errors and DEV/Stable isolation passed. `.15` at `ebbdcc746bfa14141650785ff8226bd5afbbfc3d` is rollback. Runtime confirms reduced motion suppresses shake; actual tablet preference remains unknown. Only the shake needs retesting; INT-01 remains open.

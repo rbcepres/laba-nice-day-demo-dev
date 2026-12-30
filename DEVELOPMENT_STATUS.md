@@ -1,3 +1,10 @@
+## SHOP-01 correction — 2026-12-30
+
+- UX Modal branch `acceptance/ux-modal-g01-g05-20261229` contains the SHOP-01 correction with candidate ID `v16.5.13-dev.2.2.33` and service-worker cache `lnd-demo-dev-v16.5.13-dev.2.2.33`. Application checkpoint `5353420361d2a2934fec2541ce6cc68307a2a7ba`; version-test checkpoint `f206202627cdc9ca736b0a0509eb99a39ca2ede3`.
+- Fresh cumulative regression: auth-disabled browser **229 PASS, 20 intentional skips, 0 failures**; auth-enabled browser **248 PASS, 1 intentional skip, 0 failures**; Node inventory/pricing engine **47/47 PASS** in both runs. Both SHOP-01 cases passed in each run. Evidence: `artifacts/tablet-ux/host-side-runs/20261230T084608Z-69867-full/` and `20261230T085039Z-73456-auth-enabled/`.
+- Skips are existing configuration-specific auth/hosted/manual-only checks; no test intent or assertions were removed. Physical SHOP-01 retest remains required before this corrected candidate is owner-accepted. SHOP-02 remains closed as not a defect; CONS-UX-01 remains deferred.
+- Merge-back remains required to the LND integration baseline and feature register, and later reconciliation with INT-02. Do not publish or merge the Stable shop branch into this DEV workstream by accident.
+
 ## DEV .16 — AUTH-UX-01 shake refinement — published and live-verified; physical retest pending — 2026-12-20
 
 - Owner reports `.15` physical retest passed except no visible CSS shake. Other AUTH-UX-01 validation checks remain accepted; the defect is partially accepted and INT-01 remains open.
