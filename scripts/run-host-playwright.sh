@@ -11,7 +11,7 @@ DEPENDENCY_SOURCE="${LND_PLAYWRIGHT_DEPENDENCIES:-$HOME/LND/laba-nice-day-demo-d
 
 cd "$ROOT"
 if [[ "$PWD" != "$ROOT" ]]; then echo "Unexpected worktree: $PWD" >&2; exit 2; fi
-if [[ "$MODE" != "focused" && "$MODE" != "modal-focused" && "$MODE" != "daily-focused" && "$MODE" != "printing-focused" && "$MODE" != "full" && "$MODE" != "gated" && "$MODE" != "auth-disabled" && "$MODE" != "auth-enabled" && "$MODE" != "auth-smoke" && "$MODE" != "rollback-compat" ]]; then echo "Usage: bash scripts/run-host-playwright.sh [focused|modal-focused|daily-focused|printing-focused|full|gated|auth-smoke|auth-disabled|auth-enabled|rollback-compat] [external|managed]" >&2; exit 2; fi
+if [[ "$MODE" != "focused" && "$MODE" != "modal-focused" && "$MODE" != "daily-focused" && "$MODE" != "printing-focused" && "$MODE" != "catalog-focused" && "$MODE" != "full" && "$MODE" != "gated" && "$MODE" != "auth-disabled" && "$MODE" != "auth-enabled" && "$MODE" != "auth-smoke" && "$MODE" != "rollback-compat" ]]; then echo "Usage: bash scripts/run-host-playwright.sh [focused|modal-focused|daily-focused|printing-focused|catalog-focused|full|gated|auth-smoke|auth-disabled|auth-enabled|rollback-compat] [external|managed]" >&2; exit 2; fi
 if [[ "$BROWSER_MODE" != "external" && "$BROWSER_MODE" != "managed" ]]; then echo "Browser mode must be external or managed" >&2; exit 2; fi
 if [[ ! -d "$STABLE_FIXTURE" ]] || ! rg -q 'v16\.5\.12' "$STABLE_FIXTURE/sw.js"; then
   echo "Expected synthetic Stable v16.5.12 fixture missing or mismatched: $STABLE_FIXTURE" >&2; exit 2
@@ -123,6 +123,10 @@ set +e
     run_status=$?
   elif [[ "$MODE" == "printing-focused" ]]; then
     LND_TEST_ARTIFACTS="$RUN_DIR/printing-focused" ./node_modules/.bin/playwright test --config=playwright.config.mjs tests/physical-acceptance-v19.spec.mjs tests/post-mvp-m3.spec.mjs tests/tablet-landscape.spec.mjs tests/uxm-g04-printing-performance.spec.mjs
+    run_status=$?
+  elif [[ "$MODE" == "catalog-focused" ]]; then
+    echo "Focused canonical consumable catalog and stale-selection regression; synthetic state only; auth mode $LND_AUTH_TEST_ENABLED"
+    LND_TEST_ARTIFACTS="$RUN_DIR/catalog-focused" ./node_modules/.bin/playwright test --config=playwright.config.mjs tests/consumable-catalog-reconciliation.spec.mjs
     run_status=$?
   elif [[ "$MODE" == "full" ]]; then
     node --test tests/consumable-pricing-core.test.mjs tests/inventory-engine.test.mjs

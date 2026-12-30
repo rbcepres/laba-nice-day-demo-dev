@@ -9,7 +9,20 @@
   const money = value => typeof window.peso === 'function' ? window.peso(Number(value) || 0) : '₱' + (Number(value) || 0).toFixed(2);
   const label = kind => kind === 'detergent' ? 'Detergent' : 'Fabcon';
   const helpers = () => window.LNDConsumablePricingUiHelpers;
-  const productList = kind => window.supplyItems?.(kind) || [];
+  const productList = kind => {
+    const engine = window.lndInventoryEngineV2?.engine?.();
+    const model = engine?.snapshot?.();
+    if (Array.isArray(model?.products)) {
+      const category = value => {
+        const key = String(value?.category ?? value?.categoryLabel ?? value?.type ?? '').trim().toLocaleLowerCase();
+        return key === 'detergent' ? 'detergent' : ['fabcon', 'fabric conditioner', 'fabric softener'].includes(key) ? 'fabcon' : '';
+      };
+      return model.products.filter(item => item.active !== false && item.archived !== true && category(item) === kind);
+    }
+    if (appState()?.inventoryCore?.modelVersion === 2) return [];
+    return window.supplyItems?.(kind) || [];
+  };
+  const validSelection = (kind, value) => ['customer', 'none'].includes(value) || productList(kind).some(item => String(item.id) === String(value === 'shop' ? defaultProduct(kind) : value));
   const defaultProduct = kind => kind === 'detergent' ? appState()?.inventory?.defaults?.detergent : appState()?.inventory?.defaults?.fabcon;
   const productName = (kind, value) => {
     if (value === 'customer') return 'Customer provided';
@@ -34,7 +47,9 @@
     const alt = allowedNonShop(ref)
       ? '<option value="customer" ' + (current === 'customer' ? 'selected' : '') + '>Customer provided</option><option value="none" ' + (current === 'none' ? 'selected' : '') + '>None</option>'
       : '';
-    return alt + productList(kind).map(item => '<option value="' + h(item.id) + '" ' + (String(item.id) === String(selected) ? 'selected' : '') + '>' + h(item.name) + (String(item.id) === String(defaultProduct(kind)) ? ' · Default' : '') + '</option>').join('');
+    const products = productList(kind);
+    const unavailable = validSelection(kind, current) && (allowedNonShop(ref) || !['customer', 'none'].includes(current)) ? '' : '<option value="' + h(selected) + '" selected disabled>Unavailable saved selection — choose an allowed replacement</option>';
+    return alt + unavailable + products.map(item => '<option value="' + h(item.id) + '" ' + (String(item.id) === String(selected) ? 'selected' : '') + '>' + h(item.name) + (String(item.id) === String(defaultProduct(kind)) ? ' · Default' : '') + '</option>').join('');
   }
 
   function renderSupply(ref, kind) {
@@ -105,9 +120,15 @@
         if (!summary) continue;
         const parts = [];
         if (line.source === 'shop') { parts.push('Initial ' + line.initialQuantity + ' mL'); if (line.paidExtraQuantity) parts.push('Paid extra ' + line.paidExtraQuantity + ' mL'); if (line.complimentaryExtraQuantity) parts.push('Free extra ' + line.complimentaryExtraQuantity + ' mL'); }
-        summary.innerHTML = '<div><b>Stock to use:</b> ' + (line.source === 'shop' ? h(parts.join(' + ') + ' = ' + line.actualQuantity + ' mL') : 'No shop stock (' + (line.source === 'customer' ? 'customer provided' : 'none') + ').') + '</div><div><b>Additional charge:</b> ' + money(line.premiumSurchargePerLoad + line.paidExtraCharge) + '</div>';
+        summary.innerHTML = line.invalidSelection
+          ? '<div role="alert"><b>Unavailable saved product.</b> Choose an active product or an explicit allowed alternative; this selection cannot be saved as None.</div>'
+          : '<div><b>Stock to use:</b> ' + (line.source === 'shop' ? h(parts.join(' + ') + ' = ' + line.actualQuantity + ' mL') : 'No shop stock (' + (line.source === 'customer' ? 'customer provided' : 'none') + ').') + '</div><div><b>Additional charge:</b> ' + money(line.premiumSurchargePerLoad + line.paidExtraCharge) + '</div>';
       }
       const shopLines = lines.filter(line => line.source === 'shop');
+      const save = box.querySelector('#cpSave');
+      if (save) save.disabled = lines.some(line => line.invalidSelection);
+      const validation = box.querySelector('#cpValidation');
+      if (validation && !validation.hidden && lines.every(line => !line.invalidSelection)) validation.hidden = true;
       const charges = lines.reduce((sum, line) => sum + line.premiumSurchargePerLoad + line.paidExtraCharge, 0);
       const automaticFull = ref.serviceId === 'regular' && shopLines.length === 2 && !helpers().serviceConfigurationError();
       const effectiveId = automaticFull ? 'full' : ref.serviceId;
@@ -160,6 +181,10 @@
       const note = box.querySelector('#cpValidation');
       if (invalid.length) { note.hidden = false; note.textContent = 'Use non-negative whole paid serving counts and non-negative free extra mL.'; controls.forEach(input => input.setAttribute('aria-invalid', String(invalid.includes(input)))); invalid[0].focus(); return; }
       const drafts = refs.map(ref => draftFor(box, ref));
+      for (let i = 0; i < refs.length; i++) for (const kind of ['detergent', 'fabcon']) if (refs[i].needs[kind] && !validSelection(kind, drafts[i][kind])) {
+        note.hidden = false; note.textContent = `The saved ${kind === 'detergent' ? 'detergent' : 'fabcon'} selection for ${refs[i].label} is unavailable. Choose an active product or an explicit allowed alternative.`;
+        box.querySelector('[data-cp-source="' + kind + '"][data-cp-index="' + refs[i].index + '"]')?.focus(); return;
+      }
       for (let i = 0; i < refs.length; i++) if (refs[i].serviceId === 'full' && !refs[i].option.__autoFullFromRegular && (!shopSelection('detergent', drafts[i].detergent) || !shopSelection('fabcon', drafts[i].fabcon))) {
         note.hidden = false; note.textContent = 'Full Service requires shop-provided detergent and fabcon. Choose both products or change the service to Regular.'; return;
       }

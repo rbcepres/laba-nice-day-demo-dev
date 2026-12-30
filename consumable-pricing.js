@@ -14,7 +14,12 @@
   const kindCategory=value=>{const key=String(value||'').trim().toLocaleLowerCase();if(key==='detergent')return'detergent';if(['fabcon','fabric softener','fabric conditioner'].includes(key))return'fabcon';return null;};
   // The inventory engine owns the canonical product catalog; state.inventory is
   // retained for settings/default references and older persisted installations.
-  const products=()=>window.lndInventoryEngineV2?.engine?.()?.snapshot?.().products||appState()?.inventory?.products||[];
+  const products=()=>{
+    const model=window.lndInventoryEngineV2?.engine?.()?.snapshot?.();
+    if(Array.isArray(model?.products))return model.products;
+    if(appState()?.inventoryCore?.modelVersion===2)return [];
+    return appState()?.inventory?.products||[];
+  };
   const product=id=>products().find(item=>String(item.id)===String(id)&&item.active!==false&&item.archived!==true);
   const productFor=(value,kind)=>product(value==='shop'?(kind==='detergent'?appState()?.inventory?.defaults?.detergent:appState()?.inventory?.defaults?.fabcon):value);
   const defaultProduct=kind=>kind==='detergent'?appState()?.inventory?.defaults?.detergent:appState()?.inventory?.defaults?.fabcon;
@@ -88,12 +93,13 @@
   function initialQuantity(p,kind){return kind==='none'?0:usageFor(p,kind);}
   function lineFor(opt,kind){
     const selected=opt?.[kind]||'none',p=productFor(selected,kind),shop=!!p&&selected!=='customer'&&selected!=='none';
+    const invalidSelection=!['customer','none'].includes(selected)&&!p;
     const source=selected==='customer'?'customer':selected==='none'?'none':shop?'shop':'none';
     const initial=source==='none'?0:initialQuantity(p,kind),addon=loadAddon(kind);
     const paidCount=shop&&addon?Math.max(0,Math.floor(Number(opt?.[kind+'PaidServings'])||0)):0;
     const complimentary=shop?Math.max(0,Number(opt?.[kind+'ComplimentaryMl'])||0):0;
     const calculated=window.LNDConsumablePricingCore.calculateLine({source,productId:shop?p.id:null,initialQuantity:initial,extraServingQuantity:extraFor(p),paidServingCount:paidCount,complimentaryExtraQuantity:complimentary,pricePerServing:addonPrice(kind),premiumSurchargePerLoad:shop?money(p?.pricing?.surchargePerLoad):0});
-    return {...calculated,kind,productName:shop?p.name:null,unit:p?.baseUnit||p?.unit||'mL',paidServingPrice:addonPrice(kind)};
+    return {...calculated,kind,productName:shop?p.name:null,unit:p?.baseUnit||p?.unit||'mL',paidServingPrice:addonPrice(kind),invalidSelection};
   }
   const optionsFor=(sid,index)=>appOptions()?.[sid]?.[index]||{};
   function loadEntry(serviceId,index){
@@ -118,6 +124,16 @@
   function validateCart(){
     reconcileAutoFullConversions();
     const current=appCart()||{},options=appOptions()||{};
+    for(const [serviceId,quantity] of Object.entries(current)){
+      const service=(appState()?.catalog||[]).find(item=>item.id===serviceId);
+      if(!service||!window.serviceUsesSupplies?.(service)||Number(quantity)<=0)continue;
+      const needs=window.serviceSupplyNeeds?.(service)||{};
+      for(let index=0;index<Number(quantity);index++)for(const kind of ['detergent','fabcon']){
+        if(!needs[kind])continue;
+        const line=lineFor(options[serviceId]?.[index]||{},kind);
+        if(line.invalidSelection)return `The saved ${kind==='detergent'?'detergent':'fabcon'} selection for ${service.name} Load ${index+1} is unavailable. Choose an active product or an explicit allowed alternative.`;
+      }
+    }
     const regularCount=Number(current.regular)||0,fullCount=Number(current.full)||0;
     if(regularCount&&(options.regular||[]).some(row=>['detergent','fabcon'].every(kind=>isShopSelection(row[kind],kind))))return serviceConfigurationError()||'A Regular Wash/Dry/Fold load with both shop supplies must be converted to Full Service before confirmation.';
     if(fullCount){const error=serviceConfigurationError();if(error)return error;for(let i=0;i<fullCount;i++){const row=options.full?.[i]||{};if(!['detergent','fabcon'].every(kind=>isShopSelection(row[kind],kind)))return `Full Service Load ${i+1} requires shop-provided detergent and fabcon. Choose both products or change the service to Regular.`;}}
