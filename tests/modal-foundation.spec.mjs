@@ -431,3 +431,77 @@ test('focused form input and visible focus ring stay inside the dialog across re
     await page.getByRole('button', { name: 'Close' }).click();
   }
 });
+
+test('Transaction Details Close returns to the parent transaction list on repeated opens at narrow and wide widths', async ({ page }) => {
+  await page.goto('/');
+  await ownerSession(page);
+  await page.evaluate(() => {
+    cart = { full: 1 };
+    cartOptions = { full: [{ detergent: 'shop', fabcon: 'shop' }] };
+    window.renderCart();
+    window.__lndCloseFlowSupplyResolved = false;
+    window.manageServiceLoadSupplies('full').then(() => { window.__lndCloseFlowSupplyResolved = true; });
+  });
+  const supplies = page.locator('#genericModal');
+  await expect(supplies).toHaveClass(/show/);
+  await supplies.locator('#cpSave').click();
+  await expect.poll(() => page.evaluate(() => window.__lndCloseFlowSupplyResolved)).toBe(true);
+  expect(await page.evaluate(() => modalStack.length), 'consumables dialog must leave no parent modal behind').toBe(0);
+
+  async function createSyntheticOrder() {
+    return page.evaluate(() => {
+      const customerName = `Synthetic Close UX ${Date.now()}`;
+      const id = state.nextId++;
+      const service = state.catalog.find(item => item.id === 'regular') || state.catalog.find(item => item.kind === 'service');
+      const price = Number(service?.price) || 190;
+      state.transactions.push({
+        id, createdAt: Date.now(), operationsTracked: false, customer: customerName,
+        phone: '09179990000', address: '', items: [[service?.name || 'Regular Service', 1, price]],
+        charges: [{ name: 'Synthetic test order', amount: price }], payments: [],
+        subtotal: price, discountPct: 0, total: price,
+        loads: [{ id: `${id}-1`, serviceId: service?.id || 'regular', workflow: [...(service?.workflow || ['wash', 'dry'])], stage: 'untracked', machine: null, queuedAt: null, priority: false, addons: [], consumables: { detergent: 'customer', fabcon: 'customer' }, inventoryAutomaticAtOrder: false, inventoryTrigger: 'confirm_order', inventoryPlan: [] }]
+      });
+      save();
+      renderTransactions();
+      return { customerName, id };
+    });
+  }
+
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 }
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await ownerSession(page);
+    if (viewport.width === 1280) {
+      await page.evaluate(() => {
+        cart = { full: 1 };
+        cartOptions = { full: [{ detergent: 'shop', fabcon: 'shop' }] };
+        window.renderCart();
+      });
+    }
+    const synthetic = await createSyntheticOrder();
+    await page.locator('#nav [data-screen="orders"]').click();
+
+    const before = await page.evaluate(() => JSON.stringify(state.transactions));
+    expect(before.length, `synthetic transaction fixture at ${viewport.width}px`).toBeGreaterThan(0);
+    expect(await page.evaluate(() => modalStack.length), `no hidden modal parent before Transaction Details at ${viewport.width}px`).toBe(0);
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const entry = page.locator('#unpaidTransactions .transaction-entry').first();
+      await expect(entry.locator('[data-open-details]')).toBeVisible();
+      await entry.locator('[data-open-details]').click();
+      await expect(page.locator('#genericModal')).toBeVisible();
+      await expect(page.locator('#txnDetailClose')).toBeVisible();
+      await page.locator('#txnDetailClose').click();
+      await expect(page.locator('#genericModal')).toBeHidden();
+      await expect(page.locator('#orders')).toBeVisible();
+      expect(await page.evaluate(() => modalStack.length), `no hidden modal parent after close ${attempt + 1} at ${viewport.width}px`).toBe(0);
+
+      const after = await page.evaluate(() => JSON.stringify(state.transactions));
+      expect(after, `transaction parent state after close ${attempt + 1} at ${viewport.width}px`).toBe(before);
+      await expect(page.locator('#unpaidTransactions .transaction-entry').filter({ hasText: synthetic.customerName })).toBeVisible();
+    }
+  }
+});
