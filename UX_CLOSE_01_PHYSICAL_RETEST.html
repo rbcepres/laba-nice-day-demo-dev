@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UX-CLOSE-01 — DEV physical retest</title>
+<style>
+:root{color-scheme:light;--ink:#18313d;--muted:#54707c;--line:#ccdbe1;--accent:#096b86;--bg:#f2f7f9;--card:#fff;--bad:#a3222e;--good:#167244}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:900px;margin:auto;padding:clamp(14px,3vw,30px)}h1{font-size:clamp(1.4rem,4vw,2rem);line-height:1.2;margin:.2em 0}h2{font-size:1.18rem;margin:.1em 0 .65em}p{margin:.45em 0}.intro,.test,.results{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.5vw,22px);margin:14px 0;box-shadow:0 2px 9px #173d4a0c}.eyebrow{color:var(--accent);font-weight:750;letter-spacing:.04em;text-transform:uppercase;font-size:.78rem}.meta{color:var(--muted);font-size:.92rem}.steps{padding-left:1.25rem}.steps li{margin:.35em 0}.expect{border-left:4px solid var(--accent);padding:.55em .8em;background:#edf7fa;border-radius:4px}.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.choice{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center;min-height:46px;cursor:pointer}.choice:has(input:checked){border-color:var(--accent);background:#e9f6fa;font-weight:700}.choice input{width:20px;height:20px;accent-color:var(--accent);flex:none}label.comment{display:block;font-weight:650;margin:10px 0 5px}textarea{width:100%;min-height:76px;resize:vertical;padding:10px;border:1px solid #9bb0b9;border-radius:8px;font:inherit}button{font:inherit;font-weight:700;border:0;border-radius:9px;min-height:46px;padding:10px 15px;cursor:pointer}.primary{background:var(--accent);color:white}.secondary{background:#e5eef1;color:var(--ink);border:1px solid var(--line)}.buttons{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.summary{display:flex;gap:10px;flex-wrap:wrap}.pill{padding:5px 10px;border-radius:999px;background:#edf2f4;font-weight:700}.passed{color:var(--good)}.failed{color:var(--bad)}.warning{background:#fff8e7;border-left:4px solid #bb7900;padding:10px 12px;border-radius:4px}.final-label{display:block;font-weight:700;margin:12px 0 5px}footer{color:var(--muted);font-size:.88rem;margin:20px 2px}@media(max-width:560px){main{padding:12px}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.buttons button{width:100%}.test{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<section class="intro">
+  <div class="eyebrow">Focused physical retest · UX-CLOSE-01</div>
+  <h1>Transaction Details Close after direct Full Service confirmation</h1>
+  <p><b>Target:</b> canonical DEV <code>https://rbcepres.github.io/laba-nice-day-demo-dev/</code></p>
+  <p><b>Candidate:</b> <code>v16.5.13-dev.2.2.34</code> · enhanced authentication remains disabled.</p>
+  <p class="warning"><b>Use an isolated browser profile and synthetic data only.</b> Do not use the live shop tablet, Production records, or a profile containing existing DEV or Production data. Do not clear or overwrite an existing profile. Import the approved fresh synthetic shop backup only in the isolated profile. Make sure it finishes restoring before these tests.</p>
+  <h2>Prerequisites</h2>
+  <ol class="steps">
+    <li>Open canonical DEV in a separate Chrome profile with no prior LND site data. Confirm the page identifies DEV and shows <code>v16.5.13-dev.2.2.34</code>.</li>
+    <li>Restore the approved synthetic acceptance backup in that isolated profile using the app’s normal Restore Backup flow. Confirm Packaged inventory; Wings is the default detergent; Champion Pink is the default fabric conditioner; the supplied synthetic package counts remain intact. Do not reset inventory.</li>
+    <li>Use a synthetic customer from the fixture, or create one clearly labeled for this test. Keep the same synthetic customer and transaction for the tests below.</li>
+    <li>Keep default authentication mode. Do not enable enhanced authentication or change business settings.</li>
+  </ol>
+</section>
+
+<section class="test" id="test-1">
+  <div class="eyebrow">Test 1 · Immediate return</div>
+  <h2>Close Details immediately after confirming a Standard Full Service order</h2>
+  <ol class="steps">
+    <li>From the DEV home screen, open <b>New Order</b>.</li>
+    <li>Select the synthetic customer and choose <b>Standard Full Service</b>. Leave detergent and fabric conditioner at their displayed defaults. Do not open Consumables or change supply selections.</li>
+    <li>Leave the order unpaid using <b>Unpaid · ₱0</b>, then tap <b>Confirm Order</b>. If the app asks to confirm the available package plan, confirm the displayed synthetic plan.</li>
+    <li>In the Transactions screen, immediately open the new order’s details. Tap <b>Close</b> once.</li>
+  </ol>
+  <p class="expect"><b>Expected:</b> Details closes on the first tap and returns to the Transactions screen. No second dialog or dim overlay remains. The order is still present and unpaid; opening/closing Details does not change transaction, payment, or inventory data.</p>
+  <div class="choices" role="radiogroup" aria-label="Test 1 result">
+    <label class="choice"><input type="radio" name="test-1" value="Untested" checked>Untested</label>
+    <label class="choice"><input type="radio" name="test-1" value="Passed">Passed</label>
+    <label class="choice"><input type="radio" name="test-1" value="Failed">Failed</label>
+    <label class="choice"><input type="radio" name="test-1" value="Blocked">Blocked</label>
+  </div>
+  <label class="comment" for="comment-1">Comments for Test 1</label><textarea id="comment-1" placeholder="Record what happened or why it was blocked."></textarea>
+</section>
+
+<section class="test" id="test-2">
+  <div class="eyebrow">Test 2 · Later list return</div>
+  <h2>Open the same transaction later from the Transactions list</h2>
+  <ol class="steps">
+    <li>After Test 1, navigate to Dashboard, then back to <b>Transactions</b>. Do not create another order.</li>
+    <li>Open the same synthetic order’s details and tap <b>Close</b> once.</li>
+  </ol>
+  <p class="expect"><b>Expected:</b> Details closes on the first tap. The Transactions screen returns with the same order visible, still unpaid and otherwise unchanged.</p>
+  <div class="choices" role="radiogroup" aria-label="Test 2 result">
+    <label class="choice"><input type="radio" name="test-2" value="Untested" checked>Untested</label>
+    <label class="choice"><input type="radio" name="test-2" value="Passed">Passed</label>
+    <label class="choice"><input type="radio" name="test-2" value="Failed">Failed</label>
+    <label class="choice"><input type="radio" name="test-2" value="Blocked">Blocked</label>
+  </div>
+  <label class="comment" for="comment-2">Comments for Test 2</label><textarea id="comment-2" placeholder="Record what happened or why it was blocked."></textarea>
+</section>
+
+<section class="test" id="test-3">
+  <div class="eyebrow">Test 3 · Fold layout and repetition</div>
+  <h2>Repeat Details open/close across Fold layouts</h2>
+  <ol class="steps">
+    <li>Use the same transaction. With the Fold closed, open Details and close it three times.</li>
+    <li>Unfold the device, return to Transactions if needed, and repeat one open/close cycle. Do not rotate or change any order fields during these checks.</li>
+  </ol>
+  <p class="expect"><b>Expected:</b> Every Close tap dismisses Details and returns to Transactions. There is no accumulated overlay, stuck parent modal, duplicate dialog, or transaction/payment/inventory mutation. The order remains available after each cycle.</p>
+  <div class="choices" role="radiogroup" aria-label="Test 3 result">
+    <label class="choice"><input type="radio" name="test-3" value="Untested" checked>Untested</label>
+    <label class="choice"><input type="radio" name="test-3" value="Passed">Passed</label>
+    <label class="choice"><input type="radio" name="test-3" value="Failed">Failed</label>
+    <label class="choice"><input type="radio" name="test-3" value="Blocked">Blocked</label>
+  </div>
+  <label class="comment" for="comment-3">Comments for Test 3</label><textarea id="comment-3" placeholder="Record what happened or why it was blocked."></textarea>
+</section>
+
+<section class="results">
+  <h2>Progress</h2>
+  <div class="summary" aria-live="polite">
+    <span class="pill" id="progress">0/3 complete</span><span class="pill passed" id="passed">Passed 0</span><span class="pill failed" id="failed">Failed 0</span><span class="pill" id="blocked">Blocked 0</span><span class="pill" id="untested">Untested 3</span>
+  </div>
+  <label class="final-label" for="overall-comments">Overall comments</label><textarea id="overall-comments" placeholder="Overall result, device, browser and any notes."></textarea>
+  <div class="buttons"><button class="primary" id="copy-results" type="button">Copy Entire Results</button><button class="secondary" id="download-results" type="button">Download Results as TXT</button></div>
+  <p id="copy-status" class="meta" role="status" aria-live="polite"></p>
+</section>
+<footer>Standalone and offline-capable. Results remain only in this page’s current memory; this checklist does not save state automatically. Copy or download your results before closing it.</footer>
+</main>
+<script>
+const testIds=['test-1','test-2','test-3'];
+function resultFor(id){return document.querySelector(`input[name="${id}"]:checked`)?.value||'Untested'}
+function updateProgress(){const counts={Passed:0,Failed:0,Blocked:0,Untested:0};for(const id of testIds)counts[resultFor(id)]++;const done=testIds.length-counts.Untested;document.getElementById('progress').textContent=`${done}/${testIds.length} complete`;for(const key of Object.keys(counts))document.getElementById(key.toLowerCase()).textContent=`${key} ${counts[key]}`}
+function allResults(){const lines=['UX-CLOSE-01 — Canonical DEV .34 physical retest','Target: https://rbcepres.github.io/laba-nice-day-demo-dev/','Candidate: v16.5.13-dev.2.2.34',''];for(const id of testIds){const n=id.slice(-1);lines.push(`Test ${n}: ${resultFor(id)}`,`Comments: ${document.getElementById(`comment-${n}`).value.trim()||'(none)'}`,'')}lines.push('Overall comments:',document.getElementById('overall-comments').value.trim()||'(none)');return lines.join('\n')}
+document.querySelectorAll('input[type="radio"]').forEach(input=>input.addEventListener('change',updateProgress));
+document.getElementById('copy-results').addEventListener('click',async()=>{const text=allResults(),status=document.getElementById('copy-status');try{await navigator.clipboard.writeText(text);status.textContent='Results copied.'}catch{const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const copied=document.execCommand('copy');area.remove();status.textContent=copied?'Results copied.':'Copy was blocked; use Download Results as TXT.'}});
+document.getElementById('download-results').addEventListener('click',()=>{const blob=new Blob([allResults()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='UX_CLOSE_01_PHYSICAL_RETEST_RESULTS.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+updateProgress();
+</script>
+</body>
+</html>

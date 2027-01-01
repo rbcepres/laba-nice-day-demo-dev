@@ -30,3 +30,24 @@ To continue, capture the exact on-device sequence that opens Transaction Details
 The owner-provided `.33` 17/17 physical result is preserved as accepted evidence, including G02 refinements, G03, G04, SHOP-01, and the listed cumulative behavior. G05 traceability remains linked to the source/version, prior cumulative regression evidence, and this final physical result. The UX-CLOSE-01 exception is separate and unresolved; no acceptance result is reclassified.
 
 Stable promotion is **NO-GO** pending disposition of UX-CLOSE-01, the normal release-specific owner approval, and the required fresh verified off-device backup and release safeguards. The narrow shop candidate `.2` remains an independent fallback. No Stable or Production deployment occurred.
+
+## 2027-01-01 owner reproduction and correction addendum
+
+The owner supplied the direct Full Service confirmation sequence and reproduced the defect without opening or changing the Consumables dialog. This supersedes the earlier “not reproduced” disposition above. The original 17/17 physical acceptance remains unchanged; Test 3 remains Passed with its original comment. UX-CLOSE-01 is a separate finding.
+
+### Root cause
+
+On the accepted .33 source, `showTransactionDetails()` inserted the Details markup and only assigned `#txnDetailClose.onclick` after building optional transaction actions. That action path calls `bagItem()`, which unconditionally read `state.inventory.items`. The approved v2 acceptance backup stores inventory in `state.inventory.products` and has no legacy `items` array. The resulting `TypeError` interrupted the renderer before the Close handler was attached. The dialog was therefore visible and `modalStack` was empty, but Close did nothing. This was not caused by a stale parent modal, an overlay, or the order’s consumable selection. The earlier synthetic test used legacy-shaped inventory and did not exercise the failing state.
+
+### Correction and regression
+
+The candidate now makes the legacy bag lookup tolerate an absent legacy array and binds the Details Close action immediately after the modal markup is inserted, before optional actions are assembled. Existing legacy inventory behavior is unchanged. No service, payment, inventory-consumption, pricing, authentication, or transaction data semantics were changed.
+
+The direct-flow regression restores the approved synthetic v2 fixture, creates a customer and a Standard Full Service order with default shop consumables untouched, confirms it unpaid, closes Details immediately, navigates away/back, then opens and closes it again from Transactions. It checks the handler exists, the modal stack returns to zero, and transaction/inventory state is unchanged by Details open/close. The prior three-repeat narrow/wide test remains.
+
+- Focused UX-CLOSE-01 tests: **2/2 passed** with authentication disabled and **2/2 passed** with authentication enabled.
+- Fresh auth-disabled cumulative: **231 passed, 20 configuration-specific skipped, 0 failed**.
+- Fresh auth-enabled cumulative: **250 passed, 1 configuration-specific skipped, 0 failed**.
+- Evidence: `artifacts/tablet-ux/host-side-runs/20270101T101232Z-71498-ux-close-focused/`, `.../20270101T101331Z-71679-full/`, `.../20270101T102431Z-75444-ux-close-focused/`, and `.../20270101T102443Z-75521-auth-enabled/`.
+
+The corrected local candidate is `.34`, with enhanced authentication still disabled. Canonical DEV publication and hosted postchecks remain pending at this checkpoint. A focused physical retest is required for the direct confirmation and later list-return paths at the Fold layouts; the prior 17 physical results are retained without repetition. Stable promotion remains **NO-GO** pending separate release approval and backup/release safeguards. No Stable or Production action occurred.

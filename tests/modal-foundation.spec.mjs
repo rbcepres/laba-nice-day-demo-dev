@@ -1,5 +1,6 @@
 import { test, expect } from './chrome-cdp-fixtures.mjs';
 import { mkdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 
 async function ownerSession(page) {
   const authEnabled = await page.evaluate(() => window.LND_RELEASE_CONFIG?.authenticationEnabled === true);
@@ -219,7 +220,7 @@ test('foundation content and actions remain reachable across landscape, portrait
 test('unlinked G01 physical review page exposes working variants, input focus, scroll and Back behavior', async ({ page }) => {
   await page.goto('/ux-modal-g01-review.html');
   await expect(page.getByRole('heading', { name: 'UX-MODAL-01 · G01 physical review' })).toBeVisible();
-  await expect(page.locator('#review-version')).toHaveText('v16.5.13-dev.2.2.33');
+  await expect(page.locator('#review-version')).toHaveText('v16.5.13-dev.2.2.34');
   await page.getByRole('button', { name: 'Open Compact example' }).click();
   await expect(page.locator('#genericModalBox')).toHaveAttribute('data-uxm-variant', 'compact');
   await expect(page.locator('#review-done')).toHaveText('Done');
@@ -432,7 +433,7 @@ test('focused form input and visible focus ring stay inside the dialog across re
   }
 });
 
-test('Transaction Details Close returns to the parent transaction list on repeated opens at narrow and wide widths', async ({ page }) => {
+test('UX-CLOSE-01 repeated Transaction Details Close returns to the parent transaction list at narrow and wide widths', async ({ page }) => {
   await page.goto('/');
   await ownerSession(page);
   await page.evaluate(() => {
@@ -504,4 +505,134 @@ test('Transaction Details Close returns to the parent transaction list on repeat
       await expect(page.locator('#unpaidTransactions .transaction-entry').filter({ hasText: synthetic.customerName })).toBeVisible();
     }
   }
+});
+
+test('UX-CLOSE-01 direct Full Service confirmation closes Details immediately and later from Transactions', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.stack || error.message));
+  const fixturePath = process.env.LND_SHOP_ACCEPTANCE_FIXTURE || '/Users/rcepres/LND/laba-nice-day-demo/acceptance-data/lnd-local-shop-synthetic-acceptance-v1.json';
+  const backup = JSON.parse(await readFile(fixturePath, 'utf8'));
+  await page.goto('/');
+  await ownerSession(page);
+  await page.locator('#nav [data-screen="dashboard"]').click();
+  await page.locator('#restoreBackup').click();
+  const authEnabled = await page.evaluate(() => window.LND_RELEASE_CONFIG?.authenticationEnabled === true);
+  if (authEnabled) {
+    await page.locator('#laApprover').selectOption('owner');
+    await page.locator('#laPin').fill('7654321');
+    await page.locator('#laOK').click();
+    await expect(page.locator('#genericModal')).toBeHidden();
+  }
+  await page.locator('#restoreFile').setInputFiles({ name: 'synthetic-shop-close-flow.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+  if (!authEnabled) {
+    await page.locator('#approvalUser').selectOption('owner');
+    await page.locator('#approvalPass').fill('567890');
+    await page.locator('#approvalOk').click();
+  }
+  await expect(page.locator('#toast')).toContainText('Backup restored');
+  await ownerSession(page);
+
+  const customerName = `Synthetic Direct Close ${Date.now()}`;
+  await page.locator('#nav [data-screen="customers"]').click();
+  await page.locator('#addCustomerBtn').click();
+  await page.locator('#acName').fill(customerName);
+  await page.locator('#acPhone').fill('09179990000');
+  await page.locator('#acAddress').fill('Synthetic test address');
+  await page.locator('#acSave').click();
+  await expect(page.locator('#genericModal')).toBeHidden();
+
+  await page.locator('#nav [data-screen="pos"]').click();
+  await page.locator('#services button').filter({ hasText: /Standard Full Service/i }).first().click();
+  const compactCustomerEditor = page.locator('[data-cw="customer"]');
+  if (await compactCustomerEditor.isVisible().catch(() => false)) await compactCustomerEditor.click();
+  await page.locator('#custName').fill(customerName);
+  await page.locator('#customerSuggestions button').filter({ hasText: customerName }).click();
+  const customerEditorDone = page.locator('#cwDone');
+  if (await customerEditorDone.isVisible().catch(() => false)) await customerEditorDone.click();
+  await expect(page.locator('#custName')).toHaveValue(customerName);
+  await expect(page.locator('#custPhone')).toHaveValue('09179990000');
+  expect(await page.locator('#genericModal').getAttribute('class')).not.toMatch(/show/);
+  const defaults = await page.evaluate(() => ({
+    options: cartOptions.full?.[0],
+    stackDepth: modalStack.length,
+    printPrompts: [state.printSettings?.offerReceiptAfterOrder, state.printSettings?.offerLabelsAfterOrder]
+  }));
+  expect(defaults.options).toMatchObject({ detergent: 'shop', fabcon: 'shop' });
+  expect(defaults.stackDepth).toBe(0);
+  await page.locator('#selectUnpaidPayment').click();
+  const transactionCount = await page.evaluate(() => state.transactions.length);
+  await page.locator('#checkout').click();
+  const packageConfirm = page.locator('#irPackagePlanConfirm');
+  if (await packageConfirm.isVisible().catch(() => false)) await packageConfirm.click();
+  await expect.poll(() => page.evaluate(count => state.transactions.length, transactionCount)).toBe(transactionCount + 1);
+  const transactionId = await page.evaluate(() => state.transactions.at(-1).id);
+  await expect(page.locator('#orders')).toBeVisible();
+  await expect(page.locator(`#unpaidTransactions .transaction-entry[data-transaction-id="${transactionId}"]`)).toBeVisible();
+  const afterConfirmation = await page.evaluate(() => ({
+    stackDepth: modalStack.length,
+    modalVisible: document.getElementById('genericModal').classList.contains('show'),
+    customerEditorVisible: !document.getElementById('cwEditor').hidden,
+    orderVisible: document.getElementById('orders').classList.contains('active')
+  }));
+  expect(afterConfirmation).toEqual({ stackDepth: 0, modalVisible: false, customerEditorVisible: false, orderVisible: true });
+
+  const entry = page.locator(`#unpaidTransactions .transaction-entry[data-transaction-id="${transactionId}"]`);
+  await entry.locator('[data-open-details]').click();
+  await expect(page.locator('#txnDetailClose')).toBeVisible();
+  const beforeClose = await page.locator('#txnDetailClose').evaluate(button => ({ handler: String(button.onclick), stackDepth: modalStack.length, resolver: typeof modalResolve }));
+  const stateBeforeClose = await page.evaluate(() => JSON.stringify({ transactions: state.transactions, inventory: state.inventory, inventoryCore: state.inventoryCore }));
+  const detailsError = pageErrors.find(message => message.includes('at showTransactionDetails'));
+  expect(detailsError, 'Transaction Details must finish rendering without an uncaught error').toBeUndefined();
+  await page.locator('#txnDetailClose').click();
+  const afterImmediateClose = await page.evaluate(() => ({
+    modalVisible: document.getElementById('genericModal').classList.contains('show'),
+    title: document.querySelector('#genericModalBox h2')?.textContent,
+    stackDepth: modalStack.length,
+    resolver: typeof modalResolve,
+    buttonConnected: !!document.getElementById('txnDetailClose')
+  }));
+  expect(afterImmediateClose, `close state after direct order confirmation; before=${JSON.stringify(beforeClose)}; pageErrors=${JSON.stringify(pageErrors)}`).toMatchObject({ modalVisible: false, stackDepth: 0 });
+  await expect(page.locator('#genericModal')).toBeHidden();
+  await expect(page.locator('#orders')).toBeVisible();
+  expect(await page.evaluate(() => modalStack.length)).toBe(0);
+  expect(await page.evaluate(() => JSON.stringify({ transactions: state.transactions, inventory: state.inventory, inventoryCore: state.inventoryCore }))).toBe(stateBeforeClose);
+
+  await page.locator('#nav [data-screen="dashboard"]').click();
+  await page.locator('#nav [data-screen="orders"]').click();
+  await entry.locator('[data-open-details]').click();
+  await expect(page.locator('#txnDetailClose')).toBeVisible();
+  expect(await page.locator('#txnDetailClose').evaluate(button => typeof button.onclick)).toBe('function');
+  await page.locator('#txnDetailClose').click();
+  await expect(page.locator('#genericModal')).toBeHidden();
+  await expect(page.locator('#orders')).toBeVisible();
+  expect(await page.evaluate(() => modalStack.length)).toBe(0);
+  expect(await page.evaluate(() => JSON.stringify({ transactions: state.transactions, inventory: state.inventory, inventoryCore: state.inventoryCore }))).toBe(stateBeforeClose);
+});
+
+test('UX-CLOSE-01 physical retest checklist renders and exports results without autosaving', async ({ page }) => {
+  const externalRequests = [];
+  page.on('request', request => { if (!request.url().startsWith('http://127.0.0.1:4176/')) externalRequests.push(request.url()); });
+  await page.goto('/UX_CLOSE_01_PHYSICAL_RETEST.html');
+  await expect(page.getByRole('heading', { name: 'Transaction Details Close after direct Full Service confirmation' })).toBeVisible();
+  await expect(page.locator('.test')).toHaveCount(3);
+  await expect(page.locator('.choices')).toHaveCount(3);
+  for (const id of ['test-1','test-2','test-3']) {
+    await expect(page.locator(`input[name="${id}"]`)).toHaveCount(4);
+    await expect(page.locator(`input[name="${id}"][value="Untested"]`)).toBeChecked();
+  }
+  await page.locator('input[name="test-1"][value="Passed"]').check();
+  await page.locator('#comment-1').fill('Synthetic browser checklist validation');
+  await expect(page.locator('#progress')).toHaveText('1/3 complete');
+  await expect(page.locator('#passed')).toHaveText('Passed 1');
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#download-results').click();
+  const download = await downloadPromise;
+  const downloadedText = await readFile(await download.path(), 'utf8');
+  expect(downloadedText).toContain('Test 1: Passed');
+  expect(downloadedText).toContain('Synthetic browser checklist validation');
+  expect(downloadedText).toContain('Test 2: Untested');
+  expect(externalRequests).toEqual([]);
+  await page.reload();
+  await expect(page.locator('input[name="test-1"][value="Untested"]')).toBeChecked();
+  await expect(page.locator('#comment-1')).toHaveValue('');
 });

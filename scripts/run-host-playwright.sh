@@ -120,7 +120,7 @@ set +e
     run_status=$?
   elif [[ "$MODE" == "ux-close-focused" ]]; then
     echo "Focused UX-CLOSE-01 repeated Transaction Details close regression; synthetic data only; auth mode $LND_AUTH_TEST_ENABLED"
-    LND_TEST_ARTIFACTS="$RUN_DIR/ux-close-focused" ./node_modules/.bin/playwright test --config=playwright.config.mjs tests/modal-foundation.spec.mjs --grep "Transaction Details Close returns to the parent transaction list"
+    LND_TEST_ARTIFACTS="$RUN_DIR/ux-close-focused" ./node_modules/.bin/playwright test --config=playwright.config.mjs tests/modal-foundation.spec.mjs --grep "UX-CLOSE-01"
     run_status=$?
   elif [[ "$MODE" == "daily-focused" ]]; then
     LND_TEST_ARTIFACTS="$RUN_DIR/daily-focused" ./node_modules/.bin/playwright test --config=playwright.config.mjs tests/uxm-g04-daily-ops.spec.mjs tests/post-mvp-customers.spec.mjs

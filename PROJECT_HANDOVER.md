@@ -529,3 +529,11 @@ Review page: `https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-rev
 - No application source correction, version bump, DEV publication, Stable change, or Production change occurred. The narrow shop `.2` fallback is preserved. G05 evidence is recorded; Stable promotion is NO-GO pending UX-CLOSE-01 disposition and ordinary backup/release gates.
 - Next action: obtain the specific physical interaction sequence or short recording needed to distinguish an unresponsive close tap from a parent-dialog restoration, then reproduce before changing code. Do not mark the issue fixed or change the accepted `.33` result.
 - PROJECT-SCOPE-01 applies; this checkpoint is LND-only. No task-specific cross-project override.
+
+## UX-CLOSE-01 direct-flow correction update
+
+- Root cause: optional transaction action rendering called legacy `bagItem()` against restored v2 inventory with no `state.inventory.items`, throwing before Details Close was bound. No parent modal was present.
+- Candidate `.34` guards that lookup and binds Close before optional actions. Focused UX-CLOSE-01 passed 2/2 in both auth configurations; full auth-disabled cumulative passed 231/20 expected skips, full auth-enabled cumulative passed 250/1 expected skip.
+- Owner `.33` physical acceptance remains 17/17, with Test 3 still Passed. Focused physical retest file: `UX_CLOSE_01_PHYSICAL_RETEST.html`. Publication and hosted postchecks are pending; no Stable/Production change.
+- Current worktree `/Users/rcepres/LND/worktrees/lnd-ux-close-01`, branch `investigation/ux-close-01-20270101`, common dir `/Users/rcepres/LND/laba-nice-day-demo-dev/.git`, pre-correction commit `77ee555e6d0af75ba0d82f3094812e0d8f952b28`. Regression-generated screenshots/evidence are retained and excluded from staging.
+- PROJECT-SCOPE-01 applies. No cross-project override.
