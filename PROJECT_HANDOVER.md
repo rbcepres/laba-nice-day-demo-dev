@@ -534,6 +534,6 @@ Review page: `https://rbcepres.github.io/laba-nice-day-demo-dev/ux-modal-g01-rev
 
 - Root cause: optional transaction action rendering called legacy `bagItem()` against restored v2 inventory with no `state.inventory.items`, throwing before Details Close was bound. No parent modal was present.
 - Candidate `.34` guards that lookup and binds Close before optional actions. Focused UX-CLOSE-01 passed 2/2 in both auth configurations; full auth-disabled cumulative passed 231/20 expected skips, full auth-enabled cumulative passed 250/1 expected skip.
-- Owner `.33` physical acceptance remains 17/17, with Test 3 still Passed. Focused physical retest file: `UX_CLOSE_01_PHYSICAL_RETEST.html`. Publication and hosted postchecks are pending; no Stable/Production change.
-- Current worktree `/Users/rcepres/LND/worktrees/lnd-ux-close-01`, branch `investigation/ux-close-01-20270101`, common dir `/Users/rcepres/LND/laba-nice-day-demo-dev/.git`, pre-correction commit `77ee555e6d0af75ba0d82f3094812e0d8f952b28`. Regression-generated screenshots/evidence are retained and excluded from staging.
+- Owner `.33` physical acceptance remains 17/17, with Test 3 still Passed. `.34` was published through the guarded process at `9ea05f50c96f0e2bd95c9a70b4126049fa992bb8`; Pages run `53127076601` succeeded and served release assets, service-worker control and offline reload were verified. Focused physical retest file: `UX_CLOSE_01_PHYSICAL_RETEST.html`. No Stable/Production change.
+- Correction branch `investigation/ux-close-01-20270101`, correction commit `9ea05f50c96f0e2bd95c9a70b4126049fa992bb8`. Regression-generated screenshots/evidence are retained and excluded from staging.
 - PROJECT-SCOPE-01 applies. No cross-project override.

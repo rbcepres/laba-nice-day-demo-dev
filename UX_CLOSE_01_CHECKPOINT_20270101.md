@@ -26,7 +26,7 @@ In this restored state `state.inventory.items` is absent; the accepted inventory
 
 ## Candidate and next gate
 
-Candidate version is `v16.5.13-dev.2.2.34`; enhanced authentication remains disabled. Source changes are local and not yet published. The focused physical retest is `UX_CLOSE_01_PHYSICAL_RETEST.html`; only the direct confirmation, later transaction-list return, and repeat cycles at Fold closed/unfolded are requested. Prior `.33` acceptance remains accepted and does not need to be repeated. Canonical DEV publication requires the normal security review, guarded fast-forward publication, and hosted source/version/service-worker/offline checks. Stable promotion remains NO-GO and requires separate approval and release safeguards.
+Candidate version is `v16.5.13-dev.2.2.34`; enhanced authentication remains disabled. The guarded publication completed to `rbcepres/laba-nice-day-demo-dev` `main` at `9ea05f50c96f0e2bd95c9a70b4126049fa992bb8`; GitHub Pages run `53127076601` succeeded. Served `index.html`, `release-config.js`, `sw.js`, and `manifest.webmanifest` hashes match the candidate. A fresh Chrome smoke check confirmed the `.34` marker, manifest `./` start URL and scope, active service worker, and offline reload. The focused physical retest is `UX_CLOSE_01_PHYSICAL_RETEST.html`; only the direct confirmation, later transaction-list return, and repeat cycles at Fold closed/unfolded are requested. Prior `.33` acceptance remains accepted and does not need to be repeated. Stable promotion remains NO-GO and requires separate approval and release safeguards.
 
 ## Preservation state at checkpoint
 
@@ -34,7 +34,7 @@ Candidate version is `v16.5.13-dev.2.2.34`; enhanced authentication remains disa
 - Branch: `investigation/ux-close-01-20270101`
 - Git common directory: `/Users/rcepres/LND/laba-nice-day-demo-dev/.git`
 - Base accepted DEV tip: `6d55423424962b7facb4b9f2c730c045f1dc5ead`
-- Current recorded commit before this correction is committed: `77ee555e6d0af75ba0d82f3094812e0d8f952b28`
+- Correction commit: `9ea05f50c96f0e2bd95c9a70b4126049fa992bb8` (published to DEV `main` as verified above).
 - The test runs changed/generated unrelated visual artifacts in this worktree. They are preserved and excluded from staging. No cleanup was performed.
 
 PROJECT-SCOPE-01 applies. No task-specific cross-project override.
